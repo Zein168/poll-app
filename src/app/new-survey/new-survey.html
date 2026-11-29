@@ -178,7 +178,7 @@
                         [checked]="question.allowMultipleAnswers"
                         (change)="updateMultipleAnswers(question.id, $any($event.target).checked)"
                       />
-                      <span>Allow multiple answers.</span>
+                      <span class="new-survey__checkbox__span">Allow multiple answers.</span>
                     </label>
                   </div>
                   <div class="new-survey__answer-wrapper" [attr.data-question-id]="question.id">

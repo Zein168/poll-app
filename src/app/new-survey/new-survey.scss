@@ -61,6 +61,7 @@
     padding-bottom: 4px;
     white-space: nowrap;
     gap: 4px;
+    font-family: 'Mulish', sans-serif
   }
 
   .new-survey__details {
@@ -335,9 +336,17 @@
   width: 240px;
 }
 
+
 .new-survey__input--question {
   width: 440px;
   box-sizing: border-box;
+  font-family: 'Mulish', sans-serif
+}
+
+.new-survey__input--question::placeholder {
+  font-family: 'Nokora', sans-serif;
+  font-weight: 400;
+  font-size: 14px;
 }
 
 .new-survey__input--answer {
@@ -355,7 +364,7 @@
 .new-survey__secondary-fields {
   display: flex;
   flex-direction: row;
-  gap: 14px;
+  gap: 26px;
 }
 
 
@@ -368,8 +377,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
-  width: 100%;
+  width: 90%;
   min-height: 40px;
   padding: 8px;
   background-color: transparent;
@@ -377,6 +385,7 @@
   border: none;
   font-size: 16px;
   cursor: pointer;
+  font-family: 'Mulish', sans-serif
 }
 
 .new-survey__category-arrow {
@@ -409,6 +418,7 @@
   text-align: left;
   font-size: 14px;
   cursor: pointer;
+  font-family: 'Mulish', sans-serif;
 
   &:hover {
     background-color: #F4E9FB;
@@ -419,8 +429,10 @@
   position: absolute;
   color: #FFB770;
   padding-top: 0;
-  margin-top: -10px;
+  font-size: 14px;
+  margin-top: -6px;
   padding-left: 10px;
+  font-family: 'Mulish', sans-serif
 }
 
 .new-survey__field-box {
@@ -443,7 +455,7 @@
 
   p {
     color: white;
-
+    font-family: 'Mulish', sans-serif
   }
 }
 
@@ -453,6 +465,12 @@
   box-sizing: border-box;
   justify-content: flex-end;
   text-align: right;
+
+  &__span {
+    font-family: 'Nokora', sans-serif;
+    font-weight: 400;
+    font-size: 14px;
+  }
 
   input[type="checkbox"] {
     appearance: none;
@@ -471,7 +489,10 @@
       background-position: center;
       background-size: contain;
     }
+
+
   }
+
 }
 
 .new-survey__left-container {
