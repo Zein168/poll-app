@@ -12,7 +12,7 @@
 
 <main class="survey-detail__layout">
   <section class="survey-detail__content">
-    <img class="survey-detail__published-icon" src="assets/published.svg" alt="" />
+    <div class="survey-detail__published-p"><p>Published</p></div>
     <div class="survey-detail__meta">
       <div class="survey-detail__meta-item">
         <p>Ends on</p>
@@ -26,7 +26,7 @@
     <div>
       @if (survey()) {
         <article class="">
-          <h2 class="survey-detail__h2">{{ survey()?.description }}</h2>
+          <p class="survey-detail__p">{{ survey()?.description }}</p>
           <p class="survey-detail__description">
             We want to create team activities that everyone will enjoy – share your preferences and
             ideas in our survey to help us plan better experiences together.
