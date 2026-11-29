@@ -54,6 +54,8 @@
             font-family: 'Mulish', sans-serif;
             font-size: 16px;
             color: #221227;
+            margin: 0;
+            padding-top: 14px;
         }
     }
 
@@ -71,7 +73,7 @@
         background-color: #F3EFF5;
         border-radius: 5px 120px 5px 5px;
         box-sizing: border-box;
-        width: 900px;
+        width: 760px;
         height: 820px;
         position: relative;
     }
@@ -160,7 +162,7 @@
     &__text {
         margin: 0;
         min-height: 30px;
-        font-size: 18px;
+        font-size: 16px;
         font-weight: 600;
         padding-left: 16px;
         margin-bottom: 8px;
