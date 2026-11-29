@@ -2,7 +2,7 @@
     &__published-p {
         padding-top: 40px;
         padding-left: 40px;
-        
+
 
         p {
             display: inline-block;
@@ -41,6 +41,12 @@
     &__meta-item {
         display: flex;
         gap: 4px;
+
+        p {
+            font-family: 'Mulish', sans-serif;
+            font-size: 16px;
+            color: #221227;
+        }
     }
 
     &__layout {
@@ -70,8 +76,19 @@
 
     &__description {
         padding: 0 40px 24px;
+        font-size: 18px;
+        color: #221227;
+        font-family: 'Mulish', sans-serif;
     }
 
+}
+
+.survey-detail__p {
+    color: #EE9236;
+    font-size: 42px;
+    padding: 0 40px;
+    font-family: 'Nerko One', cursive;
+    margin: 0;
 }
 
 .servey-results {
@@ -139,6 +156,7 @@
         font-weight: 600;
         padding-left: 16px;
         margin-bottom: 8px;
+        font-family: 'Mulish', sans-serif;
     }
 
     &__hint {
@@ -148,6 +166,7 @@
         font-weight: 400;
         color: #35273A;
         padding-left: 18px;
+        font-family: 'Mulish', sans-serif;
 
         &.visible {
             display: block;
@@ -160,6 +179,7 @@
         display: flex;
         flex-direction: column;
         padding-left: 24px;
+        font-family: 'Mulish', sans-serif;
     }
 }
 
@@ -221,6 +241,7 @@
     margin: 0;
     border-radius: 10px;
     cursor: pointer;
+      font-family: 'Nokora', sans-serif;
 
     &:hover {
         background-color: #FFD3A9;
@@ -281,6 +302,7 @@
 
     .survey-results__description {
         padding-bottom: 120px;
+
     }
 
     .survey-results__empty {
