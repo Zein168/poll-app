@@ -27,15 +27,17 @@
 
     &__header-content {
         display: flex;
-        align-items: center;
+        align-items: flex-start;
         gap: 10px;
         text-align: center;
         font-family: 'Nerko One', cursive;
         font-size: 20px;
-        margin: 0;
+        
 
-        .logo {
+        p{
             line-height: 0.8;
+             margin: 0;
+        
         }
 
     }
