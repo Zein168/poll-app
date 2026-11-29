@@ -91,12 +91,12 @@
     margin: 0;
 }
 
-.servey-results {
-    flex: 1;
-    min-width: 0;
+.survey-results {
+    &__percentage {
+        color: #d97706;
+        font-weight: 600;
+    }
 }
-
-
 
 .button--create-survey {
     background-color: #FFCFA1;
@@ -241,7 +241,10 @@
     margin: 0;
     border-radius: 10px;
     cursor: pointer;
-      font-family: 'Nokora', sans-serif;
+    font-family: 'Nokora', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+
 
     &:hover {
         background-color: #FFD3A9;
@@ -253,24 +256,26 @@
     flex-direction: row;
     align-items: center;
     gap: 12px;
-}
+    padding-bottom: 4px;
 
-.survey-results__item>span {
-    width: 20px;
+    span {
+        font-size: 16px;
+        font-family: 'Mulish', sans-serif;
+    }
 }
 
 .survey-results__bar {
     width: 100%;
     height: 12px;
     background-color: #eeeeee;
-    border-radius: 8px;
+    border-radius: 0 8px 8px 0;
     overflow: hidden;
 }
 
 .survey-results__bar-fill {
     height: 100%;
     background-color: #FFB770;
-    border-radius: 8px;
+    border-radius: 0 8px 8px 0;
     transition: width 0.3s ease;
 }
 
@@ -292,8 +297,9 @@
 
 
     .survey-results__title {
-        font-size: 24px;
-        font-weight: 600;
+        font-size: 32px;
+
+        font-family: 'Nerko One', cursive;
     }
 
     .live {
@@ -307,6 +313,18 @@
 
     .survey-results__empty {
         text-align: center;
+    }
+}
+
+.survey-results__question {
+    p {
+        font-size: 18px;
+        font-weight: 600;
+        margin: 0;
+        padding-top: 40px;
+        padding-bottom: 20px;
+        font-family: 'Mulish', sans-serif;
+
     }
 }
 
@@ -332,7 +350,6 @@
 
 //end-overlay//
 
-
 .survey-answer input:disabled {
     cursor: not-allowed;
 }
@@ -345,4 +362,10 @@
 .survey-closed-message {
     color: #d97706;
     margin-bottom: 16px;
+}
+
+.survey-results__square {
+    vertical-align: baseline;
+    font-size: 10px;
+    vertical-align: -2px;
 }

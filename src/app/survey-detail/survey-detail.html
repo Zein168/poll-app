@@ -102,9 +102,9 @@
 
     <div class="survey-results">
       @if (hasVotes()) {
-        @for (question of supabase.questions(); track question.id) {
+        @for (question of supabase.questions(); track question.id; let i = $index) {
           <div class="survey-results__question">
-            <h3>{{ question.question_text }}</h3>
+            <p>{{ i + 1 }}<span class="survey-results__square">▪</span> {{ question.question_text }}</p>
 
             @for (
               answer of supabase.answers().filter((a) => a.question_id === question.id);
@@ -121,7 +121,7 @@
                   ></div>
                 </div>
 
-                <span> {{ supabase.getAnswerPercentage(question.id, answer.id) }}% </span>
+                <span class="survey-results__percentage"> {{ supabase.getAnswerPercentage(question.id, answer.id) }}% </span>
               </div>
             }
           </div>
