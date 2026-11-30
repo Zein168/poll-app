@@ -28,6 +28,9 @@ interface SurveyQuestion {
   styleUrl: './new-survey.scss',
 })
 export class NewSurvey implements AfterViewChecked {
+  endDateDisplay = signal('');
+  private previousEndDate = '';
+  endDateError = signal(false);
   questionErrors = signal<number[]>([]);
   answerErrors = signal<number[]>([]);
   showSuccessOverlay = signal(false);
@@ -57,14 +60,14 @@ export class NewSurvey implements AfterViewChecked {
   private nextAnswerId = 3;
 
   updateSurveyTitle(event: Event) {
- const input = event.target as HTMLInputElement;
+    const input = event.target as HTMLInputElement;
 
-  const filteredTitle = input.value.replace(/[^\p{L}\s]/gu, '');
+    const filteredTitle = input.value.replace(/[^\p{L}\s]/gu, '');
 
-  input.value = filteredTitle;
-  this.surveyTitle.set(filteredTitle);
+    input.value = filteredTitle;
+    this.surveyTitle.set(filteredTitle);
 
-  this.surveyTitleError.set(false);
+    this.surveyTitleError.set(false);
   }
 
   addAnswer(questionId: number) {
@@ -146,7 +149,12 @@ export class NewSurvey implements AfterViewChecked {
       return;
     }
 
-    this.surveyTitleError.set(false);
+    if (!this.isEndDateValid()) {
+      this.endDateError.set(true);
+      return;
+    }
+
+    this.endDateError.set(false);
 
     if (this.questions().length === 0) {
       alert('Please add at least one question.');
@@ -171,7 +179,9 @@ export class NewSurvey implements AfterViewChecked {
       .insert({
         title: this.surveyTitle().trim(),
         description: this.description().trim() || null,
-        end_date: this.endDate() || null,
+        end_date: this.endDate()
+          ? this.endDate().split('/').reverse().join('-')
+          : null,
         categories: this.category() || null,
         status: 'active',
       })
@@ -517,5 +527,53 @@ export class NewSurvey implements AfterViewChecked {
   goToSurveyDetails() {
     if (this.createdSurveyId === null) return;
     this.router.navigate(['/survey', this.createdSurveyId]);
+  }
+
+
+  formatDate(event: Event) {
+    const input = event.target as HTMLInputElement;
+
+    let value = input.value.replace(/\D/g, '').slice(0, 8);
+
+    if (value.length > 2) {
+      value = value.slice(0, 2) + '/' + value.slice(2);
+    }
+
+    if (value.length > 5) {
+      value = value.slice(0, 5) + '/' + value.slice(5);
+    }
+
+    this.endDateDisplay.set(value);
+    this.endDate.set(value);
+    this.endDateError.set(false);
+  }
+
+  isEndDateValid(): boolean {
+    const value = this.endDate();
+
+    if (!value) {
+      return true;
+    }
+
+    if (!/^\d{2}\/\d{2}\/\d{4}$/.test(value)) {
+      return false;
+    }
+
+    const [day, month, year] = value.split('/').map(Number);
+
+    const selectedDate = new Date(year, month - 1, day);
+    const today = new Date();
+
+    today.setHours(0, 0, 0, 0);
+
+    const isRealDate =
+      selectedDate.getFullYear() === year &&
+      selectedDate.getMonth() === month - 1 &&
+      selectedDate.getDate() === day;
+
+    const isFutureOrToday = selectedDate >= today;
+
+
+    return isRealDate && isFutureOrToday;
   }
 }

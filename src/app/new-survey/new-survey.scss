@@ -376,8 +376,21 @@
 
 .new-survey__input--date {
   width: 240px;
+
+    &::placeholder {
+    color: #EE9236;
+    opacity: 1;
+    font-family: "Nerko One", cursive;
+    font-size: 12px;
+  }
 }
 
+.new-survey__input--date.input-error::placeholder {
+  color: #EE9236 ;
+  opacity: 1 ;
+  font-family: "Nerko One", cursive;
+  font-size: 12px;
+}
 
 .new-survey__input--question {
   width: 440px;

@@ -54,9 +54,12 @@
                 <input
                   class="new-survey__input new-survey__input--date"
                   id="end-date"
-                  type="date"
-                  [value]="endDate()"
-                  (input)="endDate.set($any($event.target).value)"
+                  type="text"
+                  maxlength="10"
+                  [value]="endDateError() ? '' : endDateDisplay()"
+                  [class.input-error]="endDateError()"
+                  [placeholder]="endDateError() ? 'Please enter a valid future date.' : ''"
+                  (input)="formatDate($event)"
                 />
                 <button
                   type="button"
