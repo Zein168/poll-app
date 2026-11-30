@@ -263,11 +263,38 @@
   box-sizing: border-box;
   border-radius: 5px 120px 5px 5px;
 
+  &__input {
+    &.input-error {
+
+      &::placeholder {
+        color: #EE9236;
+        opacity: 1;
+        font-size: 14px;
+      }
+    }
+
+  }
+
+  &__required {
+    &--name {
+      color: #EE9236;
+      margin-top: 4px;
+    }
+
+  }
 }
 
 .new-survey:has(.new-survey__question-card:nth-child(2)) {
   height: 920px;
 }
+
+.new-survey__label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+
 
 .new-survey__body {
   padding: 35px 45px;
@@ -340,6 +367,11 @@
 .new-survey__input--name {
   width: 440px;
   box-sizing: border-box;
+}
+
+.new-survey__input--name::placeholder {
+  font-family: "Nerko One", cursive;
+  font-size: 12px;
 }
 
 .new-survey__input--date {
@@ -684,10 +716,8 @@
   }
 }
 
-//validation//
-.required {
-  color: #EE9236;
-}
+
+
 
 .new-survey__validation-error {
   display: block;
@@ -698,7 +728,7 @@
   font-size: 14px;
   visibility: hidden;
   white-space: nowrap;
-    font-family: 'Nerko One', cursive;
+  font-family: 'Nerko One', cursive;
 }
 
 .new-survey__validation-error.visible {

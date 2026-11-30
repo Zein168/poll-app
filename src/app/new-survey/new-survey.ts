@@ -56,11 +56,15 @@ export class NewSurvey implements AfterViewChecked {
   private nextQuestionId = 2;
   private nextAnswerId = 3;
 
-  updateSurveyTitle(title: string) {
-    this.surveyTitle.set(title);
-    if (title.trim()) {
-      this.surveyTitleError.set(false);
-    }
+  updateSurveyTitle(event: Event) {
+ const input = event.target as HTMLInputElement;
+
+  const filteredTitle = input.value.replace(/[^\p{L}\s]/gu, '');
+
+  input.value = filteredTitle;
+  this.surveyTitle.set(filteredTitle);
+
+  this.surveyTitleError.set(false);
   }
 
   addAnswer(questionId: number) {

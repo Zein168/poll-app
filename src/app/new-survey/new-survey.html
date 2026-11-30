@@ -19,12 +19,13 @@
         <!-- Section 1 -->
         <section class="new-survey__details">
           <div class="new-survey__field">
-            <label for="survey-name"
-              >Survey name
+            <div class="new-survey__label">
+              <label for="survey-name">Survey name</label>
+
               @if (surveyTitleError()) {
-                <span class="required">*</span>
+                <span class="new-survey__required--name">*</span>
               }
-            </label>
+            </div>
             <div class="new-survey__input-row-survey-name">
               <input
                 class="new-survey__input new-survey__input--name"
@@ -32,9 +33,10 @@
                 type="text"
                 [value]="surveyTitle()"
                 [class.input-error]="surveyTitleError()"
+                [placeholder]="surveyTitleError() ? 'Please enter a survey name.' : ''"
                 [attr.aria-invalid]="surveyTitleError() ? 'true' : null"
                 [attr.aria-describedby]="surveyTitleError() ? 'survey-name-error' : null"
-                (input)="updateSurveyTitle($any($event.target).value)"
+                (input)="updateSurveyTitle($event)"
               />
               <button
                 type="button"
@@ -43,14 +45,6 @@
                 (click)="surveyTitle.set('')"
               ></button>
             </div>
-            <p
-              class="new-survey__validation-error"
-              [class.visible]="surveyTitleError()"
-              id="survey-name-error"
-              role="alert"
-            >
-              Please enter a survey name.
-            </p>
           </div>
 
           <div class="new-survey__secondary-fields">
