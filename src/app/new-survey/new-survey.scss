@@ -269,7 +269,7 @@
       &::placeholder {
         color: #EE9236;
         opacity: 1;
-        font-size: 14px;
+        font-size: 12px;
       }
     }
 
@@ -367,27 +367,26 @@
 .new-survey__input--name {
   width: 440px;
   box-sizing: border-box;
-}
 
-.new-survey__input--name::placeholder {
-  font-family: "Nerko One", cursive;
-  font-size: 12px;
+  &::placeholder {
+    font-family: "Nerko One", cursive;
+    font-size: 12px;
+  }
 }
 
 .new-survey__input--date {
   width: 240px;
+   box-sizing: border-box;
 
-    &::placeholder {
-    color: #EE9236;
-    opacity: 1;
+  &::placeholder {
     font-family: "Nerko One", cursive;
     font-size: 12px;
   }
 }
 
 .new-survey__input--date.input-error::placeholder {
-  color: #EE9236 ;
-  opacity: 1 ;
+  color: #EE9236;
+  opacity: 1;
   font-family: "Nerko One", cursive;
   font-size: 12px;
 }
@@ -732,18 +731,3 @@
 
 
 
-.new-survey__validation-error {
-  display: block;
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  color: #EE9236;
-  font-size: 14px;
-  visibility: hidden;
-  white-space: nowrap;
-  font-family: 'Nerko One', cursive;
-}
-
-.new-survey__validation-error.visible {
-  visibility: visible;
-}

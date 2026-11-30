@@ -55,6 +55,7 @@
                   class="new-survey__input new-survey__input--date"
                   id="end-date"
                   type="text"
+                  inputmode="numeric"
                   maxlength="10"
                   [value]="endDateError() ? '' : endDateDisplay()"
                   [class.input-error]="endDateError()"

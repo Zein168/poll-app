@@ -29,7 +29,6 @@ interface SurveyQuestion {
 })
 export class NewSurvey implements AfterViewChecked {
   endDateDisplay = signal('');
-  private previousEndDate = '';
   endDateError = signal(false);
   questionErrors = signal<number[]>([]);
   answerErrors = signal<number[]>([]);
@@ -145,6 +144,14 @@ export class NewSurvey implements AfterViewChecked {
   }
 
   async publishSurvey() {
+    const isSurveyValid = this.validateSurvey();
+    const isDateValid = this.isEndDateValid();
+
+    this.endDateError.set(!isDateValid);
+
+    if (!isSurveyValid || !isDateValid) {
+      return;
+    }
     if (!this.validateSurvey()) {
       return;
     }
@@ -486,42 +493,45 @@ export class NewSurvey implements AfterViewChecked {
   }
 
   validateSurvey(): boolean {
-    let isValid = true;
+    const isTitleValid = this.validateSurveyTitle();
+    const areQuestionsValid = this.validateQuestions();
 
-    if (!this.surveyTitle().trim()) {
-      this.surveyTitleError.set(true);
-      isValid = false;
-    } else {
-      this.surveyTitleError.set(false);
-    }
+    return isTitleValid && areQuestionsValid;
+  }
 
+  private validateSurveyTitle(): boolean {
+    const isValid = !!this.surveyTitle().trim();
+
+    this.surveyTitleError.set(!isValid);
+
+    return isValid;
+  }
+
+  private validateQuestions(): boolean {
     const invalidQuestions: number[] = [];
     const invalidAnswers: number[] = [];
 
     this.questions().forEach(question => {
-
       if (!question.text.trim()) {
         invalidQuestions.push(question.id);
-        isValid = false;
       }
 
       if (question.answers.length < 2) {
-        isValid = false;
+        invalidQuestions.push(question.id);
       }
 
       question.answers.forEach(answer => {
         if (!answer.text.trim()) {
           invalidAnswers.push(answer.id);
-          isValid = false;
         }
       });
-
     });
 
     this.questionErrors.set(invalidQuestions);
     this.answerErrors.set(invalidAnswers);
 
-    return isValid;
+    return invalidQuestions.length === 0 &&
+      invalidAnswers.length === 0;
   }
 
   goToSurveyDetails() {
@@ -530,10 +540,28 @@ export class NewSurvey implements AfterViewChecked {
   }
 
 
+
   formatDate(event: Event) {
     const input = event.target as HTMLInputElement;
 
     let value = input.value.replace(/\D/g, '').slice(0, 8);
+
+    if (value.length >= 2) {
+      let day = Number(value.slice(0, 2));
+
+      if (day > 31) {
+        value = '31' + value.slice(2);
+      }
+    }
+
+    if (value.length >= 4) {
+      let month = Number(value.slice(2, 4));
+
+      if (month > 12) {
+        value = value.slice(0, 2) + '12' + value.slice(4);
+      }
+    }
+
 
     if (value.length > 2) {
       value = value.slice(0, 2) + '/' + value.slice(2);
@@ -543,37 +571,57 @@ export class NewSurvey implements AfterViewChecked {
       value = value.slice(0, 5) + '/' + value.slice(5);
     }
 
+    input.value = value;
+
     this.endDateDisplay.set(value);
     this.endDate.set(value);
     this.endDateError.set(false);
   }
 
-  isEndDateValid(): boolean {
-    const value = this.endDate();
 
-    if (!value) {
+  isEndDateValid(): boolean {
+    if (!this.endDate()) {
       return true;
     }
 
-    if (!/^\d{2}\/\d{2}\/\d{4}$/.test(value)) {
-      return false;
-    }
+    return (
+      this.hasValidDateFormat() &&
+      this.isRealDate() &&
+      this.isTodayOrFuture()
+    );
+  }
 
-    const [day, month, year] = value.split('/').map(Number);
+  private getDateParts() {
+    const [day, month, year] = this.endDate().split('/').map(Number);
+
+    return { day, month, year };
+  }
+
+  private hasValidDateFormat(): boolean {
+    return /^\d{2}\/\d{2}\/\d{4}$/.test(this.endDate());
+  }
+
+  private isRealDate(): boolean {
+    const { day, month, year } = this.getDateParts();
+
+    const date = new Date(year, month - 1, day);
+
+    return (
+      date.getFullYear() === year &&
+      date.getMonth() === month - 1 &&
+      date.getDate() === day
+    );
+  }
+
+  private isTodayOrFuture(): boolean {
+    const { day, month, year } = this.getDateParts();
 
     const selectedDate = new Date(year, month - 1, day);
     const today = new Date();
 
     today.setHours(0, 0, 0, 0);
 
-    const isRealDate =
-      selectedDate.getFullYear() === year &&
-      selectedDate.getMonth() === month - 1 &&
-      selectedDate.getDate() === day;
-
-    const isFutureOrToday = selectedDate >= today;
-
-
-    return isRealDate && isFutureOrToday;
+    return selectedDate >= today;
   }
+
 }
