@@ -125,12 +125,13 @@
               <section class="new-survey__question-card">
                 <div class="new-survey__field">
                   <div class="new-survey__field-box">
-                    <label [for]="'question-' + question.id">
-                      {{ i + 1 }}. Question
+                    <div class="new-survey__label">
+                      <label [for]="'question-' + question.id"> {{ i + 1 }}. Question </label>
+
                       @if (questionErrors().includes(question.id)) {
-                        <span class="required">*</span>
+                        <span class="new-survey__required--question">*</span>
                       }
-                    </label>
+                    </div>
                     <button
                       type="button"
                       class="new-survey__delete-icon"
@@ -143,27 +144,22 @@
 
                   <input
                     class="new-survey__input new-survey__input--question"
-                    [class.new-survey__input--error]="questionErrors().includes(question.id)"
+                    [class.input-error]="questionErrors().includes(question.id)"
                     [attr.aria-invalid]="questionErrors().includes(question.id) ? 'true' : null"
                     [id]="'question-' + question.id"
                     type="text"
                     [placeholder]="
-                      i === 0
-                        ? 'Which date would work best for you?'
-                        : i === 1
-                          ? 'What activities would you enjoy?'
-                          : ''
+                      questionErrors().includes(question.id)
+                        ? 'Please enter a question.'
+                        : i === 0
+                          ? 'Which date would work best for you?'
+                          : i === 1
+                            ? 'What activities would you enjoy?'
+                            : ''
                     "
                     [value]="question.text"
                     (input)="updateQuestion(question.id, $any($event.target).value)"
                   />
-                  <p
-                    class="new-survey__validation-error"
-                    [class.visible]="questionErrors().includes(question.id)"
-                    role="alert"
-                  >
-                    Please enter a question.
-                  </p>
                 </div>
 
                 <div class="new-survey__answers">
