@@ -269,6 +269,7 @@
       &::placeholder {
         color: #EE9236;
         font-size: 14px;
+        opacity: 1;
       }
     }
 
@@ -282,8 +283,13 @@
 
     &--question {
       color: #EE9236;
-       margin-top: 4px;
-   
+      margin-top: 4px;
+
+    }
+
+    &--answer {
+      color: #EE9236;
+      margin-top: 4px;
     }
 
   }
@@ -299,7 +305,23 @@
   gap: 4px;
 }
 
+.new-survey__label--answer {
+  display: flex;
+  align-items: center;
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+  width: 28px;
+  flex: 0 0 28px;
+  gap: 4px;
 
+}
+
+.new-survey__required--answer {
+  color: #EE9236;
+  margin-top: 4px;
+  margin-right: 0;
+
+}
 
 .new-survey__body {
   padding: 35px 45px;
@@ -420,6 +442,15 @@
 
 .new-survey__input--answer {
   width: 86%
+}
+
+.new-survey__input--answer-error {
+  &::placeholder {
+    color: #EE9236;
+    opacity: 1;
+    font-family: 'Nerko One', cursive;
+    font-size: 14px;
+  }
 }
 
 .new-survey__input--description {

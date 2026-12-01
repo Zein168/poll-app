@@ -182,13 +182,21 @@
                     >
                       @for (answer of question.answers; track answer.id; let j = $index) {
                         <div class="new-survey__answer-row">
-                          <label class="new-survey__answer-label" [for]="'answer-' + answer.id">
-                            {{ ['A.', 'B.', 'C.', 'D.', 'E.', 'F.'][j] ?? j + 1 + '.' }}
-                          </label>
+                          <div class="new-survey__label--answer ">
+                            <label class="new-survey__answer-label" [for]="'answer-' + answer.id">
+                              {{ ['A.', 'B.', 'C.', 'D.', 'E.', 'F.'][j] ?? j + 1 + '.' }}
+                            </label>
+
+                            @if (answerErrors().includes(answer.id)) {
+                              <span class="new-survey__required--answer">*</span>
+                            }
+                          </div>
 
                           <input
                             class="new-survey__input new-survey__input--answer"
-                            [class.new-survey__input--error]="answerErrors().includes(answer.id)"
+                            [class.new-survey__input--answer-error]="
+                              answerErrors().includes(answer.id)
+                            "
                             [attr.aria-invalid]="answerErrors().includes(answer.id) ? 'true' : null"
                             [attr.aria-describedby]="
                               answerErrors().includes(answer.id)
@@ -198,6 +206,9 @@
                             [id]="'answer-' + answer.id"
                             type="text"
                             [value]="answer.text"
+                            [placeholder]="
+                              answerErrors().includes(answer.id) ? 'Please enter an answer.' : ''
+                            "
                             (input)="
                               updateAnswer(question.id, answer.id, $any($event.target).value)
                             "
@@ -210,14 +221,6 @@
                             (click)="updateAnswer(question.id, answer.id, '')"
                           ></button>
                         </div>
-                        <p
-                          class="new-survey__validation-error"
-                          [class.visible]="answerErrors().includes(answer.id)"
-                          [id]="'answer-error-' + answer.id"
-                          role="alert"
-                        >
-                          Please enter an answer.
-                        </p>
                       }
                     </div>
 
