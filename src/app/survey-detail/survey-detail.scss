@@ -11,9 +11,9 @@
             padding: 2px 10px 2px 8px;
             margin: 0;
             background-color: #FFB770;
-            font-family: 'Nerko One', cursive;
             border-radius: 0 20px 0 0;
             font-family: 'Mulish', sans-serif;
+            font-weight: 600;
 
         }
     }
@@ -32,12 +32,12 @@
         text-align: center;
         font-family: 'Nerko One', cursive;
         font-size: 20px;
-        
 
-        p{
+
+        p {
             line-height: 0.8;
-             margin: 0;
-        
+            margin: 0;
+
         }
 
     }
@@ -107,6 +107,8 @@
     &__percentage {
         color: #d97706;
         font-weight: 600;
+        flex: 0 0 40px;
+        text-align: right;
     }
 }
 
@@ -267,17 +269,21 @@
     display: flex;
     flex-direction: row;
     align-items: center;
-    gap: 12px;
     padding-bottom: 4px;
 
     span {
         font-size: 16px;
         font-family: 'Mulish', sans-serif;
     }
+
+    span:first-child {
+        flex: 0 0 20px;
+    }
 }
 
 .survey-results__bar {
-    width: 100%;
+    flex: 1;
+    min-width: 0;
     height: 12px;
     background-color: #eeeeee;
     border-radius: 0 8px 8px 0;
@@ -379,7 +385,6 @@
 }
 
 .survey-results__square {
-    vertical-align: baseline;
     font-size: 10px;
     vertical-align: -2px;
 }
