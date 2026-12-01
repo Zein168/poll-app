@@ -17,13 +17,12 @@ import { NewSurvey } from '../new-survey/new-survey';
   styleUrl: './dashboard.scss',
 
 })
+
 export class Dashboard implements OnInit {
-  supabase = inject(Supabase);
-  injector = inject(Injector);
+  private readonly supabase = inject(Supabase);
+  private readonly injector = inject(Injector);
 
-
-
-  async ngOnInit() {
+  async ngOnInit(): Promise<void> {
     await this.supabase.getSurveys();
 
     afterNextRender(
@@ -75,7 +74,7 @@ export class Dashboard implements OnInit {
 
   selectedCategory = '';
 
-  categories = [
+  readonly categories = [
     'All Surveys',
     'Team Activities',
     'Health & Wellness',
@@ -105,8 +104,11 @@ export class Dashboard implements OnInit {
       return days >= 0 && days <= 7;
     });
   }
+
   @ViewChild('surveyList') surveyList?: ElementRef<HTMLDivElement>;
   @ViewChild('scrollTrack') scrollTrack?: ElementRef<HTMLDivElement>;
+  @ViewChild('scrollThumb') scrollThumb?: ElementRef<HTMLDivElement>;
+
 
   thumbTop = 60;
   isDragging = false;
@@ -114,12 +116,11 @@ export class Dashboard implements OnInit {
   startScrollTop = 0;
 
 
-  @ViewChild('scrollThumb') scrollThumb?: ElementRef<HTMLDivElement>;
+
   updateScrollbar() {
     if (!this.surveyList || !this.scrollTrack || !this.scrollThumb) return;
     const list = this.surveyList.nativeElement;
     const track = this.scrollTrack.nativeElement;
-
     const maxScroll = list.scrollHeight - list.clientHeight;
     const thumbHeight = this.scrollThumb.nativeElement.offsetHeight;
     const maxThumbTop = track.clientHeight - thumbHeight;
@@ -141,13 +142,13 @@ export class Dashboard implements OnInit {
 
   @HostListener('document:pointermove', ['$event'])
   onDrag(event: PointerEvent) {
-    if (!this.isDragging || !this.surveyList || !this.scrollTrack) return;
+    if (!this.isDragging || !this.surveyList || !this.scrollTrack ||
+      !this.scrollThumb) return;
 
     const list = this.surveyList.nativeElement;
     const track = this.scrollTrack.nativeElement;
     const maxScroll = list.scrollHeight - list.clientHeight;
-
-    const thumbHeight = this.scrollThumb!.nativeElement.offsetHeight;
+    const thumbHeight = this.scrollThumb.nativeElement.offsetHeight;
     const maxThumbTop = track.clientHeight - thumbHeight;
 
     if (maxThumbTop <= 0 || maxScroll <= 0) return;
@@ -184,5 +185,15 @@ export class Dashboard implements OnInit {
   async onSurveySaved() {
     await this.supabase.getSurveys();
     this.updateScrollbar();
+  }
+
+  getEndDateLabel(endDate: string): string {
+    const days = this.getDaysUntil(endDate);
+
+    if (days === 0) return 'Ends today';
+    if (days === 1) return 'Ends in 1 Day';
+    if (days > 1) return `Ends in ${days} Days`;
+
+    return 'Survey ended';
   }
 }
