@@ -51,20 +51,21 @@ h2 {
     background-color: #F4E9FB;
   }
 
-  .dashboard__survey-card-title {
+  &__title {
     color: #35273A;
     font-size: 16px;
     margin: 0;
     padding-bottom: 8px;
   }
 
-  p {
+  &__description {
     color: #35273A;
     font-size: 20px;
     margin-top: 2px;
+    font-weight: bold;
   }
 
-  .dashboard__survey-card-date {
+  &__date {
     margin-top: auto;
     background-color: #FFCFA1;
     color: #35273A;
