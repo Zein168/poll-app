@@ -14,8 +14,6 @@
 .dashboard__header-content {
   display: flex;
   align-items: center;
-  gap: 10px;
-  text-align: center;
 
   img {
     width: 60px;
@@ -25,15 +23,25 @@
 }
 
 .dashboard__logo {
+  display: flex;
+  align-items: flex-start;
   margin: 0;
   padding: 0;
   color: #FFB770;
-  line-height: 1;
-  transform: translateY(-5px);
   font-family: 'Nerko One', cursive;
   font-size: 20px;
   line-height: 0.8;
+  gap: 10px;
+  text-decoration: none;
+
+  span {
+    margin-top: 8px;
+  }
+
 }
+
+
+
 
 h1 {
   color: #FFB770;

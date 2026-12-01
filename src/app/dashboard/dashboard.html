@@ -1,8 +1,10 @@
 <div class="dashboard">
   <header class="dashboard__header">
-    <nav class="dashboard__header-content">
-      <img src="assets/menu.svg" alt="" />
-      <p class="dashboard__logo">Poll<br />App</p>
+    <nav class="dashboard__header-content" aria-label="Main navigation">
+      <a class="dashboard__logo" routerLink="/" aria-label="Poll App home">
+        <img src="assets/menu.svg" alt="" />
+        <span>Poll<br />App</span>
+      </a>
     </nav>
 
     <div class="dashboard__header-main">
@@ -176,7 +178,10 @@
   @if (showSurveyOverlay) {
     <div class="survey-overlay" (click)="closeSurveyOverlay()">
       <div class="survey-overlay__content">
-        <app-new-survey (closeOverlay)="closeSurveyOverlay()" (surveySaved)="onSurveySaved()"></app-new-survey>
+        <app-new-survey
+          (closeOverlay)="closeSurveyOverlay()"
+          (surveySaved)="onSurveySaved()"
+        ></app-new-survey>
       </div>
     </div>
   }
