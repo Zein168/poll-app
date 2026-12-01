@@ -7,7 +7,7 @@
       </a>
     </nav>
 
-    <div class="dashboard__header-main">
+    <section class="dashboard__header-main">
       <div class="dashboard__header-text">
         <h1>Collect Feedback,<br />Unlock Ideas</h1>
 
@@ -18,11 +18,11 @@
         </p>
 
         <button class="dashboard__primary-button" type="button" (click)="openSurveyOverlay()">
-          <span>New Survey</span>
+          New Survey
           <img class="dashboard__primary-button-icon" src="assets/add_circle_black.svg" alt="" />
         </button>
       </div>
-      <div class="dashboard__check-wrapper">
+      <div class="dashboard__check-wrapper" aria-hidden="true">
         <img class="dashboard__icon dashboard__icon--arrow" src="assets/correct_arrow.svg" alt="" />
         <img class="dashboard__icon dashboard__icon--message" src="assets/message.svg" alt="" />
         <img
@@ -33,7 +33,7 @@
         <img class="dashboard__icon dashboard__icon--star" src="assets/star.svg" alt="" />
         <img class="dashboard__check-icon" src="assets/check.png" alt="" />
       </div>
-    </div>
+    </section>
   </header>
 
   <main class="dashboard__surveys-section">
@@ -41,7 +41,7 @@
 
     <section class="dashboard__ending-soon">
       <div class="dashboard__ending-soon-content">
-        <p class="dashboard__ending-soon-title">Ending soon surveys</p>
+        <h3 class="dashboard__ending-soon-title">Ending soon surveys</h3>
         <div class="dashboard__survey-list">
           @for (survey of endingSoonSurveys; track survey.id) {
             <article class="dashboard__survey-card" [routerLink]="['/survey', survey.id]">
@@ -68,23 +68,25 @@
 
     <section class="dashboard__all-surveys">
       <div class="dashboard__survey-controls">
-        <div class="dashboard__survey-tabs">
+        <div class="dashboard__survey-tabs" role="group" aria-label="Survey status filters">
           <button
             class="dashboard__survey-tab"
             [class.dashboard__survey-tab--active]="activeTab === 'active'"
+            [attr.aria-pressed]="activeTab === 'active'"
             (click)="activeTab = 'active'"
             type="button"
           >
-            <span>Active Surveys</span>
+            Active Surveys
           </button>
 
           <button
             class="dashboard__survey-tab"
             [class.dashboard__survey-tab--active]="activeTab === 'past'"
+            [attr.aria-pressed]="activeTab === 'past'"
             (click)="activeTab = 'past'"
             type="button"
           >
-            <span>Past Surveys</span>
+            Past Surveys
           </button>
         </div>
         <div class="dashboard__category-field">
@@ -94,8 +96,11 @@
             (click)="toggleCategoryDropdown()"
             (mouseenter)="categoryDropdownHovered = true"
             (mouseleave)="categoryDropdownHovered = false"
+            [attr.aria-expanded]="categoryDropdownOpen"
+            aria-haspopup="true"
+            aria-controls="category-options"
           >
-            <span>Sort by categories</span>
+            Sort by categories
 
             <img
               [src]="
@@ -113,7 +118,7 @@
           </button>
 
           @if (categoryDropdownOpen) {
-            <div class="dashboard__category-options">
+            <div class="dashboard__category-options" id="category-options">
               @for (category of categories; track category) {
                 <button
                   class="dashboard__category-option"
@@ -136,9 +141,9 @@
         <div class="dashboard__all-surveys-list" #surveyList (scroll)="updateScrollbar()">
           @for (survey of filteredSurveys; track survey.id) {
             <article class="dashboard__all-survey-card" [routerLink]="['/survey', survey.id]">
-              <h3 class="dashboard__all-survey-card-title">
+              <h4 class="dashboard__all-survey-card-title">
                 {{ survey.categories }}
-              </h3>
+              </h4>
 
               <p class="dashboard__all-survey-card-description">
                 {{ survey.description }}
@@ -176,7 +181,13 @@
     </section>
   </main>
   @if (showSurveyOverlay) {
-    <div class="survey-overlay" (click)="closeSurveyOverlay()">
+    <div
+      class="survey-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Create new survey"
+      (click)="closeSurveyOverlay()"
+    >
       <div class="survey-overlay__content">
         <app-new-survey
           (closeOverlay)="closeSurveyOverlay()"
