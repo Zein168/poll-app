@@ -1,9 +1,15 @@
-<div class="new-survey" (click)="closeOverlay.emit()">
+<div
+  class="new-survey"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="new-survey-title"
+  (click)="closeOverlay.emit()"
+>
   <div class="new-survey__body" (click)="$event.stopPropagation()">
     <img src="assets/survey_status.svg" alt="" />
     <div class="new-survey__header">
       <div class="new-survey__header-title">
-        <h4>Create new survey</h4>
+        <h2>Create new survey</h2>
       </div>
 
       <div class="new-survey__header-actions">
@@ -14,7 +20,7 @@
       </div>
     </div>
 
-    <main class="new-survey__form">
+    <section class="new-survey__form" aria-label="Survey details">
       <div class="new-survey__left-container">
         <!-- Section 1 -->
         <section class="new-survey__details">
@@ -23,7 +29,7 @@
               <label for="survey-name">Survey name</label>
 
               @if (surveyTitleError()) {
-                <span class="new-survey__required--name">*</span>
+                <span class="new-survey__required--name" id="survey-name-error">*</span>
               }
             </div>
             <div class="new-survey__input-row-survey-name">
@@ -76,6 +82,9 @@
                 class="new-survey__category-button"
                 type="button"
                 (click)="toggleCategoryDropdown()"
+                [attr.aria-expanded]="categoryDropdownOpen"
+                aria-haspopup="true"
+                aria-controls="new-survey-category-options"
                 (mouseenter)="categoryDropdownHovered = true"
                 (mouseleave)="categoryDropdownHovered = false"
               >
@@ -97,7 +106,7 @@
               </button>
 
               @if (categoryDropdownOpen) {
-                <div class="new-survey__category-options">
+                <div class="new-survey__category-options" id="new-survey-category-options">
                   @for (item of categories; track item.value) {
                     <button
                       class="new-survey__category-option"
@@ -182,7 +191,7 @@
                     >
                       @for (answer of question.answers; track answer.id; let j = $index) {
                         <div class="new-survey__answer-row">
-                          <div class="new-survey__label--answer ">
+                          <div class="new-survey__label--answer">
                             <label class="new-survey__answer-label" [for]="'answer-' + answer.id">
                               {{ ['A.', 'B.', 'C.', 'D.', 'E.', 'F.'][j] ?? j + 1 + '.' }}
                             </label>
@@ -274,7 +283,6 @@
             <textarea
               class="new-survey__input new-survey__input--description"
               id="description"
-              type="text"
               [value]="description()"
               (input)="description.set($any($event.target).value)"
             ></textarea>
@@ -294,7 +302,7 @@
           <img src="assets/add_circle.svg" alt="" />
         </button>
       </div>
-    </main>
+    </section>
     <button type="button" class="new-survey__publish-button" (click)="publishSurvey()">
       <span>Publish</span>
       <img class="new-survey__publish-button-icon" src="assets/check_arrow.svg" alt="" />
