@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { ActivatedRoute, RouterLink  } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Supabase } from '../services/supabase';
 import { NewSurvey } from '../new-survey/new-survey';
 
@@ -9,6 +9,7 @@ import { NewSurvey } from '../new-survey/new-survey';
   templateUrl: './survey-detail.html',
   styleUrl: './survey-detail.scss',
 })
+
 export class SurveyDetail implements OnInit {
   supabase = inject(Supabase);
   route = inject(ActivatedRoute);
@@ -28,7 +29,6 @@ export class SurveyDetail implements OnInit {
     if (!currentSurvey) return false;
 
     const isInactive = currentSurvey.status !== 'active';
-
     const today = new Date();
     const todayString = [
       today.getFullYear(),
@@ -46,26 +46,34 @@ export class SurveyDetail implements OnInit {
 
   async ngOnInit() {
     const id = Number(this.route.snapshot.paramMap.get('id'));
-    if (Number.isInteger(id) && id > 0) {
-      await this.supabase.getQuestions(id);
-      await this.supabase.getAnswersForSurvey(id);
-      await this.supabase.getSurveyStatistics();
 
-      const { data, error } = await this.supabase.supabase
-        .from('surveys')
-        .select('*')
-        .eq('id', id)
-        .single();
-
-      if (error) {
-        console.error('error', error);
-        return;
-      }
-
-      this.survey.set(data);
+    if (!Number.isInteger(id) || id <= 0) {
+      return;
     }
 
+    await this.loadSurveyData(id);
+
   }
+
+  async loadSurveyData(id: number) {
+    await this.supabase.getQuestions(id);
+    await this.supabase.getAnswersForSurvey(id);
+    await this.supabase.getSurveyStatistics();
+
+    const { data, error } = await this.supabase.supabase
+      .from('surveys')
+      .select('*')
+      .eq('id', id)
+      .single();
+
+    if (error) {
+      console.error('error', error);
+      return;
+    }
+
+    this.survey.set(data);
+  } 
+
   updateSelectedAnswer(
     questionId: number,
     answerId: number,
@@ -101,10 +109,11 @@ export class SurveyDetail implements OnInit {
     const selected = this.selectedAnswers();
     const unanswered = questions.some(
       question => !selected[question.id]?.length
+
     );
-
- 
-
+    if (unanswered) {
+      return;
+    }
 
     const responseData = questions.flatMap(question =>
       (selected[Number(question.id)] ?? []).map(answerId => ({
@@ -113,7 +122,6 @@ export class SurveyDetail implements OnInit {
         participant_id: null
       }))
     );
-
 
     const { error } = await this.supabase.supabase
       .from('responses')
