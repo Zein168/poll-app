@@ -45,8 +45,8 @@
         <div class="dashboard__survey-list">
           @for (survey of endingSoonSurveys; track survey.id) {
             <article class="dashboard__survey-card" [routerLink]="['/survey', survey.id]">
-              <p class="dashboard__survey-card__title">{{ survey.categories }}</p>
-              <p class="dashboard__survey-card__description">{{ survey.description }}</p>
+              <p class="dashboard__survey-card__categories">{{ survey.categories }}</p>
+              <p class="dashboard__survey-card__title">{{ survey.title }}</p>
               @if (survey.end_date) {
                 <p class="dashboard__survey-card__date">
                   {{ getEndDateLabel(survey.end_date) }}
