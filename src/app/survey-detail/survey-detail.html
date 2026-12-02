@@ -1,13 +1,28 @@
 <header class="survey-detail__header">
-  <div class="survey-detail__header-content" [routerLink]="'/'" style="cursor: pointer">
-    <img src="assets/menu_2.svg" alt="" />
-    <p class="logo">Poll<br />App</p>
-  </div>
 
-  <button class="button--create-survey" type="button" (click)="openSurveyOverlay()">
-    <p>Create survey</p>
-    <img class="new-survey__primary-button-icon" src="assets/add_circle_black.svg" alt="" />
+  <a
+    class="survey-detail__header-content"
+    routerLink="/"
+    aria-label="Poll App home"
+  >
+    <img src="assets/menu_2.svg" alt="" />
+    <span class="logo">Poll<br />App</span>
+  </a>
+
+  <button
+    class="button--create-survey"
+    type="button"
+    (click)="openSurveyOverlay()"
+  >
+    Create survey
+
+    <img
+      class="new-survey__primary-button-icon"
+      src="assets/add_circle_black.svg"
+      alt=""
+    />
   </button>
+
 </header>
 
 <main class="survey-detail__layout">

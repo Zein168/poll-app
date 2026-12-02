@@ -32,13 +32,15 @@
         text-align: center;
         font-family: 'Nerko One', cursive;
         font-size: 20px;
+        text-decoration: none;
+        color: inherit;
 
-
-        p {
+        .logo {
             line-height: 0.8;
             margin: 0;
-
+            color: #35273A;
         }
+
 
     }
 
@@ -68,7 +70,7 @@
         gap: 24px;
         padding-left: 140px;
         padding-right: 160px;
-        
+
     }
 
     &__content {
@@ -115,18 +117,18 @@
 }
 
 .button--create-survey {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
     background-color: #FFCFA1;
     border: none;
     color: #221227;
-    padding: 0 24px;
+    padding: 6px 24px 6px 24px;
     line-height: 1;
     font-size: 16px;
     box-sizing: border-box;
     border-radius: 10px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0;
     width: 140px;
     transition: width 0.3s ease, background-color 0.3s ease;
     transform-origin: left;
@@ -174,7 +176,7 @@
         margin-bottom: 8px;
         font-family: 'Mulish', sans-serif;
         overflow-wrap: anywhere;
-        
+
     }
 
     &__hint {
@@ -281,23 +283,24 @@
 }
 
 .survey-detail__results {
-  width: 340px;
-  min-width: 0;
-  box-sizing: border-box;
+    width: 340px;
+    min-width: 0;
+    box-sizing: border-box;
 }
 
 .survey-results__header {
-  min-width: 0;
-  max-width: 100%;
-  box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
 }
 
 .survey-results__description,
 .survey-results__empty,
 .survey-results__question p {
-  overflow-wrap: anywhere;
-  white-space: normal;
+    overflow-wrap: anywhere;
+    white-space: normal;
 }
+
 .survey-results__item {
     display: flex;
     flex-direction: row;
