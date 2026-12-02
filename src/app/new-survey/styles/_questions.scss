@@ -1,0 +1,125 @@
+.new-survey__form:has(.new-survey__question-card:nth-child(2)) {
+  height: 600px;
+}
+
+
+.new-survey__form:has(.new-survey__question-card + .new-survey__question-card) .new-survey__actions {
+  grid-column: 1;
+  grid-row: 2;
+  padding-top: 0;
+}
+
+.new-survey__questions-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.new-survey__questions-scroll {
+  flex: 1;
+  min-width: 0;
+  height: 280px;
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  scrollbar-width: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 112px;
+  row-gap: 40px;
+  align-content: start;
+  padding-right: 12px;
+  box-sizing: border-box;
+}
+
+.new-survey__questions-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.new-survey__scroll-track {
+  position: relative;
+  width: 8px;
+  height: 200px;
+  flex-shrink: 0;
+  background: #72524A;
+  border-radius: 10px;
+  transform: translateX(14px);
+  visibility: hidden;
+}
+
+.new-survey__scroll-track.visible {
+  visibility: visible;
+}
+
+.new-survey__scroll-thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 8px;
+  min-height: 40px;
+  height: 40px;
+  background: #EE9236;
+  border-radius: 10px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  pointer-events: auto;
+  z-index: 10;
+}
+
+.new-survey__answer-settings {
+  display: flex;
+  align-items: center;
+  gap: 190px;
+
+  p {
+    color: white;
+    font-family: 'Mulish', sans-serif
+  }
+}
+
+.new-survey__checkbox {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  justify-content: flex-end;
+  text-align: right;
+
+  &__span {
+    font-family: 'Nokora', sans-serif;
+    font-weight: 400;
+    font-size: 14px;
+  }
+
+  input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    background-color: transparent;
+    border: 2px solid white;
+    border-radius: 3px;
+    cursor: pointer;
+
+    &:checked {
+      border: none;
+      background-image: url('/assets/checkmark.svg');
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: contain;
+    }
+  }
+}
+
+.new-survey__label--answer {
+  display: flex;
+  align-items: center;
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+  width: 28px;
+  flex: 0 0 28px;
+  gap: 4px;
+}
+
+.new-survey__question-card {
+  min-width: 0;
+  align-self: start;
+}
