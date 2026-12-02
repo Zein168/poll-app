@@ -28,7 +28,8 @@
         <article class="">
           <p class="survey-detail__p">{{ survey()?.description }}</p>
           <p class="survey-detail__description">
-           {{ survey()?.description }} </p>
+            {{ survey()?.description }}
+          </p>
         </article>
       } @else {
         <p>Umfrage wird geladen oder wurde nicht gefunden.</p>
@@ -70,7 +71,9 @@
                   <span class="survey-answer__letter">
                     {{ ['A.', 'B.', 'C.', 'D.'][i] }}
                   </span>
-                  {{ answer.answer_text }}
+                  <span class="survey-answer__text">
+                    {{ answer.answer_text }}
+                  </span>
                 </label>
               </article>
             }
@@ -79,13 +82,18 @@
       }
     </div>
     <div class="survey-detail__actions">
-      <button class="button--complete-survey" type="button"  [disabled]="isSurveyClosed" (click)="completeSurvey()">
+      <button
+        class="button--complete-survey"
+        type="button"
+        [disabled]="isSurveyClosed"
+        (click)="completeSurvey()"
+      >
         Complete survey
       </button>
     </div>
   </section>
 
-  <section>
+  <section class="survey-detail__results">
     <div class="survey-results__header" [class.has-votes]="hasVotes()">
       <p class="survey-results__title">Survey results <span class="live">LIVE</span></p>
 
@@ -102,7 +110,9 @@
       @if (hasVotes()) {
         @for (question of supabase.questions(); track question.id; let i = $index) {
           <div class="survey-results__question">
-            <p>{{ i + 1 }}<span class="survey-results__square">▪</span> {{ question.question_text }}</p>
+            <p>
+              {{ i + 1 }}<span class="survey-results__square">▪</span> {{ question.question_text }}
+            </p>
 
             @for (
               answer of supabase.answers().filter((a) => a.question_id === question.id);
@@ -119,7 +129,9 @@
                   ></div>
                 </div>
 
-                <span class="survey-results__percentage"> {{ supabase.getAnswerPercentage(question.id, answer.id) }}% </span>
+                <span class="survey-results__percentage">
+                  {{ supabase.getAnswerPercentage(question.id, answer.id) }}%
+                </span>
               </div>
             }
           </div>

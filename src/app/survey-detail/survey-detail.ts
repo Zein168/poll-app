@@ -103,10 +103,7 @@ export class SurveyDetail implements OnInit {
       question => !selected[question.id]?.length
     );
 
-    if (unanswered) {
-      alert('Please answer all questions.');
-      return;
-    }
+ 
 
 
     const responseData = questions.flatMap(question =>
@@ -128,11 +125,7 @@ export class SurveyDetail implements OnInit {
       return;
     }
 
-
     await this.supabase.getSurveyStatistics();
-
-    alert('Thank you! Your answers have been submitted.');
-
 
     this.selectedAnswers.set({});
   }
