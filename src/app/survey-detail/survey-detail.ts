@@ -105,18 +105,13 @@ export class SurveyDetail implements OnInit {
       alert('This survey has already ended.');
       return;
     }
-    const questions = this.supabase.questions();
-    const selected = this.selectedAnswers();
-    const unanswered = questions.some(
-      question => !selected[question.id]?.length
-
-    );
-    if (unanswered) {
+    if (!this.areAllQuestionsAnswered()) {
       return;
     }
 
+    const questions = this.supabase.questions();
+    const selected = this.selectedAnswers();
     const responseData = this.createResponseData(questions, selected);
-
     const { error } = await this.supabase.supabase
       .from('responses')
       .insert(responseData);
@@ -171,6 +166,15 @@ export class SurveyDetail implements OnInit {
         answer_id: answerId,
         participant_id: null
       }))
+    );
+  }
+
+  areAllQuestionsAnswered(): boolean {
+    const questions = this.supabase.questions();
+    const selected = this.selectedAnswers();
+
+    return questions.every(
+      question => selected[question.id]?.length > 0
     );
   }
 }
