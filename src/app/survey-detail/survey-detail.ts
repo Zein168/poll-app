@@ -72,7 +72,7 @@ export class SurveyDetail implements OnInit {
     }
 
     this.survey.set(data);
-  } 
+  }
 
   updateSelectedAnswer(
     questionId: number,
@@ -115,13 +115,7 @@ export class SurveyDetail implements OnInit {
       return;
     }
 
-    const responseData = questions.flatMap(question =>
-      (selected[Number(question.id)] ?? []).map(answerId => ({
-        question_id: question.id,
-        answer_id: answerId,
-        participant_id: null
-      }))
-    );
+    const responseData = this.createResponseData(questions, selected);
 
     const { error } = await this.supabase.supabase
       .from('responses')
@@ -165,5 +159,18 @@ export class SurveyDetail implements OnInit {
 
   closeSurveyOverlay() {
     this.showSurveyOverlay = false;
+  }
+
+  createResponseData(
+    questions: any[],
+    selected: Record<number, number[]>
+  ) {
+    return questions.flatMap(question =>
+      (selected[Number(question.id)] ?? []).map(answerId => ({
+        question_id: question.id,
+        answer_id: answerId,
+        participant_id: null
+      }))
+    );
   }
 }
