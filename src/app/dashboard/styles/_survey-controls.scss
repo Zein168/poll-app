@@ -1,0 +1,131 @@
+
+.dashboard__survey-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding-top: 40px;
+  width: 936px;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 0 auto;
+}
+
+.dashboard__survey-tab {
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #FEE9D4;
+  border: none;
+  border-radius: 18px;
+  padding: 6px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+    font-family: 'Nokora', sans-serif;
+  color: #35273A;
+
+  &:not(&--active):hover {
+    background-color: #FFCFA1;
+  }
+
+  &--active {
+    background-color: #FFB770;
+  }
+}
+
+.dashboard__survey-tabs {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  padding-right: 40px;
+}
+
+.dashboard__category-field {
+  position: relative;
+}
+
+.dashboard__selected-category {
+  position: absolute;
+  top: 100%;
+  color: #FFB770;
+  margin: 0;
+  padding: 0;
+  padding-left: 10px;
+  font-family: 'Mulish', sans-serif;
+}
+
+.dashboard__category-button {
+  gap: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: transparent;
+  color: #E6E4E6;
+  border: none;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 8px;
+  min-height: 40px;
+  font-family: 'Mulish', sans-serif;
+
+  &:hover {
+    background-color: #493C4D;
+    border-radius: 10px;
+
+    .dashboard__category-arrow {
+      width: 24px;
+      height: 24px;
+      display: block;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+  }
+}
+
+.dashboard__category-options {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  background-color: #E6E4E6;
+  border-radius: 12px;
+  padding: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  z-index: 10;
+}
+
+.dashboard__category-option {
+  background-color: transparent;
+  color: #35273A;
+  border: none;
+  border-radius: 8px;
+  padding: 10px;
+  text-align: left;
+  font-size: 14px;
+  cursor: pointer;
+
+  &:hover {
+    background-color: #F4E9FB;
+  }
+}
+
+.dashboard__scroll-track {
+  position: absolute;
+  right: -12px;
+  top: 30px;
+  bottom: 20px;
+  width: 4px;
+  height: 380px;
+}
+
+.dashboard__scroll-thumb {
+  position: absolute;
+  width: 6px;
+  height: 46px;
+  background: #FFB770;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
