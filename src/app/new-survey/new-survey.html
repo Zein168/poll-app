@@ -4,12 +4,13 @@
   aria-modal="true"
   aria-labelledby="new-survey-title"
   (click)="closeOverlay.emit()"
+   (keydown)="onDialogKeydown($event)"
 >
   <div class="new-survey__body" (click)="$event.stopPropagation()">
     <img src="assets/survey_status.svg" alt="" />
     <div class="new-survey__header">
       <div class="new-survey__header-title">
-        <h2>Create new survey</h2>
+        <h2 id="new-survey-title">Create new survey</h2>
       </div>
 
       <div class="new-survey__header-actions">
@@ -29,11 +30,17 @@
               <label for="survey-name">Survey name</label>
 
               @if (surveyTitleError()) {
-                <span class="new-survey__required--name" id="survey-name-error">*</span>
+                <span class="new-survey__required--name">
+                  <span aria-hidden="true">*</span>
+                  <span class="visually-hidden" id="survey-name-error">
+                    Please enter a survey name.
+                  </span>
+                </span>
               }
             </div>
             <div class="new-survey__input-row-survey-name">
               <input
+                #surveyNameInput
                 class="new-survey__input new-survey__input--name"
                 id="survey-name"
                 type="text"
@@ -66,8 +73,15 @@
                   [value]="endDateError() ? '' : endDateDisplay()"
                   [class.input-error]="endDateError()"
                   [placeholder]="endDateError() ? 'Please enter a valid future date.' : ''"
+                  [attr.aria-invalid]="endDateError() ? 'true' : null"
+                  [attr.aria-describedby]="endDateError() ? 'end-date-error' : null"
                   (input)="formatDate($event)"
                 />
+                @if (endDateError()) {
+                  <span class="visually-hidden" id="end-date-error">
+                    Please enter a valid future date.
+                  </span>
+                }
                 <button
                   type="button"
                   class="new-survey__delete-icon"
@@ -83,7 +97,6 @@
                 type="button"
                 (click)="toggleCategoryDropdown()"
                 [attr.aria-expanded]="categoryDropdownOpen"
-                aria-haspopup="true"
                 aria-controls="new-survey-category-options"
                 (mouseenter)="categoryDropdownHovered = true"
                 (mouseleave)="categoryDropdownHovered = false"
@@ -138,7 +151,12 @@
                       <label [for]="'question-' + question.id"> {{ i + 1 }}. Question </label>
 
                       @if (questionErrors().includes(question.id)) {
-                        <span class="new-survey__required--question">*</span>
+                        <span class="new-survey__required--question">
+                          <span aria-hidden="true">*</span>
+                          <span class="visually-hidden" [id]="'question-error-' + question.id">
+                            Please check this question and provide at least two answers.
+                          </span>
+                        </span>
                       }
                     </div>
                     <button
@@ -155,6 +173,11 @@
                     class="new-survey__input new-survey__input--question"
                     [class.input-error]="questionErrors().includes(question.id)"
                     [attr.aria-invalid]="questionErrors().includes(question.id) ? 'true' : null"
+                    [attr.aria-describedby]="
+                      questionErrors().includes(question.id)
+                        ? 'question-error-' + question.id
+                        : null
+                    "
                     [id]="'question-' + question.id"
                     type="text"
                     [placeholder]="
@@ -197,7 +220,12 @@
                             </label>
 
                             @if (answerErrors().includes(answer.id)) {
-                              <span class="new-survey__required--answer">*</span>
+                              <span class="new-survey__required--answer">
+                                <span aria-hidden="true">*</span>
+                                <span class="visually-hidden" [id]="'answer-error-' + answer.id">
+                                  Please enter an answer.
+                                </span>
+                              </span>
                             }
                           </div>
 

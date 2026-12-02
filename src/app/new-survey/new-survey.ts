@@ -3,7 +3,8 @@ import {
   ViewChild,
   ElementRef,
   HostListener,
-  AfterViewChecked
+  AfterViewChecked,
+  AfterViewInit
 } from '@angular/core';
 import { Supabase } from '../services/supabase';
 import { Router } from '@angular/router';
@@ -27,7 +28,7 @@ interface SurveyQuestion {
   templateUrl: './new-survey.html',
   styleUrl: './new-survey.scss',
 })
-export class NewSurvey implements AfterViewChecked {
+export class NewSurvey implements AfterViewChecked, AfterViewInit {
   endDateDisplay = signal('');
   endDateError = signal(false);
   questionErrors = signal<number[]>([]);
@@ -622,6 +623,36 @@ export class NewSurvey implements AfterViewChecked {
     today.setHours(0, 0, 0, 0);
 
     return selectedDate >= today;
+  }
+
+  @ViewChild('surveyNameInput')
+  surveyNameInput?: ElementRef<HTMLInputElement>;
+
+  ngAfterViewInit(): void {
+    this.surveyNameInput?.nativeElement.focus();
+  }
+
+  onDialogKeydown(event: KeyboardEvent): void {
+    if (event.key !== 'Tab') return;
+
+    const focusableElements = Array.from(
+      document.querySelectorAll<HTMLElement>(
+        '.new-survey button:not([disabled]), .new-survey input:not([disabled]), .new-survey textarea:not([disabled]), .new-survey [tabindex]:not([tabindex="-1"])'
+      )
+    ).filter(element => element.getClientRects().length > 0);
+
+    if (focusableElements.length === 0) return;
+
+    const firstElement = focusableElements[0];
+    const lastElement = focusableElements[focusableElements.length - 1];
+
+    if (event.shiftKey && document.activeElement === firstElement) {
+      event.preventDefault();
+      lastElement.focus();
+    } else if (!event.shiftKey && document.activeElement === lastElement) {
+      event.preventDefault();
+      firstElement.focus();
+    }
   }
 
 }
