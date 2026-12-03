@@ -11,6 +11,7 @@ import { Supabase } from '../services/supabase';
 import { Router } from '@angular/router';
 import { SurveyQuestion } from './survey.models';
 import { isEndDateValid, formatDate } from './survey-date';
+import { saveSurvey } from './survey-publish';
 
 import {
   validateSurvey,
@@ -155,106 +156,6 @@ export class NewSurvey implements AfterViewChecked, AfterViewInit {
     );
   }
 
-  async publishSurvey() {
-    const isSurveyValid = this.validateSurvey();
-    const isDateValid = this.isEndDateValid();
-    this.endDateError.set(!isDateValid);
-
-    if (!isSurveyValid || !isDateValid) {
-      return;
-    }
-    if (!this.validateSurvey()) {
-      return;
-    }
-
-    if (!this.isEndDateValid()) {
-      this.endDateError.set(true);
-      return;
-    }
-
-    this.endDateError.set(false);
-
-    if (this.questions().length === 0) {
-      alert('Please add at least one question.');
-      return;
-    }
-
-    for (const question of this.questions()) {
-      if (!question.text.trim()) {
-        alert('Please enter all questions.');
-        return;
-      }
-
-      if (question.answers.length < 2 ||
-        question.answers.some(answer => !answer.text.trim())) {
-        alert('Please enter at least two answers for every question.');
-        return;
-      }
-    }
-
-    const { data: survey, error: surveyError } = await this.supabase.supabase
-      .from('surveys')
-      .insert({
-        title: this.surveyTitle().trim(),
-        description: this.description().trim() || null,
-        end_date: this.endDate()
-          ? this.endDate().split('/').reverse().join('-')
-          : null,
-        categories: this.category() || null,
-        status: 'active',
-      })
-      .select('id')
-      .single();
-
-    if (surveyError) {
-      console.error('Survey error:', surveyError);
-      alert('Error saving survey.');
-      return;
-    }
-
-    for (let i = 0; i < this.questions().length; i++) {
-      const question = this.questions()[i];
-      const { data: savedQuestion, error: questionError } =
-        await this.supabase.supabase
-          .from('questions')
-          .insert({
-            survey_id: survey.id,
-            question_text: question.text.trim(),
-            question_type: question.allowMultipleAnswers
-              ? 'multiple_choice'
-              : 'single_choice',
-            allow_multiple_answers: question.allowMultipleAnswers,
-            position: i + 1,
-          })
-          .select('id')
-          .single();
-
-      if (questionError) {
-        console.error('Question error:', questionError);
-        alert('Error saving question.');
-        return;
-      }
-
-      const answerData = question.answers.map(answer => ({
-        question_id: savedQuestion.id,
-        answer_text: answer.text.trim(),
-      }));
-
-      const { error: answerError } = await this.supabase.supabase
-        .from('answers')
-        .insert(answerData);
-
-      if (answerError) {
-        console.error('Answer error:', answerError);
-        alert('Error saving answers.');
-        return;
-      }
-    }
-
-    this.createdSurveyId = survey.id;
-    this.showSuccessOverlay.set(true);
-    this.surveySaved.emit();
-  }
 
   categoryDropdownOpen = false;
   categoryDropdownHovered = false;
@@ -382,7 +283,6 @@ export class NewSurvey implements AfterViewChecked, AfterViewInit {
     return isEndDateValid(this.endDate());
   }
 
-
   updateScrollbar(): void {
     if (!this.questionsScroll || !this.scrollTrack || !this.scrollThumb) return;
 
@@ -468,12 +368,35 @@ export class NewSurvey implements AfterViewChecked, AfterViewInit {
   }
 
   validateSurvey(): boolean {
-  return validateSurvey(
-    this.surveyTitle(),
-    this.questions(),
-    value => this.surveyTitleError.set(value),
-    value => this.questionErrors.set(value),
-    value => this.answerErrors.set(value)
-  );
-}
+    return validateSurvey(
+      this.surveyTitle(),
+      this.questions(),
+      value => this.surveyTitleError.set(value),
+      value => this.questionErrors.set(value),
+      value => this.answerErrors.set(value)
+    );
+  }
+  async publishSurvey(): Promise<void> {
+    const isSurveyValid = this.validateSurvey();
+    const isDateValid = this.isEndDateValid();
+
+    this.endDateError.set(!isDateValid);
+
+    if (!isSurveyValid || !isDateValid) return;
+
+    const surveyId = await saveSurvey(
+      this.supabase,
+      this.surveyTitle(),
+      this.description(),
+      this.endDate(),
+      this.category(),
+      this.questions()
+    );
+
+    if (surveyId === null) return;
+
+    this.createdSurveyId = surveyId;
+    this.showSuccessOverlay.set(true);
+    this.surveySaved.emit();
+  }
 }
