@@ -6,20 +6,27 @@ import {
   AfterViewChecked,
   AfterViewInit
 } from '@angular/core';
+
 import { Supabase } from '../services/supabase';
 import { Router } from '@angular/router';
+import { SurveyQuestion } from './survey.models';
+import { isEndDateValid, formatDate } from './survey-date';
 
-interface SurveyAnswer {
-  id: number;
-  text: string;
-}
+import {
+  validateSurvey,
+  validateSurveyTitle,
+  validateQuestions
+} from './survey-validation';
 
-interface SurveyQuestion {
-  id: number;
-  text: string;
-  answers: SurveyAnswer[];
-  allowMultipleAnswers: boolean;
-}
+import {
+  updateScrollbar as updateScrollbarUtil,
+  startDragging as startDraggingUtil,
+  onDrag as onDragUtil,
+  scrollToNewQuestion as scrollToNewQuestionUtil,
+  updateAnswerScrollbar as updateAnswerScrollbarUtil,
+  startAnswerDragging as startAnswerDraggingUtil,
+  onAnswerDrag as onAnswerDragUtil
+} from './survey-scroll';
 
 @Component({
   selector: 'app-new-survey',
@@ -28,7 +35,11 @@ interface SurveyQuestion {
   templateUrl: './new-survey.html',
   styleUrl: './new-survey.scss',
 })
+
 export class NewSurvey implements AfterViewChecked, AfterViewInit {
+  private answerDraggingId: number | null = null;
+  private answerStartY = 0;
+  private answerStartScrollTop = 0;
   endDateDisplay = signal('');
   endDateError = signal(false);
   questionErrors = signal<number[]>([]);
@@ -147,7 +158,6 @@ export class NewSurvey implements AfterViewChecked, AfterViewInit {
   async publishSurvey() {
     const isSurveyValid = this.validateSurvey();
     const isDateValid = this.isEndDateValid();
-
     this.endDateError.set(!isDateValid);
 
     if (!isSurveyValid || !isDateValid) {
@@ -204,7 +214,6 @@ export class NewSurvey implements AfterViewChecked, AfterViewInit {
 
     for (let i = 0; i < this.questions().length; i++) {
       const question = this.questions()[i];
-
       const { data: savedQuestion, error: questionError } =
         await this.supabase.supabase
           .from('questions')
@@ -246,7 +255,6 @@ export class NewSurvey implements AfterViewChecked, AfterViewInit {
     this.showSuccessOverlay.set(true);
     this.surveySaved.emit();
   }
-
 
   categoryDropdownOpen = false;
   categoryDropdownHovered = false;
@@ -316,313 +324,19 @@ export class NewSurvey implements AfterViewChecked, AfterViewInit {
 
   thumbTop = 0;
   thumbHeight = 60;
-
   isDragging = false;
   startY = 0;
   startScrollTop = 0;
 
-  updateScrollbar(): void {
-    if (!this.questionsScroll || !this.scrollTrack || !this.scrollThumb) return;
-
-    const list = this.questionsScroll.nativeElement;
-    const track = this.scrollTrack.nativeElement;
-
-    const maxScroll = list.scrollHeight - list.clientHeight;
-    const thumbHeight = this.scrollThumb.nativeElement.offsetHeight;
-    const maxThumbTop = track.clientHeight - thumbHeight;
-
-    this.thumbTop = maxScroll > 0
-      ? (list.scrollTop / maxScroll) * maxThumbTop
-      : 0;
-  }
-
-  startDragging(event: PointerEvent): void {
-    if (!this.questionsScroll || !this.scrollTrack || !this.scrollThumb) return;
-
-    this.isDragging = true;
-    this.startY = event.clientY;
-    this.startScrollTop = this.questionsScroll.nativeElement.scrollTop;
-
-    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
-
-    event.preventDefault();
-  }
-
-  onDrag(event: PointerEvent): void {
-    if (
-      !this.isDragging ||
-      !this.questionsScroll ||
-      !this.scrollTrack ||
-      !this.scrollThumb
-    ) return;
-
-    const list = this.questionsScroll.nativeElement;
-    const track = this.scrollTrack.nativeElement;
-    const thumb = this.scrollThumb.nativeElement;
-
-    const maxScroll = list.scrollHeight - list.clientHeight;
-    const maxThumbTop = track.clientHeight - thumb.offsetHeight;
-
-    if (maxScroll <= 0 || maxThumbTop <= 0) return;
-
-    const delta = event.clientY - this.startY;
-
-    this.thumbTop = Math.max(
-      0,
-      Math.min(
-        maxThumbTop,
-        (this.startScrollTop / maxScroll) * maxThumbTop +
-        (delta / maxThumbTop) * maxThumbTop
-      )
-    );
-
-    list.scrollTop = (this.thumbTop / maxThumbTop) * maxScroll;
-    this.updateScrollbar();
-  }
-
-  @HostListener('window:pointerup')
-  @HostListener('window:pointercancel')
-  @HostListener('window:blur')
-  stopDragging(): void {
-    this.isDragging = false;
-  }
-
-  scrollToNewQuestion(): void {
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        const element = this.questionsScroll?.nativeElement;
-
-        if (element) {
-          element.scrollTo({
-            top: element.scrollHeight,
-            behavior: 'smooth'
-          });
-        }
-      });
-    });
-  }
-  private answerDraggingId: number | null = null;
-  private answerStartY = 0;
-  private answerStartScrollTop = 0;
-
-  private getAnswerElements(questionId: number) {
-    const wrapper = document.querySelector(
-      `[data-question-id="${questionId}"]`
-    );
-
-    if (!wrapper) return null;
-
-    const list = wrapper.querySelector(
-      '.new-survey__answer-list'
-    ) as HTMLDivElement | null;
-
-    const track = wrapper.querySelector(
-      '.new-survey__answer-scroll-track'
-    ) as HTMLDivElement | null;
-
-    const thumb = wrapper.querySelector(
-      '.new-survey__answer-scroll-thumb'
-    ) as HTMLDivElement | null;
-
-    if (!list || !track || !thumb) return null;
-
-    return { list, track, thumb };
-  }
   ngAfterViewChecked(): void {
     this.questions().forEach(question => {
       this.updateAnswerScrollbar(question.id);
     });
   }
-  updateAnswerScrollbar(questionId: number): void {
-    const elements = this.getAnswerElements(questionId);
-    if (!elements) return;
-
-    const { list, track, thumb } = elements;
-
-    const maxScroll = list.scrollHeight - list.clientHeight;
-    const ratio = list.clientHeight / list.scrollHeight;
-    const thumbHeight = Math.max(30, track.clientHeight * ratio);
-
-    thumb.style.height = `${Math.min(thumbHeight, track.clientHeight)}px`;
-
-    const maxThumbTop = track.clientHeight - thumb.offsetHeight;
-
-    thumb.style.top = `${maxScroll > 0
-      ? (list.scrollTop / maxScroll) * maxThumbTop
-      : 0
-      }px`;
-
-    track.style.visibility = maxScroll > 0 ? 'visible' : 'hidden';
-  }
-
-  startAnswerDragging(event: PointerEvent, questionId: number): void {
-    const elements = this.getAnswerElements(questionId);
-    if (!elements) return;
-
-    this.answerDraggingId = questionId;
-    this.answerStartY = event.clientY;
-    this.answerStartScrollTop = elements.list.scrollTop;
-
-    event.preventDefault();
-  }
-
-  @HostListener('document:pointermove', ['$event'])
-  onAnswerDrag(event: PointerEvent): void {
-    if (this.answerDraggingId === null) return;
-
-    const elements = this.getAnswerElements(this.answerDraggingId);
-    if (!elements) return;
-
-    const { list, track, thumb } = elements;
-
-    const maxScroll = list.scrollHeight - list.clientHeight;
-    const maxThumbTop = track.clientHeight - thumb.offsetHeight;
-
-    if (maxScroll <= 0 || maxThumbTop <= 0) return;
-
-    const delta = event.clientY - this.answerStartY;
-
-    list.scrollTop =
-      this.answerStartScrollTop + (delta / maxThumbTop) * maxScroll;
-
-    this.updateAnswerScrollbar(this.answerDraggingId);
-  }
-
-  @HostListener('document:pointerup')
-  stopAnswerDragging(): void {
-    this.answerDraggingId = null;
-  }
-
-  validateSurvey(): boolean {
-    const isTitleValid = this.validateSurveyTitle();
-    const areQuestionsValid = this.validateQuestions();
-
-    return isTitleValid && areQuestionsValid;
-  }
-
-  private validateSurveyTitle(): boolean {
-    const isValid = !!this.surveyTitle().trim();
-
-    this.surveyTitleError.set(!isValid);
-
-    return isValid;
-  }
-
-  private validateQuestions(): boolean {
-    const invalidQuestions: number[] = [];
-    const invalidAnswers: number[] = [];
-
-    this.questions().forEach(question => {
-      if (!question.text.trim()) {
-        invalidQuestions.push(question.id);
-      }
-
-      if (question.answers.length < 2) {
-        invalidQuestions.push(question.id);
-      }
-
-      question.answers.forEach(answer => {
-        if (!answer.text.trim()) {
-          invalidAnswers.push(answer.id);
-        }
-      });
-    });
-
-    this.questionErrors.set(invalidQuestions);
-    this.answerErrors.set(invalidAnswers);
-
-    return invalidQuestions.length === 0 &&
-      invalidAnswers.length === 0;
-  }
 
   goToSurveyDetails() {
     if (this.createdSurveyId === null) return;
     this.router.navigate(['/survey', this.createdSurveyId]);
-  }
-
-
-
-  formatDate(event: Event) {
-    const input = event.target as HTMLInputElement;
-
-    let value = input.value.replace(/\D/g, '').slice(0, 8);
-
-    if (value.length >= 2) {
-      let day = Number(value.slice(0, 2));
-
-      if (day > 31) {
-        value = '31' + value.slice(2);
-      }
-    }
-
-    if (value.length >= 4) {
-      let month = Number(value.slice(2, 4));
-
-      if (month > 12) {
-        value = value.slice(0, 2) + '12' + value.slice(4);
-      }
-    }
-
-
-    if (value.length > 2) {
-      value = value.slice(0, 2) + '/' + value.slice(2);
-    }
-
-    if (value.length > 5) {
-      value = value.slice(0, 5) + '/' + value.slice(5);
-    }
-
-    input.value = value;
-
-    this.endDateDisplay.set(value);
-    this.endDate.set(value);
-    this.endDateError.set(false);
-  }
-
-
-  isEndDateValid(): boolean {
-    if (!this.endDate()) {
-      return true;
-    }
-
-    return (
-      this.hasValidDateFormat() &&
-      this.isRealDate() &&
-      this.isTodayOrFuture()
-    );
-  }
-
-  private getDateParts() {
-    const [day, month, year] = this.endDate().split('/').map(Number);
-
-    return { day, month, year };
-  }
-
-  private hasValidDateFormat(): boolean {
-    return /^\d{2}\/\d{2}\/\d{4}$/.test(this.endDate());
-  }
-
-  private isRealDate(): boolean {
-    const { day, month, year } = this.getDateParts();
-
-    const date = new Date(year, month - 1, day);
-
-    return (
-      date.getFullYear() === year &&
-      date.getMonth() === month - 1 &&
-      date.getDate() === day
-    );
-  }
-
-  private isTodayOrFuture(): boolean {
-    const { day, month, year } = this.getDateParts();
-
-    const selectedDate = new Date(year, month - 1, day);
-    const today = new Date();
-
-    today.setHours(0, 0, 0, 0);
-
-    return selectedDate >= today;
   }
 
   @ViewChild('surveyNameInput')
@@ -655,4 +369,111 @@ export class NewSurvey implements AfterViewChecked, AfterViewInit {
     }
   }
 
+  formatDate(event: Event) {
+    formatDate(
+      event,
+      value => this.endDateDisplay.set(value),
+      value => this.endDate.set(value),
+      value => this.endDateError.set(value)
+    );
+  }
+
+  isEndDateValid(): boolean {
+    return isEndDateValid(this.endDate());
+  }
+
+
+  updateScrollbar(): void {
+    if (!this.questionsScroll || !this.scrollTrack || !this.scrollThumb) return;
+
+    this.thumbTop = updateScrollbarUtil(
+      this.questionsScroll.nativeElement,
+      this.scrollTrack.nativeElement,
+      this.scrollThumb.nativeElement
+    );
+  }
+
+  startDragging(event: PointerEvent): void {
+    if (!this.questionsScroll || !this.scrollTrack || !this.scrollThumb) return;
+
+    this.isDragging = true;
+
+    const result = startDraggingUtil(
+      event,
+      this.questionsScroll.nativeElement
+    );
+
+    this.startY = result.startY;
+    this.startScrollTop = result.startScrollTop;
+  }
+
+  onDrag(event: PointerEvent): void {
+    if (
+      !this.isDragging ||
+      !this.questionsScroll ||
+      !this.scrollTrack ||
+      !this.scrollThumb
+    ) return;
+
+    this.thumbTop = onDragUtil(
+      event,
+      this.questionsScroll.nativeElement,
+      this.scrollTrack.nativeElement,
+      this.scrollThumb.nativeElement,
+      this.startY,
+      this.startScrollTop
+    );
+  }
+
+  scrollToNewQuestion(): void {
+    scrollToNewQuestionUtil(this.questionsScroll?.nativeElement);
+  }
+
+  updateAnswerScrollbar(questionId: number): void {
+    updateAnswerScrollbarUtil(questionId);
+  }
+
+  startAnswerDragging(event: PointerEvent, questionId: number): void {
+    const result = startAnswerDraggingUtil(event, questionId);
+
+    if (!result) return;
+
+    this.answerDraggingId = result.questionId;
+    this.answerStartY = result.startY;
+    this.answerStartScrollTop = result.startScrollTop;
+  }
+
+  @HostListener('document:pointermove', ['$event'])
+  onAnswerDrag(event: PointerEvent): void {
+    if (this.answerDraggingId === null) return;
+
+    onAnswerDragUtil(
+      this.answerDraggingId,
+      event,
+      this.answerStartY,
+      this.answerStartScrollTop
+    );
+  }
+
+  @HostListener('document:pointerup')
+  stopAnswerDragging(): void {
+    this.answerDraggingId = null;
+  }
+
+  @HostListener('window:pointerup')
+  @HostListener('window:pointercancel')
+  @HostListener('window:blur')
+  stopDragging(): void {
+    this.isDragging = false;
+  }
+
+  validateSurvey(): boolean {
+  return validateSurvey(
+    this.surveyTitle(),
+    this.questions(),
+    value => this.surveyTitleError.set(value),
+    value => this.questionErrors.set(value),
+    value => this.answerErrors.set(value)
+  );
+}
 }
