@@ -17,8 +17,7 @@ export function updateSurveyTitle(
 
 export function addAnswer(questions: WritableSignal<SurveyQuestion[]>,
     questionId: number,
-    nextAnswerId: { value: number },
-    updateAnswerScrollbar: (id: number) => void) {
+    nextAnswerId: { value: number }) {
     questions.update(questions =>
         questions.map(question =>
             question.id === questionId
@@ -34,15 +33,11 @@ export function addAnswer(questions: WritableSignal<SurveyQuestion[]>,
                 : question
         )
     );
-    requestAnimationFrame(() => {
-        updateAnswerScrollbar(questionId);
-    });
 }
 
 export function addQuestion(questions: WritableSignal<SurveyQuestion[]>,
     nextQuestionId: { value: number },
-    nextAnswerId: { value: number },
-    scrollToNewQuestion: () => void) {
+    nextAnswerId: { value: number }) {
     questions.update(questions => [
         ...questions,
         {
@@ -55,7 +50,6 @@ export function addQuestion(questions: WritableSignal<SurveyQuestion[]>,
             ],
         },
     ]);
-    scrollToNewQuestion();
 }
 
 export function updateQuestion(

@@ -180,10 +180,12 @@ export class NewSurvey implements AfterViewChecked, AfterViewInit {
   }
 
   addAnswer(questionId: number): void {
-    this.form.addAnswer(questionId, id => this.updateAnswerScrollbar(id));
+    this.form.addAnswer(questionId);
+    requestAnimationFrame(() => this.updateAnswerScrollbar(questionId));
   }
 
   addQuestion(): void {
-    this.form.addQuestion(() => this.scrollToNewQuestion());
+    this.form.addQuestion();
+    this.scrollToNewQuestion();
   }
 }

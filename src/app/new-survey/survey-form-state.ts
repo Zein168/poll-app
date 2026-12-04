@@ -116,22 +116,20 @@ export class SurveyFormState {
     updateSurveyTitle(event, this.surveyTitle, this.surveyTitleError);
   }
 
-  addAnswer(questionId: number, updateScrollbar: (id: number) => void): void {
+  addAnswer(questionId: number): void {
     addAnswer(
       this.questions,
       questionId,
-      { value: this.nextAnswerId },
-      updateScrollbar
+      { value: this.nextAnswerId }
     );
     this.nextAnswerId++;
   }
 
-  addQuestion(scrollToNewQuestion: () => void): void {
+  addQuestion(): void {
     addQuestion(
       this.questions,
       { value: this.nextQuestionId },
-      { value: this.nextAnswerId },
-      scrollToNewQuestion
+      { value: this.nextAnswerId }
     );
     this.nextQuestionId++;
     this.nextAnswerId += 2;
