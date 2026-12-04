@@ -24,13 +24,7 @@ export class Dashboard implements OnInit {
 
   async ngOnInit(): Promise<void> {
     await this.supabase.getSurveys();
-
-    afterNextRender(
-      () => {
-        this.updateScrollbar();
-      },
-      { injector: this.injector }
-    );
+    this.updateScrollbarAfterRender();
   }
 
   getDaysUntil(endDate: string): number {
@@ -110,7 +104,6 @@ export class Dashboard implements OnInit {
   @ViewChild('scrollThumb') scrollThumb?: ElementRef<HTMLDivElement>;
 
 
-  thumbTop = 60;
   isDragging = false;
   startY = 0;
   startScrollTop = 0;
@@ -125,9 +118,11 @@ export class Dashboard implements OnInit {
     const thumbHeight = this.scrollThumb.nativeElement.offsetHeight;
     const maxThumbTop = track.clientHeight - thumbHeight;
 
-    this.thumbTop = maxScroll > 0
+    const thumbTop = maxScroll > 0
       ? (list.scrollTop / maxScroll) * maxThumbTop + 60
       : 60;
+    this.scrollThumb.nativeElement.style.top = `${thumbTop}px`;
+    track.style.visibility = maxScroll > 0 ? 'visible' : 'hidden';
   }
 
   startDragging(event: PointerEvent) {
@@ -174,17 +169,16 @@ export class Dashboard implements OnInit {
     this.showSurveyOverlay = false;
   }
 
-  get showScrollbar(): boolean {
-    if (!this.surveyList) return false;
-
-    const list = this.surveyList.nativeElement;
-
-    return list.scrollHeight > list.clientHeight;
+  private updateScrollbarAfterRender(): void {
+    afterNextRender(
+      () => this.updateScrollbar(),
+      { injector: this.injector }
+    );
   }
 
   async onSurveySaved() {
     await this.supabase.getSurveys();
-    this.updateScrollbar();
+    this.updateScrollbarAfterRender();
   }
 
   getEndDateLabel(endDate: string): string {

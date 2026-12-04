@@ -159,16 +159,13 @@
             <p class="dashboard__empty-message">No surveys available yet.</p>
           }
         </div>
-        @if (showScrollbar) {
-          <div class="dashboard__scroll-track" #scrollTrack>
-            <div
-              class="dashboard__scroll-thumb"
-              #scrollThumb
-              [style.top.px]="thumbTop"
-              (pointerdown)="startDragging($event)"
-            ></div>
-          </div>
-        }
+        <div class="dashboard__scroll-track" #scrollTrack style="visibility: hidden">
+          <div
+            class="dashboard__scroll-thumb"
+            #scrollThumb
+            (pointerdown)="startDragging($event)"
+          ></div>
+        </div>
       </div>
     </section>
   </main>
