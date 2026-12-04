@@ -1,6 +1,5 @@
-
 import { Supabase } from '../services/supabase';
-import { SurveyQuestion } from './survey.models';
+import { SurveyAnswer, SurveyQuestion } from './survey.models';
 
 export async function saveSurvey(
   supabase: Supabase,
@@ -10,8 +9,46 @@ export async function saveSurvey(
   category: string,
   questions: SurveyQuestion[]
 ): Promise<number | null> {
+  const surveyId = await insertSurvey(
+    supabase,
+    title,
+    description,
+    endDate,
+    category
+  );
 
-  const { data: survey, error: surveyError } = await supabase.supabase
+  if (surveyId === null) return null;
+
+  for (let index = 0; index < questions.length; index++) {
+    const questionId = await insertQuestion(
+      supabase,
+      surveyId,
+      questions[index],
+      index + 1
+    );
+
+    if (questionId === null) return null;
+
+    const answersSaved = await insertAnswers(
+      supabase,
+      questionId,
+      questions[index].answers
+    );
+
+    if (!answersSaved) return null;
+  }
+
+  return surveyId;
+}
+
+async function insertSurvey(
+  supabase: Supabase,
+  title: string,
+  description: string,
+  endDate: string,
+  category: string
+): Promise<number | null> {
+  const { data: survey, error } = await supabase.supabase
     .from('surveys')
     .insert({
       title: title.trim(),
@@ -25,51 +62,63 @@ export async function saveSurvey(
     .select('id')
     .single();
 
-  if (surveyError) {
-    console.error('Survey error:', surveyError);
+  if (error) {
+    console.error('Survey error:', error);
     alert('Error saving survey.');
     return null;
   }
 
-  for (let i = 0; i < questions.length; i++) {
-    const question = questions[i];
+  return survey.id;
+}
 
-    const { data: savedQuestion, error: questionError } =
-      await supabase.supabase
-        .from('questions')
-        .insert({
-          survey_id: survey.id,
-          question_text: question.text.trim(),
-          question_type: question.allowMultipleAnswers
-            ? 'multiple_choice'
-            : 'single_choice',
-          allow_multiple_answers: question.allowMultipleAnswers,
-          position: i + 1,
-        })
-        .select('id')
-        .single();
+async function insertQuestion(
+  supabase: Supabase,
+  surveyId: number,
+  question: SurveyQuestion,
+  position: number
+): Promise<number | null> {
+  const { data: savedQuestion, error } = await supabase.supabase
+    .from('questions')
+    .insert({
+      survey_id: surveyId,
+      question_text: question.text.trim(),
+      question_type: question.allowMultipleAnswers
+        ? 'multiple_choice'
+        : 'single_choice',
+      allow_multiple_answers: question.allowMultipleAnswers,
+      position,
+    })
+    .select('id')
+    .single();
 
-    if (questionError) {
-      console.error('Question error:', questionError);
-      alert('Error saving question.');
-      return null;
-    }
-
-    const answerData = question.answers.map(answer => ({
-      question_id: savedQuestion.id,
-      answer_text: answer.text.trim(),
-    }));
-
-    const { error: answerError } = await supabase.supabase
-      .from('answers')
-      .insert(answerData);
-
-    if (answerError) {
-      console.error('Answer error:', answerError);
-      alert('Error saving answers.');
-      return null;
-    }
+  if (error) {
+    console.error('Question error:', error);
+    alert('Error saving question.');
+    return null;
   }
 
-  return survey.id;
+  return savedQuestion.id;
+}
+
+async function insertAnswers(
+  supabase: Supabase,
+  questionId: number,
+  answers: SurveyAnswer[]
+): Promise<boolean> {
+  const answerData = answers.map(answer => ({
+    question_id: questionId,
+    answer_text: answer.text.trim(),
+  }));
+
+  const { error } = await supabase.supabase
+    .from('answers')
+    .insert(answerData);
+
+  if (error) {
+    console.error('Answer error:', error);
+    alert('Error saving answers.');
+    return false;
+  }
+
+  return true;
 }
