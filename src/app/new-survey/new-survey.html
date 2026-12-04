@@ -29,7 +29,7 @@
             <div class="new-survey__label">
               <label for="survey-name">Survey name</label>
 
-              @if (surveyTitleError()) {
+              @if (form.surveyTitleError()) {
                 <span class="new-survey__required--name">
                   <span aria-hidden="true">*</span>
                   <span class="visually-hidden" id="survey-name-error">
@@ -44,18 +44,18 @@
                 class="new-survey__input new-survey__input--name"
                 id="survey-name"
                 type="text"
-                [value]="surveyTitle()"
-                [class.input-error]="surveyTitleError()"
-                [placeholder]="surveyTitleError() ? 'Please enter a survey name.' : ''"
-                [attr.aria-invalid]="surveyTitleError() ? 'true' : null"
-                [attr.aria-describedby]="surveyTitleError() ? 'survey-name-error' : null"
-                (input)="updateSurveyTitle($event)"
+                [value]="form.surveyTitle()"
+                [class.input-error]="form.surveyTitleError()"
+                [placeholder]="form.surveyTitleError() ? 'Please enter a survey name.' : ''"
+                [attr.aria-invalid]="form.surveyTitleError() ? 'true' : null"
+                [attr.aria-describedby]="form.surveyTitleError() ? 'survey-name-error' : null"
+                (input)="form.updateSurveyTitle($event)"
               />
               <button
                 type="button"
                 class="new-survey__delete-icon"
                 aria-label="Delete survey title"
-                (click)="surveyTitle.set('')"
+                (click)="form.surveyTitle.set('')"
               ></button>
             </div>
           </div>
@@ -70,14 +70,14 @@
                   type="text"
                   inputmode="numeric"
                   maxlength="10"
-                  [value]="endDateError() ? '' : endDateDisplay()"
-                  [class.input-error]="endDateError()"
-                  [placeholder]="endDateError() ? 'Please enter a valid future date.' : ''"
-                  [attr.aria-invalid]="endDateError() ? 'true' : null"
-                  [attr.aria-describedby]="endDateError() ? 'end-date-error' : null"
-                  (input)="formatDate($event)"
+                  [value]="form.endDateError() ? '' : form.endDateDisplay()"
+                  [class.input-error]="form.endDateError()"
+                  [placeholder]="form.endDateError() ? 'Please enter a valid future date.' : ''"
+                  [attr.aria-invalid]="form.endDateError() ? 'true' : null"
+                  [attr.aria-describedby]="form.endDateError() ? 'end-date-error' : null"
+                  (input)="form.formatDate($event)"
                 />
-                @if (endDateError()) {
+                @if (form.endDateError()) {
                   <span class="visually-hidden" id="end-date-error">
                     Please enter a valid future date.
                   </span>
@@ -86,7 +86,7 @@
                   type="button"
                   class="new-survey__delete-icon"
                   aria-label="Delete date"
-                  (click)="endDate.set('')"
+                  (click)="form.endDate.set('')"
                 ></button>
               </div>
             </div>
@@ -95,21 +95,21 @@
               <button
                 class="new-survey__category-button"
                 type="button"
-                (click)="toggleCategoryDropdown()"
-                [attr.aria-expanded]="categoryDropdownOpen"
+                (click)="form.toggleCategoryDropdown()"
+                [attr.aria-expanded]="form.categoryDropdownOpen"
                 aria-controls="new-survey-category-options"
-                (mouseenter)="categoryDropdownHovered = true"
-                (mouseleave)="categoryDropdownHovered = false"
+                (mouseenter)="form.categoryDropdownHovered = true"
+                (mouseleave)="form.categoryDropdownHovered = false"
               >
                 <span>Choose category</span>
 
                 <img
                   [src]="
-                    categoryDropdownOpen
-                      ? categoryDropdownHovered
+                    form.categoryDropdownOpen
+                      ? form.categoryDropdownHovered
                         ? 'assets/arrow_drop_up_orange.svg'
                         : 'assets/arrow_drop_up.svg'
-                      : categoryDropdownHovered
+                      : form.categoryDropdownHovered
                         ? 'assets/arrow_drop_down_orange.svg'
                         : 'assets/arrow_drop_down.svg'
                   "
@@ -118,22 +118,22 @@
                 />
               </button>
 
-              @if (categoryDropdownOpen) {
+              @if (form.categoryDropdownOpen) {
                 <div class="new-survey__category-options" id="new-survey-category-options">
-                  @for (item of categories; track item.value) {
+                  @for (item of form.categories; track item.value) {
                     <button
                       class="new-survey__category-option"
                       type="button"
-                      (click)="selectCategory(item.value)"
+                      (click)="form.selectCategory(item.value)"
                     >
                       {{ item.label }}
                     </button>
                   }
                 </div>
               }
-              @if (category()) {
+              @if (form.category()) {
                 <p class="new-survey__selected-category">
-                  {{ getSelectedCategoryLabel() }}
+                  {{ form.getSelectedCategoryLabel() }}
                 </p>
               }
             </div>
@@ -143,14 +143,14 @@
         <!-- Section 2 -->
         <div class="new-surveys__wrapper">
           <div class="new-survey__questions-scroll" #questionsScroll (scroll)="updateScrollbar()">
-            @for (question of questions(); track question.id; let i = $index) {
+            @for (question of form.questions(); track question.id; let i = $index) {
               <section class="new-survey__question-card">
                 <div class="new-survey__field">
                   <div class="new-survey__field-box">
                     <div class="new-survey__label">
                       <label [for]="'question-' + question.id"> {{ i + 1 }}. Question </label>
 
-                      @if (questionErrors().includes(question.id)) {
+                      @if (form.questionErrors().includes(question.id)) {
                         <span class="new-survey__required--question">
                           <span aria-hidden="true">*</span>
                           <span class="visually-hidden" [id]="'question-error-' + question.id">
@@ -164,24 +164,24 @@
                       class="new-survey__delete-icon"
                       aria-label="Delete question"
                       (click)="
-                        i === 0 ? clearQuestion(question.id) : deleteQuestion(question.id, i)
+                        i === 0 ? form.clearQuestion(question.id) : form.deleteQuestion(question.id, i)
                       "
                     ></button>
                   </div>
 
                   <input
                     class="new-survey__input new-survey__input--question"
-                    [class.input-error]="questionErrors().includes(question.id)"
-                    [attr.aria-invalid]="questionErrors().includes(question.id) ? 'true' : null"
+                    [class.input-error]="form.questionErrors().includes(question.id)"
+                    [attr.aria-invalid]="form.questionErrors().includes(question.id) ? 'true' : null"
                     [attr.aria-describedby]="
-                      questionErrors().includes(question.id)
+                      form.questionErrors().includes(question.id)
                         ? 'question-error-' + question.id
                         : null
                     "
                     [id]="'question-' + question.id"
                     type="text"
                     [placeholder]="
-                      questionErrors().includes(question.id)
+                      form.questionErrors().includes(question.id)
                         ? 'Please enter a question.'
                         : i === 0
                           ? 'Which date would work best for you?'
@@ -190,7 +190,7 @@
                             : ''
                     "
                     [value]="question.text"
-                    (input)="updateQuestion(question.id, $any($event.target).value)"
+                    (input)="form.updateQuestion(question.id, $any($event.target).value)"
                   />
                 </div>
 
@@ -202,7 +202,7 @@
                       <input
                         type="checkbox"
                         [checked]="question.allowMultipleAnswers"
-                        (change)="updateMultipleAnswers(question.id, $any($event.target).checked)"
+                        (change)="form.updateMultipleAnswers(question.id, $any($event.target).checked)"
                       />
                       <span class="new-survey__checkbox__span">Allow multiple answers.</span>
                     </label>
@@ -219,7 +219,7 @@
                               {{ ['A.', 'B.', 'C.', 'D.', 'E.', 'F.'][j] ?? j + 1 + '.' }}
                             </label>
 
-                            @if (answerErrors().includes(answer.id)) {
+                            @if (form.answerErrors().includes(answer.id)) {
                               <span class="new-survey__required--answer">
                                 <span aria-hidden="true">*</span>
                                 <span class="visually-hidden" [id]="'answer-error-' + answer.id">
@@ -232,11 +232,11 @@
                           <input
                             class="new-survey__input new-survey__input--answer"
                             [class.new-survey__input--answer-error]="
-                              answerErrors().includes(answer.id)
+                              form.answerErrors().includes(answer.id)
                             "
-                            [attr.aria-invalid]="answerErrors().includes(answer.id) ? 'true' : null"
+                            [attr.aria-invalid]="form.answerErrors().includes(answer.id) ? 'true' : null"
                             [attr.aria-describedby]="
-                              answerErrors().includes(answer.id)
+                              form.answerErrors().includes(answer.id)
                                 ? 'answer-error-' + answer.id
                                 : null
                             "
@@ -244,10 +244,10 @@
                             type="text"
                             [value]="answer.text"
                             [placeholder]="
-                              answerErrors().includes(answer.id) ? 'Please enter an answer.' : ''
+                              form.answerErrors().includes(answer.id) ? 'Please enter an answer.' : ''
                             "
                             (input)="
-                              updateAnswer(question.id, answer.id, $any($event.target).value)
+                              form.updateAnswer(question.id, answer.id, $any($event.target).value)
                             "
                           />
 
@@ -255,7 +255,7 @@
                             type="button"
                             class="new-survey__delete-icon"
                             aria-label="Delete answer"
-                            (click)="updateAnswer(question.id, answer.id, '')"
+                            (click)="form.updateAnswer(question.id, answer.id, '')"
                           ></button>
                         </div>
                       }
@@ -283,11 +283,11 @@
               </section>
             }
           </div>
-          @if (questions().length >= 3) {
+          @if (form.questions().length >= 3) {
             <div
               #scrollTrack
               class="new-survey__scroll-track"
-              [class.visible]="questions().length >= 3"
+              [class.visible]="form.questions().length >= 3"
             >
               <div
                 #scrollThumb
@@ -311,15 +311,15 @@
             <textarea
               class="new-survey__input new-survey__input--description"
               id="description"
-              [value]="description()"
-              (input)="description.set($any($event.target).value)"
+              [value]="form.description()"
+              (input)="form.description.set($any($event.target).value)"
             ></textarea>
 
             <button
               type="button"
               class="new-survey__delete-icon"
               aria-label="Delete description"
-              (click)="description.set('')"
+              (click)="form.description.set('')"
             ></button>
           </div>
         </div>
