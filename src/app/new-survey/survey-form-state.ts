@@ -64,6 +64,12 @@ export class SurveyFormState {
     );
   }
 
+  clearEndDate(): void {
+    this.endDateDisplay.set('');
+    this.endDate.set('');
+    this.endDateError.set(false);
+  }
+
   isEndDateValid(): boolean {
     return isEndDateValid(this.endDate());
   }
