@@ -1,6 +1,16 @@
 import { Supabase } from '../services/supabase';
 import { SurveyAnswer, SurveyQuestion } from './survey.models';
 
+export class SurveySaveError extends Error {
+  constructor(
+    readonly userMessage: string,
+    cause: unknown
+  ) {
+    super(userMessage, { cause });
+    this.name = 'SurveySaveError';
+  }
+}
+
 export async function saveSurvey(
   supabase: Supabase,
   title: string,
@@ -8,7 +18,7 @@ export async function saveSurvey(
   endDate: string,
   category: string,
   questions: SurveyQuestion[]
-): Promise<number | null> {
+): Promise<number> {
   const surveyId = await insertSurvey(
     supabase,
     title,
@@ -16,8 +26,6 @@ export async function saveSurvey(
     endDate,
     category
   );
-
-  if (surveyId === null) return null;
 
   for (let index = 0; index < questions.length; index++) {
     const questionId = await insertQuestion(
@@ -27,15 +35,11 @@ export async function saveSurvey(
       index + 1
     );
 
-    if (questionId === null) return null;
-
-    const answersSaved = await insertAnswers(
+    await insertAnswers(
       supabase,
       questionId,
       questions[index].answers
     );
-
-    if (!answersSaved) return null;
   }
 
   return surveyId;
@@ -47,7 +51,7 @@ async function insertSurvey(
   description: string,
   endDate: string,
   category: string
-): Promise<number | null> {
+): Promise<number> {
   const { data: survey, error } = await supabase.supabase
     .from('surveys')
     .insert({
@@ -63,9 +67,7 @@ async function insertSurvey(
     .single();
 
   if (error) {
-    console.error('Survey error:', error);
-    alert('Error saving survey.');
-    return null;
+    throw new SurveySaveError('Error saving survey.', error);
   }
 
   return survey.id;
@@ -76,7 +78,7 @@ async function insertQuestion(
   surveyId: number,
   question: SurveyQuestion,
   position: number
-): Promise<number | null> {
+): Promise<number> {
   const { data: savedQuestion, error } = await supabase.supabase
     .from('questions')
     .insert({
@@ -92,9 +94,7 @@ async function insertQuestion(
     .single();
 
   if (error) {
-    console.error('Question error:', error);
-    alert('Error saving question.');
-    return null;
+    throw new SurveySaveError('Error saving question.', error);
   }
 
   return savedQuestion.id;
@@ -104,7 +104,7 @@ async function insertAnswers(
   supabase: Supabase,
   questionId: number,
   answers: SurveyAnswer[]
-): Promise<boolean> {
+): Promise<void> {
   const answerData = answers.map(answer => ({
     question_id: questionId,
     answer_text: answer.text.trim(),
@@ -115,10 +115,6 @@ async function insertAnswers(
     .insert(answerData);
 
   if (error) {
-    console.error('Answer error:', error);
-    alert('Error saving answers.');
-    return false;
+    throw new SurveySaveError('Error saving answers.', error);
   }
-
-  return true;
 }

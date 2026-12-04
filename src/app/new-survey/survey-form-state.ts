@@ -89,7 +89,7 @@ export class SurveyFormState {
     );
   }
 
-  async save(supabase: Supabase): Promise<number | null> {
+  async save(supabase: Supabase): Promise<number> {
     return saveSurvey(
       supabase,
       this.surveyTitle(),

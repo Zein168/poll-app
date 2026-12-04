@@ -12,6 +12,7 @@ import {
 
 import { Router } from '@angular/router';
 import { Supabase } from '../services/supabase';
+import { SurveySaveError } from './survey-publish';
 import { SurveyFormState } from './survey-form-state';
 import {
   onAnswerDrag as onAnswerDragUtil,
@@ -172,11 +173,19 @@ export class NewSurvey implements AfterViewChecked, AfterViewInit {
   async publishSurvey(): Promise<void> {
     if (!this.form.validateForPublish()) return;
 
-    const surveyId = await this.form.save(this.supabase);
-    if (surveyId === null) return;
-    this.createdSurveyId = surveyId;
-    this.showSuccessOverlay.set(true);
-    this.surveySaved.emit();
+    try {
+      const surveyId = await this.form.save(this.supabase);
+      this.createdSurveyId = surveyId;
+      this.showSuccessOverlay.set(true);
+      this.surveySaved.emit();
+    } catch (error) {
+      console.error('Survey publish error:', error);
+      alert(
+        error instanceof SurveySaveError
+          ? error.userMessage
+          : 'Error saving survey.'
+      );
+    }
   }
 
   addAnswer(questionId: number): void {

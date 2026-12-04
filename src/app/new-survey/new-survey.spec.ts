@@ -24,16 +24,18 @@ describe('NewSurvey', () => {
     await component.publishSurvey();
     fixture.detectChanges();
 
-    expect(component.surveyTitleError()).toBe(true);
+    expect(component.form.surveyTitleError()).toBe(true);
     expect(fixture.nativeElement.querySelector('#survey-name-error')).toBeTruthy();
   });
 
   it('clears the survey name error after entering a non-empty name', () => {
-    component.surveyTitleError.set(true);
+    component.form.surveyTitleError.set(true);
 
-    component.updateSurveyTitle('My survey');
+    const input = fixture.nativeElement.querySelector('#survey-name') as HTMLInputElement;
+    input.value = 'My survey';
+    input.dispatchEvent(new Event('input'));
 
-    expect(component.surveyTitle()).toBe('My survey');
-    expect(component.surveyTitleError()).toBe(false);
+    expect(component.form.surveyTitle()).toBe('My survey');
+    expect(component.form.surveyTitleError()).toBe(false);
   });
 });
