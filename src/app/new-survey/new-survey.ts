@@ -29,6 +29,17 @@ import {
   onAnswerDrag as onAnswerDragUtil
 } from './survey-scroll';
 
+import {
+  updateSurveyTitle,
+  addAnswer,
+  addQuestion,
+  updateQuestion,
+  updateAnswer,
+  updateMultipleAnswers,
+  deleteQuestion,
+  clearQuestion
+} from './new-survey-logic';
+
 @Component({
   selector: 'app-new-survey',
   standalone: true,
@@ -71,92 +82,6 @@ export class NewSurvey implements AfterViewChecked, AfterViewInit {
   private nextQuestionId = 2;
   private nextAnswerId = 3;
 
-  updateSurveyTitle(event: Event) {
-    const input = event.target as HTMLInputElement;
-
-    const filteredTitle = input.value.replace(/[^\p{L}\s]/gu, '');
-
-    input.value = filteredTitle;
-    this.surveyTitle.set(filteredTitle);
-
-    this.surveyTitleError.set(false);
-  }
-
-  addAnswer(questionId: number) {
-    this.questions.update(questions =>
-      questions.map(question =>
-        question.id === questionId
-          ? {
-            ...question,
-            answers: question.answers.length < 6
-              ? [
-                ...question.answers,
-                { id: this.nextAnswerId++, text: '' },
-              ]
-              : question.answers,
-          }
-          : question
-      )
-    );
-    requestAnimationFrame(() => {
-      this.updateAnswerScrollbar(questionId);
-    });
-  }
-
-  addQuestion() {
-    this.questions.update(questions => [
-      ...questions,
-      {
-        id: this.nextQuestionId++,
-        text: '',
-        allowMultipleAnswers: false,
-        answers: [
-          { id: this.nextAnswerId++, text: '' },
-          { id: this.nextAnswerId++, text: '' },
-        ],
-      },
-    ]);
-    this.scrollToNewQuestion();
-  }
-
-  updateQuestion(questionId: number, text: string) {
-    this.questions.update(questions =>
-      questions.map(question =>
-        question.id === questionId
-          ? { ...question, text }
-          : question
-      )
-    );
-  }
-
-  updateAnswer(questionId: number, answerId: number, text: string) {
-    this.questions.update(questions =>
-      questions.map(question =>
-        question.id === questionId
-          ? {
-            ...question,
-            answers: question.answers.map(answer =>
-              answer.id === answerId
-                ? { ...answer, text }
-                : answer
-            ),
-          }
-          : question
-      )
-    );
-  }
-
-  updateMultipleAnswers(questionId: number, checked: boolean) {
-    this.questions.update(questions =>
-      questions.map(question =>
-        question.id === questionId
-          ? { ...question, allowMultipleAnswers: checked }
-          : question
-      )
-    );
-  }
-
-
   categoryDropdownOpen = false;
   categoryDropdownHovered = false;
 
@@ -169,50 +94,6 @@ export class NewSurvey implements AfterViewChecked, AfterViewInit {
     { value: 'lifestyle-preferences', label: 'Lifestyle & Preferences' },
     { value: 'technology-innovation', label: 'Technology & Innovation' },
   ];
-
-  toggleCategoryDropdown() {
-    this.categoryDropdownOpen = !this.categoryDropdownOpen;
-  }
-
-  selectCategory(value: string) {
-    this.category.set(value);
-    this.categoryDropdownOpen = false;
-  }
-
-  getSelectedCategoryLabel(): string {
-    return this.categories.find(
-      item => item.value === this.category()
-    )?.label || '';
-  }
-
-  deleteQuestion(questionId: number, index: number): void {
-    this.questions.update((questions) => {
-      if (index === 0) {
-        return questions;
-      }
-
-      return questions.filter(
-        (question) => question.id !== questionId
-      );
-    });
-  }
-
-  clearQuestion(questionId: number): void {
-    this.questions.update(questions =>
-      questions.map(question =>
-        question.id === questionId
-          ? {
-            ...question,
-            text: '',
-            answers: question.answers.map(answer => ({
-              ...answer,
-              text: '',
-            })),
-          }
-          : question
-      )
-    );
-  }
 
   @ViewChild('questionsScroll')
   questionsScroll?: ElementRef<HTMLDivElement>;
@@ -399,4 +280,70 @@ export class NewSurvey implements AfterViewChecked, AfterViewInit {
     this.showSuccessOverlay.set(true);
     this.surveySaved.emit();
   }
+
+  toggleCategoryDropdown() {
+    this.categoryDropdownOpen = !this.categoryDropdownOpen;
+  }
+
+  selectCategory(value: string) {
+    this.category.set(value);
+    this.categoryDropdownOpen = false;
+  }
+
+  getSelectedCategoryLabel(): string {
+    return this.categories.find(
+      item => item.value === this.category()
+    )?.label || '';
+  }
+
+updateSurveyTitle(event: Event): void {
+  updateSurveyTitle(
+    event,
+    this.surveyTitle,
+    this.surveyTitleError
+  );
+}
+
+addAnswer(questionId: number): void {
+  addAnswer(
+    this.questions,
+    questionId,
+    { value: this.nextAnswerId },
+    id => this.updateAnswerScrollbar(id)
+  );
+  this.nextAnswerId++;
+}
+
+addQuestion(): void {
+  addQuestion(
+    this.questions,
+    { value: this.nextQuestionId },
+    { value: this.nextAnswerId },
+    () => this.scrollToNewQuestion()
+  );
+
+  this.nextQuestionId++;
+  this.nextAnswerId += 2;
+}
+
+updateQuestion(questionId: number, text: string): void {
+  updateQuestion(this.questions, questionId, text);
+}
+
+updateAnswer(questionId: number, answerId: number, text: string): void {
+  updateAnswer(this.questions, questionId, answerId, text);
+}
+
+updateMultipleAnswers(questionId: number, checked: boolean): void {
+  updateMultipleAnswers(this.questions, questionId, checked);
+}
+
+deleteQuestion(questionId: number, index: number): void {
+  deleteQuestion(this.questions, questionId, index);
+}
+
+clearQuestion(questionId: number): void {
+  clearQuestion(this.questions, questionId);
+}
+
 }
