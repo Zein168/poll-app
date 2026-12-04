@@ -170,7 +170,9 @@ export class NewSurvey implements AfterViewChecked, AfterViewInit {
   }
 
   async publishSurvey(): Promise<void> {
-    const surveyId = await this.form.publish(this.supabase);
+    if (!this.form.validateForPublish()) return;
+
+    const surveyId = await this.form.save(this.supabase);
     if (surveyId === null) return;
     this.createdSurveyId = surveyId;
     this.showSuccessOverlay.set(true);

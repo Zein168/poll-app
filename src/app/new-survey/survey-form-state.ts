@@ -4,7 +4,7 @@ import { Supabase } from '../services/supabase';
 import { SurveyQuestion } from './survey.models';
 import { formatDate, isEndDateValid } from './survey-date';
 import { saveSurvey } from './survey-publish';
-import { validateSurvey } from './survey-validation';
+import { validateSurvey as validateSurveyData } from './survey-validation';
 import {
   addAnswer,
   addQuestion,
@@ -70,12 +70,16 @@ export class SurveyFormState {
     this.endDateError.set(false);
   }
 
-  isEndDateValid(): boolean {
-    return isEndDateValid(this.endDate());
+  validateForPublish(): boolean {
+    const isSurveyValid = this.validateSurveyFields();
+    const isDateValid = isEndDateValid(this.endDate());
+    this.endDateError.set(!isDateValid);
+
+    return isSurveyValid && isDateValid;
   }
 
-  validate(): boolean {
-    return validateSurvey(
+  private validateSurveyFields(): boolean {
+    return validateSurveyData(
       this.surveyTitle(),
       this.questions(),
       value => this.surveyTitleError.set(value),
@@ -84,13 +88,7 @@ export class SurveyFormState {
     );
   }
 
-  async publish(supabase: Supabase): Promise<number | null> {
-    const isSurveyValid = this.validate();
-    const isDateValid = this.isEndDateValid();
-    this.endDateError.set(!isDateValid);
-
-    if (!isSurveyValid || !isDateValid) return null;
-
+  async save(supabase: Supabase): Promise<number | null> {
     return saveSurvey(
       supabase,
       this.surveyTitle(),
