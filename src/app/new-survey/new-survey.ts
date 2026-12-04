@@ -14,9 +14,7 @@ import { isEndDateValid, formatDate } from './survey-date';
 import { saveSurvey } from './survey-publish';
 
 import {
-  validateSurvey,
-  validateSurveyTitle,
-  validateQuestions
+  validateSurvey
 } from './survey-validation';
 
 import {
@@ -296,54 +294,53 @@ export class NewSurvey implements AfterViewChecked, AfterViewInit {
     )?.label || '';
   }
 
-updateSurveyTitle(event: Event): void {
-  updateSurveyTitle(
-    event,
-    this.surveyTitle,
-    this.surveyTitleError
-  );
-}
+  updateSurveyTitle(event: Event): void {
+    updateSurveyTitle(
+      event,
+      this.surveyTitle,
+      this.surveyTitleError
+    );
+  }
 
-addAnswer(questionId: number): void {
-  addAnswer(
-    this.questions,
-    questionId,
-    { value: this.nextAnswerId },
-    id => this.updateAnswerScrollbar(id)
-  );
-  this.nextAnswerId++;
-}
+  addAnswer(questionId: number): void {
+    addAnswer(
+      this.questions,
+      questionId,
+      { value: this.nextAnswerId },
+      id => this.updateAnswerScrollbar(id)
+    );
+    this.nextAnswerId++;
+  }
 
-addQuestion(): void {
-  addQuestion(
-    this.questions,
-    { value: this.nextQuestionId },
-    { value: this.nextAnswerId },
-    () => this.scrollToNewQuestion()
-  );
+  addQuestion(): void {
+    addQuestion(
+      this.questions,
+      { value: this.nextQuestionId },
+      { value: this.nextAnswerId },
+      () => this.scrollToNewQuestion()
+    );
 
-  this.nextQuestionId++;
-  this.nextAnswerId += 2;
-}
+    this.nextQuestionId++;
+    this.nextAnswerId += 2;
+  }
 
-updateQuestion(questionId: number, text: string): void {
-  updateQuestion(this.questions, questionId, text);
-}
+  updateQuestion(questionId: number, text: string): void {
+    updateQuestion(this.questions, questionId, text);
+  }
 
-updateAnswer(questionId: number, answerId: number, text: string): void {
-  updateAnswer(this.questions, questionId, answerId, text);
-}
+  updateAnswer(questionId: number, answerId: number, text: string): void {
+    updateAnswer(this.questions, questionId, answerId, text);
+  }
 
-updateMultipleAnswers(questionId: number, checked: boolean): void {
-  updateMultipleAnswers(this.questions, questionId, checked);
-}
+  updateMultipleAnswers(questionId: number, checked: boolean): void {
+    updateMultipleAnswers(this.questions, questionId, checked);
+  }
 
-deleteQuestion(questionId: number, index: number): void {
-  deleteQuestion(this.questions, questionId, index);
-}
+  deleteQuestion(questionId: number, index: number): void {
+    deleteQuestion(this.questions, questionId, index);
+  }
 
-clearQuestion(questionId: number): void {
-  clearQuestion(this.questions, questionId);
-}
-
+  clearQuestion(questionId: number): void {
+    clearQuestion(this.questions, questionId);
+  }
 }
