@@ -2,17 +2,8 @@
 import { WritableSignal } from '@angular/core';
 import { SurveyQuestion } from './survey.models';
 
-export function updateSurveyTitle(
-    event: Event, surveyTitle: WritableSignal<string>,
-    surveyTitleError: WritableSignal<boolean>) {
-
-    const input = event.target as HTMLInputElement;
-    const filteredTitle = input.value.replace(/[^\p{L}\s]/gu, '');
-
-    input.value = filteredTitle;
-    surveyTitle.set(filteredTitle);
-
-    surveyTitleError.set(false);
+export function sanitizeSurveyTitle(value: string): string {
+    return value.replace(/[^\p{L}\s]/gu, '');
 }
 
 export function addAnswer(questions: WritableSignal<SurveyQuestion[]>,

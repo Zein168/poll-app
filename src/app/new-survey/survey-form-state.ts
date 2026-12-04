@@ -10,10 +10,10 @@ import {
   addQuestion,
   clearQuestion,
   deleteQuestion,
+  sanitizeSurveyTitle,
   updateAnswer,
   updateMultipleAnswers,
   updateQuestion,
-  updateSurveyTitle
 } from './new-survey-logic';
 
 @Injectable()
@@ -114,7 +114,12 @@ export class SurveyFormState {
   }
 
   updateSurveyTitle(event: Event): void {
-    updateSurveyTitle(event, this.surveyTitle, this.surveyTitleError);
+    const input = event.target as HTMLInputElement;
+    const title = sanitizeSurveyTitle(input.value);
+
+    input.value = title;
+    this.surveyTitle.set(title);
+    this.surveyTitleError.set(false);
   }
 
   addAnswer(questionId: number): void {
