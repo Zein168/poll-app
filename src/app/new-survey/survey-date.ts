@@ -1,42 +1,31 @@
-export function formatDate(
-  event: Event,
-  endDateDisplay: (value: string) => void,
-  endDate: (value: string) => void,
-  endDateError: (value: boolean) => void
-): void {
-  const input = event.target as HTMLInputElement;
+export function formatDateInput(value: string): string {
+  let formattedValue = value.replace(/\D/g, '').slice(0, 8);
 
-  let value = input.value.replace(/\D/g, '').slice(0, 8);
-
-  if (value.length >= 2) {
-    const day = Number(value.slice(0, 2));
+  if (formattedValue.length >= 2) {
+    const day = Number(formattedValue.slice(0, 2));
 
     if (day > 31) {
-      value = '31' + value.slice(2);
+      formattedValue = '31' + formattedValue.slice(2);
     }
   }
 
-  if (value.length >= 4) {
-    const month = Number(value.slice(2, 4));
+  if (formattedValue.length >= 4) {
+    const month = Number(formattedValue.slice(2, 4));
 
     if (month > 12) {
-      value = value.slice(0, 2) + '12' + value.slice(4);
+      formattedValue = formattedValue.slice(0, 2) + '12' + formattedValue.slice(4);
     }
   }
 
-  if (value.length > 2) {
-    value = value.slice(0, 2) + '/' + value.slice(2);
+  if (formattedValue.length > 2) {
+    formattedValue = formattedValue.slice(0, 2) + '/' + formattedValue.slice(2);
   }
 
-  if (value.length > 5) {
-    value = value.slice(0, 5) + '/' + value.slice(5);
+  if (formattedValue.length > 5) {
+    formattedValue = formattedValue.slice(0, 5) + '/' + formattedValue.slice(5);
   }
 
-  input.value = value;
-
-  endDateDisplay(value);
-  endDate(value);
-  endDateError(false);
+  return formattedValue;
 }
 
 export function isEndDateValid(value: string): boolean {

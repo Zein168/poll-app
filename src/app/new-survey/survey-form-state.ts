@@ -2,7 +2,7 @@ import { Injectable, signal } from '@angular/core';
 
 import { Supabase } from '../services/supabase';
 import { SurveyQuestion } from './survey.models';
-import { formatDate, isEndDateValid } from './survey-date';
+import { formatDateInput, isEndDateValid } from './survey-date';
 import { saveSurvey } from './survey-publish';
 import { validateSurvey as validateSurveyData } from './survey-validation';
 import {
@@ -56,12 +56,13 @@ export class SurveyFormState {
   ];
 
   formatDate(event: Event): void {
-    formatDate(
-      event,
-      value => this.endDateDisplay.set(value),
-      value => this.endDate.set(value),
-      value => this.endDateError.set(value)
-    );
+    const input = event.target as HTMLInputElement;
+    const formattedValue = formatDateInput(input.value);
+
+    input.value = formattedValue;
+    this.endDateDisplay.set(formattedValue);
+    this.endDate.set(formattedValue);
+    this.endDateError.set(false);
   }
 
   clearEndDate(): void {
