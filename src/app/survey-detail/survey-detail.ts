@@ -25,22 +25,21 @@ export class SurveyDetail implements OnInit {
 
   get isSurveyClosed(): boolean {
     const currentSurvey = this.survey();
-
     if (!currentSurvey) return false;
+    return currentSurvey.status !== 'active' ||
+      this.hasPastEndDate(currentSurvey.end_date);
+  }
 
-    const isInactive = currentSurvey.status !== 'active';
+  private hasPastEndDate(endDate: string | null): boolean {
+    return endDate !== null && endDate.slice(0, 10) < this.getTodayString();
+  }
+
+  private getTodayString(): string {
     const today = new Date();
-    const todayString = [
-      today.getFullYear(),
-      String(today.getMonth() + 1).padStart(2, '0'),
-      String(today.getDate()).padStart(2, '0')
-    ].join('-');
-
-    const isPastEndDate =
-      currentSurvey.end_date !== null &&
-      currentSurvey.end_date.slice(0, 10) < todayString;
-
-    return isInactive || isPastEndDate;
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const day = String(today.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
   }
   selectedAnswers = signal<Record<number, number[]>>({});
 
@@ -59,7 +58,11 @@ export class SurveyDetail implements OnInit {
     await this.supabase.getQuestions(id);
     await this.supabase.getAnswersForSurvey(id);
     await this.supabase.getSurveyStatistics();
+    const survey = await this.fetchSurvey(id);
+    if (survey) this.survey.set(survey);
+  }
 
+  private async fetchSurvey(id: number) {
     const { data, error } = await this.supabase.supabase
       .from('surveys')
       .select('*')
@@ -68,10 +71,9 @@ export class SurveyDetail implements OnInit {
 
     if (error) {
       console.error('error', error);
-      return;
+      return null;
     }
-
-    this.survey.set(data);
+    return data;
   }
 
   updateSelectedAnswer(
@@ -80,51 +82,62 @@ export class SurveyDetail implements OnInit {
     checked: boolean,
     allowMultiple: boolean
   ) {
-    this.selectedAnswers.update(selected => {
-      const currentAnswers = selected[questionId] ?? [];
-
-      let newAnswers: number[];
-
-      if (allowMultiple) {
-        newAnswers = checked
-          ? [...currentAnswers, answerId]
-          : currentAnswers.filter(value => value !== answerId);
-      } else {
-        newAnswers = checked ? [answerId] : [];
-      }
-
-      return {
-        ...selected,
-        [questionId]: newAnswers
-      };
-    });
+    this.selectedAnswers.update(selected =>
+      this.getUpdatedAnswers(selected, questionId, answerId, checked, allowMultiple)
+    );
   }
 
-  async completeSurvey() {
+  private getUpdatedAnswers(
+    selected: Record<number, number[]>,
+    questionId: number,
+    answerId: number,
+    checked: boolean,
+    allowMultiple: boolean
+  ): Record<number, number[]> {
+    const currentAnswers = selected[questionId] ?? [];
+    const nextAnswers = this.getNextSelectedAnswers(currentAnswers, answerId, checked, allowMultiple);
+    return { ...selected, [questionId]: nextAnswers };
+  }
+
+  private getNextSelectedAnswers(
+    current: number[],
+    answerId: number,
+    checked: boolean,
+    allowMultiple: boolean
+  ): number[] {
+    if (!allowMultiple) return checked ? [answerId] : [];
+    return checked ? [...current, answerId] : current.filter(id => id !== answerId);
+  }
+
+  async completeSurvey(): Promise<void> {
+    if (!this.canSubmitResponses() || !await this.insertResponses()) return;
+    await this.supabase.getSurveyStatistics();
+    this.selectedAnswers.set({});
+  }
+
+  private canSubmitResponses(): boolean {
     if (this.isSurveyClosed) {
       alert('This survey has already ended.');
-      return;
+      return false;
     }
-    if (!this.areAllQuestionsAnswered()) {
-      return;
-    }
+    return this.areAllQuestionsAnswered();
+  }
 
-    const questions = this.supabase.questions();
-    const selected = this.selectedAnswers();
-    const responseData = this.createResponseData(questions, selected);
+  private async insertResponses(): Promise<boolean> {
+    const responseData = this.createResponseData(
+      this.supabase.questions(),
+      this.selectedAnswers()
+    );
     const { error } = await this.supabase.supabase
       .from('responses')
       .insert(responseData);
+    return error ? this.handleResponseError(error) : true;
+  }
 
-    if (error) {
-      console.error('Response error:', error);
-      alert('Error submitting your answers.');
-      return;
-    }
-
-    await this.supabase.getSurveyStatistics();
-
-    this.selectedAnswers.set({});
+  private handleResponseError(error: unknown): false {
+    console.error('Response error:', error);
+    alert('Error submitting your answers.');
+    return false;
   }
 
   formatDate(date: string | null): string {
