@@ -28,11 +28,13 @@ export class Dashboard implements OnInit {
   private readonly supabase = inject(Supabase);
   private readonly injector = inject(Injector);
 
+  /** Loads surveys, then schedules the first scrollbar measurement. */
   async ngOnInit(): Promise<void> {
     await this.supabase.getSurveys();
     this.updateScrollbarAfterRender();
   }
 
+  /** Returns the number of days between today and the survey end date. */
   getDaysUntil(endDate: string): number {
     const today = new Date();
     const end = new Date(endDate);
@@ -47,6 +49,7 @@ export class Dashboard implements OnInit {
 
   activeTab: 'active' | 'past' = 'active';
 
+  /** Returns surveys matching the selected status tab and category. */
   get filteredSurveys() {
     return this.supabase.surveys().filter(
       survey =>
@@ -55,12 +58,14 @@ export class Dashboard implements OnInit {
     );
   }
 
+  /** Checks whether a survey belongs in the currently selected status tab. */
   private isSurveyInSelectedTab(endDate: string | null): boolean {
     if (!endDate) return this.activeTab === 'active';
     const days = this.getDaysUntil(endDate);
     return this.activeTab === 'active' ? days >= 0 : days < 0;
   }
 
+  /** Checks whether a survey matches the selected category. */
   private matchesSelectedCategory(category: string | null): boolean {
     return !this.selectedCategory ||
       this.selectedCategory === 'All Surveys' ||
@@ -81,10 +86,12 @@ export class Dashboard implements OnInit {
     'Technology & Innovation',
   ];
 
+  /** Opens or closes the category dropdown. */
   toggleCategoryDropdown() {
     this.categoryDropdownOpen = !this.categoryDropdownOpen;
   }
 
+  /** Selects a category and closes the dropdown. */
   selectCategory(category: string) {
     this.selectedCategory = category;
     this.categoryDropdownOpen = false;
@@ -92,6 +99,7 @@ export class Dashboard implements OnInit {
 
   categoryDropdownHovered = false;
 
+  /** Returns surveys whose end dates fall within the next seven days. */
   get endingSoonSurveys() {
     return this.supabase.surveys().filter((survey) => {
       if (!survey.end_date) return false;
@@ -113,6 +121,7 @@ export class Dashboard implements OnInit {
 
 
 
+  /** Updates scrollbar position and visibility from the list dimensions. */
   updateScrollbar() {
     if (!this.surveyList || !this.scrollTrack || !this.scrollThumb) return;
     const list = this.surveyList.nativeElement;
@@ -128,6 +137,7 @@ export class Dashboard implements OnInit {
     track.style.visibility = maxScroll > 0 ? 'visible' : 'hidden';
   }
 
+  /** Starts dragging the scrollbar thumb and stores the initial pointer state. */
   startDragging(event: PointerEvent) {
     if (!this.surveyList) return;
 
@@ -138,6 +148,7 @@ export class Dashboard implements OnInit {
     event.preventDefault();
   }
 
+  /** Scrolls the survey list as the pointer moves. */
   @HostListener('document:pointermove', ['$event'])
   onDrag(event: PointerEvent): void {
     if (!this.isDragging) return;
@@ -146,6 +157,7 @@ export class Dashboard implements OnInit {
     this.updateScrollFromDrag(event, elements);
   }
 
+  /** Returns the scrollbar elements when all view references are available. */
   private getScrollElements(): ScrollElements | null {
     if (!this.surveyList || !this.scrollTrack || !this.scrollThumb) return null;
     return {
@@ -155,6 +167,7 @@ export class Dashboard implements OnInit {
     };
   }
 
+  /** Converts the pointer movement into a new list scroll position. */
   private updateScrollFromDrag(
     event: PointerEvent,
     { list, track, thumb }: ScrollElements
@@ -166,6 +179,7 @@ export class Dashboard implements OnInit {
     list.scrollTop = this.startScrollTop + (delta / maxThumbTop) * maxScroll;
   }
 
+  /** Clears the active dragging state. */
   @HostListener('document:pointerup')
   stopDragging() {
     this.isDragging = false;
@@ -173,14 +187,17 @@ export class Dashboard implements OnInit {
 
   showSurveyOverlay = false;
 
+  /** Opens the new-survey dialog. */
   openSurveyOverlay() {
     this.showSurveyOverlay = true;
   }
 
+  /** Closes the new-survey dialog. */
   closeSurveyOverlay() {
     this.showSurveyOverlay = false;
   }
 
+  /** Schedules scrollbar measurement after Angular renders the updated view. */
   private updateScrollbarAfterRender(): void {
     afterNextRender(
       () => this.updateScrollbar(),
@@ -188,11 +205,13 @@ export class Dashboard implements OnInit {
     );
   }
 
+  /** Reloads surveys after publishing and refreshes the scrollbar afterward. */
   async onSurveySaved() {
     await this.supabase.getSurveys();
     this.updateScrollbarAfterRender();
   }
 
+  /** Returns the display label for a survey's remaining time. */
   getEndDateLabel(endDate: string): string {
     const days = this.getDaysUntil(endDate);
 
