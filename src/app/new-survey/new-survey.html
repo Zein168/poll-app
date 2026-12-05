@@ -255,7 +255,7 @@
                             type="button"
                             class="new-survey__delete-icon"
                             aria-label="Delete answer"
-                            (click)="form.updateAnswer(question.id, answer.id, '')"
+                            (click)="form.clearOrDeleteAnswer(question.id, answer.id)"
                           ></button>
                         </div>
                       }

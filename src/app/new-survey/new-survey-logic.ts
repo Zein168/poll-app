@@ -75,6 +75,38 @@ export function updateAnswer(
   ));
 }
 
+/** Clears an answer's text or removes it when an empty answer after B is clicked. */
+export function clearOrDeleteAnswer(
+  questions: WritableSignal<SurveyQuestion[]>,
+  questionId: number,
+  answerId: number
+): boolean {
+  const shouldDelete = shouldRemoveAnswer(questions, questionId, answerId);
+  questions.update(current => current.map(question => question.id === questionId
+    ? updateQuestionAnswers(question, answerId, shouldDelete) : question
+  ));
+  return shouldDelete;
+}
+
+/** Checks whether an empty answer after A and B should be removed. */
+function shouldRemoveAnswer(
+  questions: WritableSignal<SurveyQuestion[]>, questionId: number, answerId: number
+): boolean {
+  return questions().some(question => question.id === questionId &&
+    question.answers.some((answer, index) => answer.id === answerId && index >= 2 && !answer.text.trim())
+  );
+}
+
+/** Removes one answer or clears its text according to the requested action. */
+function updateQuestionAnswers(
+  question: SurveyQuestion, answerId: number, shouldDelete: boolean
+): SurveyQuestion {
+  const answers = shouldDelete
+    ? question.answers.filter(answer => answer.id !== answerId)
+    : question.answers.map(answer => updateAnswerText(answer, answerId, ''));
+  return { ...question, answers };
+}
+
 /** Updates an answer only when the question ID matches. */
 function updateQuestionAnswer(
   question: SurveyQuestion,

@@ -8,6 +8,7 @@ import { validateSurvey as validateSurveyData } from './survey-validation';
 import {
   addAnswer,
   addQuestion,
+  clearOrDeleteAnswer,
   clearQuestion,
   deleteQuestion,
   sanitizeSurveyTitle,
@@ -160,6 +161,13 @@ export class SurveyFormState {
   /** Updates the text of the specified answer. */
   updateAnswer(questionId: number, answerId: number, text: string): void {
     updateAnswer(this.questions, questionId, answerId, text);
+  }
+
+  /** Clears answer text or deletes an empty answer after the first two. */
+  clearOrDeleteAnswer(questionId: number, answerId: number): void {
+    if (clearOrDeleteAnswer(this.questions, questionId, answerId)) {
+      this.answerErrors.update(errors => errors.filter(id => id !== answerId));
+    }
   }
 
   /** Sets whether a question accepts multiple answers. */
