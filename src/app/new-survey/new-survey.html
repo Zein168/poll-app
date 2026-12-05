@@ -336,8 +336,8 @@
       <img class="new-survey__publish-button-icon" src="assets/check_arrow.svg" alt="" />
     </button>
     @if (showSuccessOverlay()) {
-      <div class="new-survey__success-overlay">
-        <div class="new-survey__success-card">
+      <div class="new-survey__success-overlay" (click)="goToSurveyDetails()">
+        <div class="new-survey__success-card" (click)="$event.stopPropagation()">
           <button
             type="button"
             class="new-survey__success-close"
