@@ -1,120 +1,119 @@
-
 import { WritableSignal } from '@angular/core';
-import { SurveyQuestion } from './survey.models';
+import { SurveyAnswer, SurveyQuestion } from './survey.models';
+
+type IdCounter = { value: number };
 
 export function sanitizeSurveyTitle(value: string): string {
-    return value.replace(/[^\p{L}\s]/gu, '');
+  return value.replace(/[^\p{L}\s]/gu, '');
 }
 
-export function addAnswer(questions: WritableSignal<SurveyQuestion[]>,
-    questionId: number,
-    nextAnswerId: { value: number }) {
-    questions.update(questions =>
-        questions.map(question =>
-            question.id === questionId
-                ? {
-                    ...question,
-                    answers: question.answers.length < 6
-                        ? [
-                            ...question.answers,
-                            { id: nextAnswerId.value++, text: '' },
-                        ]
-                        : question.answers,
-                }
-                : question
-        )
-    );
+export function addAnswer(
+  questions: WritableSignal<SurveyQuestion[]>,
+  questionId: number,
+  nextAnswerId: IdCounter
+): void {
+  questions.update(current => current.map(question =>
+    question.id === questionId ? appendAnswer(question, nextAnswerId) : question
+  ));
 }
 
-export function addQuestion(questions: WritableSignal<SurveyQuestion[]>,
-    nextQuestionId: { value: number },
-    nextAnswerId: { value: number }) {
-    questions.update(questions => [
-        ...questions,
-        {
-            id: nextQuestionId.value++,
-            text: '',
-            allowMultipleAnswers: false,
-            answers: [
-                { id: nextAnswerId.value++, text: '' },
-                { id: nextAnswerId.value++, text: '' },
-            ],
-        },
-    ]);
+function appendAnswer(question: SurveyQuestion, nextAnswerId: IdCounter): SurveyQuestion {
+  if (question.answers.length >= 6) return question;
+  return { ...question, answers: [...question.answers, createAnswer(nextAnswerId)] };
+}
+
+function createAnswer(nextAnswerId: IdCounter): SurveyAnswer {
+  return { id: nextAnswerId.value++, text: '' };
+}
+
+export function addQuestion(
+  questions: WritableSignal<SurveyQuestion[]>,
+  nextQuestionId: IdCounter,
+  nextAnswerId: IdCounter
+): void {
+  questions.update(current => [...current, createQuestion(nextQuestionId, nextAnswerId)]);
+}
+
+function createQuestion(
+  nextQuestionId: IdCounter,
+  nextAnswerId: IdCounter
+): SurveyQuestion {
+  return {
+    id: nextQuestionId.value++,
+    text: '',
+    allowMultipleAnswers: false,
+    answers: [createAnswer(nextAnswerId), createAnswer(nextAnswerId)],
+  };
 }
 
 export function updateQuestion(
-    questions: WritableSignal<SurveyQuestion[]>,
-    questionId: number,
-    text: string) {
-    questions.update(questions =>
-        questions.map(question =>
-            question.id === questionId
-                ? { ...question, text }
-                : question
-        )
-    );
-}
-export function updateAnswer( questions: WritableSignal<SurveyQuestion[]>, questionId: number, answerId: number, text: string) {
-    questions.update(questions =>
-        questions.map(question =>
-            question.id === questionId
-                ? {
-                    ...question,
-                    answers: question.answers.map(answer =>
-                        answer.id === answerId
-                            ? { ...answer, text }
-                            : answer
-                    ),
-                }
-                : question
-        )
-    );
-}
-
-export function updateMultipleAnswers(  questions: WritableSignal<SurveyQuestion[]>,
+  questions: WritableSignal<SurveyQuestion[]>,
   questionId: number,
-  checked: boolean) {
-    questions.update(questions =>
-        questions.map(question =>
-            question.id === questionId
-                ? { ...question, allowMultipleAnswers: checked }
-                : question
-        )
-    );
+  text: string
+): void {
+  questions.update(current => current.map(question =>
+    question.id === questionId ? { ...question, text } : question
+  ));
 }
 
-export function deleteQuestion(  questions: WritableSignal<SurveyQuestion[]>,
+export function updateAnswer(
+  questions: WritableSignal<SurveyQuestion[]>,
   questionId: number,
-  index: number): void {
-    questions.update((questions) => {
-        if (index === 0) {
-            return questions;
-        }
-
-        return questions.filter(
-            (question) => question.id !== questionId
-        );
-    });
+  answerId: number,
+  text: string
+): void {
+  questions.update(current => current.map(question =>
+    updateQuestionAnswer(question, questionId, answerId, text)
+  ));
 }
 
-export function clearQuestion(  questions: WritableSignal<SurveyQuestion[]>,
-  questionId: number){
-    questions.update(questions =>
-        questions.map(question =>
-            question.id === questionId
-                ? {
-                    ...question,
-                    text: '',
-                    answers: question.answers.map(answer => ({
-                        ...answer,
-                        text: '',
-                    })),
-                }
-                : question
-        )
-    );
+function updateQuestionAnswer(
+  question: SurveyQuestion,
+  questionId: number,
+  answerId: number,
+  text: string
+): SurveyQuestion {
+  if (question.id !== questionId) return question;
+  return { ...question, answers: question.answers.map(answer => updateAnswerText(answer, answerId, text)) };
 }
 
+function updateAnswerText(answer: SurveyAnswer, answerId: number, text: string): SurveyAnswer {
+  return answer.id === answerId ? { ...answer, text } : answer;
+}
 
+export function updateMultipleAnswers(
+  questions: WritableSignal<SurveyQuestion[]>,
+  questionId: number,
+  checked: boolean
+): void {
+  questions.update(current => current.map(question =>
+    question.id === questionId ? { ...question, allowMultipleAnswers: checked } : question
+  ));
+}
 
+export function deleteQuestion(
+  questions: WritableSignal<SurveyQuestion[]>,
+  questionId: number,
+  index: number
+): void {
+  questions.update(current => index === 0
+    ? current
+    : current.filter(question => question.id !== questionId)
+  );
+}
+
+export function clearQuestion(
+  questions: WritableSignal<SurveyQuestion[]>,
+  questionId: number
+): void {
+  questions.update(current => current.map(question => clearQuestionContent(question, questionId)));
+}
+
+function clearQuestionContent(question: SurveyQuestion, questionId: number): SurveyQuestion {
+  if (question.id !== questionId) return question;
+  return { ...question, text: '', answers: question.answers.map(clearAnswer) };
+}
+
+function clearAnswer(answer: SurveyAnswer): SurveyAnswer {
+  return { ...answer, text: '' };
+}
