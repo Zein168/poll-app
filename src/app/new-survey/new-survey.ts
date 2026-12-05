@@ -64,21 +64,25 @@ export class NewSurvey implements AfterViewChecked, AfterViewInit {
   @ViewChild('surveyNameInput')
   surveyNameInput?: ElementRef<HTMLInputElement>;
 
+  /** Refreshes answer-list scrollbars after the view updates. */
   ngAfterViewChecked(): void {
     this.form.questions().forEach(question => {
       this.updateAnswerScrollbar(question.id);
     });
   }
 
+  /** Places initial focus in the survey title field. */
   ngAfterViewInit(): void {
     this.surveyNameInput?.nativeElement.focus();
   }
 
+  /** Navigates to the newly created survey when it has an ID. */
   goToSurveyDetails(): void {
     if (this.createdSurveyId === null) return;
     this.router.navigate(['/survey', this.createdSurveyId]);
   }
 
+  /** Keeps keyboard focus inside the survey dialog while tabbing. */
   onDialogKeydown(event: KeyboardEvent): void {
     if (event.key !== 'Tab') return;
 
@@ -102,6 +106,7 @@ export class NewSurvey implements AfterViewChecked, AfterViewInit {
     }
   }
 
+  /** Recalculates the question-list scrollbar thumb position. */
   updateScrollbar(): void {
     if (!this.questionsScroll || !this.scrollTrack || !this.scrollThumb) return;
     this.thumbTop = updateScrollbarUtil(
@@ -111,6 +116,7 @@ export class NewSurvey implements AfterViewChecked, AfterViewInit {
     );
   }
 
+  /** Starts dragging the question-list scrollbar thumb. */
   startDragging(event: PointerEvent): void {
     if (!this.questionsScroll || !this.scrollTrack || !this.scrollThumb) return;
     this.isDragging = true;
@@ -119,6 +125,7 @@ export class NewSurvey implements AfterViewChecked, AfterViewInit {
     this.startScrollTop = result.startScrollTop;
   }
 
+  /** Updates the question-list scroll position while dragging. */
   onDrag(event: PointerEvent): void {
     if (!this.isDragging || !this.questionsScroll || !this.scrollTrack || !this.scrollThumb) return;
     this.thumbTop = onDragUtil(
@@ -131,14 +138,17 @@ export class NewSurvey implements AfterViewChecked, AfterViewInit {
     );
   }
 
+  /** Scrolls the question list to the newly added question. */
   scrollToNewQuestion(): void {
     scrollToNewQuestionUtil(this.questionsScroll?.nativeElement);
   }
 
+  /** Recalculates a question's answer-list scrollbar. */
   updateAnswerScrollbar(questionId: number): void {
     updateAnswerScrollbarUtil(questionId);
   }
 
+  /** Starts dragging a question's answer-list scrollbar thumb. */
   startAnswerDragging(event: PointerEvent, questionId: number): void {
     const result = startAnswerDraggingUtil(event, questionId);
     if (!result) return;
@@ -147,6 +157,7 @@ export class NewSurvey implements AfterViewChecked, AfterViewInit {
     this.answerStartScrollTop = result.startScrollTop;
   }
 
+  /** Updates the active answer list as its thumb is dragged. */
   @HostListener('document:pointermove', ['$event'])
   onAnswerDrag(event: PointerEvent): void {
     if (this.answerDraggingId === null) return;
@@ -158,11 +169,13 @@ export class NewSurvey implements AfterViewChecked, AfterViewInit {
     );
   }
 
+  /** Clears the active answer-thumb drag state. */
   @HostListener('document:pointerup')
   stopAnswerDragging(): void {
     this.answerDraggingId = null;
   }
 
+  /** Stops question-thumb dragging after pointer release, cancel, or blur. */
   @HostListener('window:pointerup')
   @HostListener('window:pointercancel')
   @HostListener('window:blur')
@@ -170,6 +183,7 @@ export class NewSurvey implements AfterViewChecked, AfterViewInit {
     this.isDragging = false;
   }
 
+  /** Validates and saves the survey, then displays the success overlay. */
   async publishSurvey(): Promise<void> {
     if (!this.form.validateForPublish()) return;
 
@@ -188,11 +202,13 @@ export class NewSurvey implements AfterViewChecked, AfterViewInit {
     }
   }
 
+  /** Adds an answer and refreshes that question's scrollbar afterward. */
   addAnswer(questionId: number): void {
     this.form.addAnswer(questionId);
     requestAnimationFrame(() => this.updateAnswerScrollbar(questionId));
   }
 
+  /** Adds a question and scrolls the list to it. */
   addQuestion(): void {
     this.form.addQuestion();
     this.scrollToNewQuestion();

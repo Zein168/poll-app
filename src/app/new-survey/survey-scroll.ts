@@ -1,4 +1,5 @@
 
+/** Calculates the question scrollbar thumb position from the list scroll state. */
 export function updateScrollbar(
   list: HTMLDivElement,
   track: HTMLDivElement,
@@ -13,6 +14,7 @@ export function updateScrollbar(
     : 0;
 }
 
+/** Captures the initial pointer and scroll positions for dragging. */
 export function startDragging(
   event: PointerEvent,
   list: HTMLDivElement
@@ -26,6 +28,7 @@ export function startDragging(
   };
 }
 
+/** Moves the question list according to the scrollbar thumb drag. */
 export function onDrag(
   event: PointerEvent,
   list: HTMLDivElement,
@@ -55,6 +58,7 @@ export function onDrag(
   return thumbTop;
 }
 
+/** Scrolls the question list to its bottom after the view has rendered. */
 export function scrollToNewQuestion(
   element?: HTMLDivElement
 ): void {
@@ -70,7 +74,8 @@ export function scrollToNewQuestion(
   });
 }
 
- export function getAnswerElements(questionId: number) {
+/** Finds the answer list, track, and thumb for a question in the DOM. */
+export function getAnswerElements(questionId: number) {
   const wrapper = document.querySelector(
     `[data-question-id="${questionId}"]`
   );
@@ -94,6 +99,7 @@ export function scrollToNewQuestion(
   return { list, track, thumb };
 }
 
+/** Updates the answer scrollbar thumb size, position, and visibility. */
 export function updateAnswerScrollbar(questionId: number): void {
   const elements = getAnswerElements(questionId);
   if (!elements) return;
@@ -114,6 +120,7 @@ export function updateAnswerScrollbar(questionId: number): void {
   track.style.visibility = maxScroll > 0 ? 'visible' : 'hidden';
 }
 
+/** Captures the initial pointer and scroll positions for an answer list. */
 export function startAnswerDragging(
   event: PointerEvent,
   questionId: number
@@ -130,6 +137,7 @@ export function startAnswerDragging(
   };
 }
 
+/** Moves the answer list and refreshes its scrollbar while dragging. */
 export function onAnswerDrag(
   questionId: number,
   event: PointerEvent,

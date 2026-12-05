@@ -3,10 +3,12 @@ import { SurveyAnswer, SurveyQuestion } from './survey.models';
 
 type IdCounter = { value: number };
 
+/** Removes characters that are not letters or whitespace from a survey title. */
 export function sanitizeSurveyTitle(value: string): string {
   return value.replace(/[^\p{L}\s]/gu, '');
 }
 
+/** Adds a blank answer to the selected question when fewer than six exist. */
 export function addAnswer(
   questions: WritableSignal<SurveyQuestion[]>,
   questionId: number,
@@ -17,15 +19,18 @@ export function addAnswer(
   ));
 }
 
+/** Returns the question with a new answer when the answer limit allows it. */
 function appendAnswer(question: SurveyQuestion, nextAnswerId: IdCounter): SurveyQuestion {
   if (question.answers.length >= 6) return question;
   return { ...question, answers: [...question.answers, createAnswer(nextAnswerId)] };
 }
 
+/** Creates a blank answer and advances the answer ID counter. */
 function createAnswer(nextAnswerId: IdCounter): SurveyAnswer {
   return { id: nextAnswerId.value++, text: '' };
 }
 
+/** Appends a blank question with two blank answers to the form. */
 export function addQuestion(
   questions: WritableSignal<SurveyQuestion[]>,
   nextQuestionId: IdCounter,
@@ -34,6 +39,7 @@ export function addQuestion(
   questions.update(current => [...current, createQuestion(nextQuestionId, nextAnswerId)]);
 }
 
+/** Creates a blank question and assigns IDs to it and its initial answers. */
 function createQuestion(
   nextQuestionId: IdCounter,
   nextAnswerId: IdCounter
@@ -46,6 +52,7 @@ function createQuestion(
   };
 }
 
+/** Replaces the text of the question with the given ID. */
 export function updateQuestion(
   questions: WritableSignal<SurveyQuestion[]>,
   questionId: number,
@@ -56,6 +63,7 @@ export function updateQuestion(
   ));
 }
 
+/** Replaces the text of the answer in the specified question. */
 export function updateAnswer(
   questions: WritableSignal<SurveyQuestion[]>,
   questionId: number,
@@ -67,6 +75,7 @@ export function updateAnswer(
   ));
 }
 
+/** Updates an answer only when the question ID matches. */
 function updateQuestionAnswer(
   question: SurveyQuestion,
   questionId: number,
@@ -77,10 +86,12 @@ function updateQuestionAnswer(
   return { ...question, answers: question.answers.map(answer => updateAnswerText(answer, answerId, text)) };
 }
 
+/** Returns the answer with updated text when its ID matches. */
 function updateAnswerText(answer: SurveyAnswer, answerId: number, text: string): SurveyAnswer {
   return answer.id === answerId ? { ...answer, text } : answer;
 }
 
+/** Sets whether the selected question allows multiple answers. */
 export function updateMultipleAnswers(
   questions: WritableSignal<SurveyQuestion[]>,
   questionId: number,
@@ -91,6 +102,7 @@ export function updateMultipleAnswers(
   ));
 }
 
+/** Deletes the selected question unless it is the required first question. */
 export function deleteQuestion(
   questions: WritableSignal<SurveyQuestion[]>,
   questionId: number,
@@ -102,6 +114,7 @@ export function deleteQuestion(
   );
 }
 
+/** Clears the selected question text and all answer texts. */
 export function clearQuestion(
   questions: WritableSignal<SurveyQuestion[]>,
   questionId: number
@@ -109,11 +122,13 @@ export function clearQuestion(
   questions.update(current => current.map(question => clearQuestionContent(question, questionId)));
 }
 
+/** Clears question content only when the question ID matches. */
 function clearQuestionContent(question: SurveyQuestion, questionId: number): SurveyQuestion {
   if (question.id !== questionId) return question;
   return { ...question, text: '', answers: question.answers.map(clearAnswer) };
 }
 
+/** Returns an answer with its text cleared. */
 function clearAnswer(answer: SurveyAnswer): SurveyAnswer {
   return { ...answer, text: '' };
 }

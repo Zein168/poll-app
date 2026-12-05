@@ -1,7 +1,9 @@
 import { Supabase } from '../services/supabase';
 import { SurveyAnswer, SurveyQuestion } from './survey.models';
 
+/** Represents a survey save failure together with a user-facing message. */
 export class SurveySaveError extends Error {
+  /** Creates a save error and retains the underlying cause. */
   constructor(
     readonly userMessage: string,
     cause: unknown
@@ -11,6 +13,7 @@ export class SurveySaveError extends Error {
   }
 }
 
+/** Saves the survey, its questions, and their answers, then returns its ID. */
 export async function saveSurvey(
   supabase: Supabase,
   title: string,
@@ -45,6 +48,7 @@ export async function saveSurvey(
   return surveyId;
 }
 
+/** Inserts the survey record and returns its generated ID. */
 async function insertSurvey(
   supabase: Supabase,
   title: string,
@@ -73,6 +77,7 @@ async function insertSurvey(
   return survey.id;
 }
 
+/** Inserts one question and returns its generated ID. */
 async function insertQuestion(
   supabase: Supabase,
   surveyId: number,
@@ -100,6 +105,7 @@ async function insertQuestion(
   return savedQuestion.id;
 }
 
+/** Inserts all answers belonging to one question. */
 async function insertAnswers(
   supabase: Supabase,
   questionId: number,

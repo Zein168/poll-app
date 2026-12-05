@@ -1,6 +1,7 @@
 
 import { SurveyQuestion } from './survey.models';
 
+/** Validates the survey title and question answers, updating their error states. */
 export function validateSurvey(
   surveyTitle: string,
   questions: SurveyQuestion[],
@@ -22,6 +23,7 @@ export function validateSurvey(
   return isTitleValid && areQuestionsValid;
 }
 
+/** Checks that the survey title contains non-whitespace text. */
 export function validateSurveyTitle(
   surveyTitle: string,
   surveyTitleError: (value: boolean) => void
@@ -33,6 +35,7 @@ export function validateSurveyTitle(
   return isValid;
 }
 
+/** Collects invalid question and answer IDs and updates their error states. */
 export function validateQuestions(
   questions: SurveyQuestion[],
   questionErrors: (value: number[]) => void,
