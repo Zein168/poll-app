@@ -4,6 +4,13 @@
   padding: 16px;
 }
 
+.dashboard__page-content {
+  width: 100%;
+  max-width: 1400px;
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+
 .dashboard__header {
   display: flex;
   flex-direction: column;

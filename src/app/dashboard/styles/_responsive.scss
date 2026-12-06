@@ -1,0 +1,74 @@
+@media (max-width: 1400px) {
+    .dashboard__header-main {
+        gap: 10px;
+
+    }
+}
+
+@media (max-width: 1270px) {
+    .dashboard__header-main {
+        flex-direction: column;
+        align-items: center;
+        gap: 24px;
+        padding-top: 24px;
+    }
+
+    .dashboard__header-text {
+        display: contents;
+    }
+
+    .dashboard__header-text h1 {
+        order: 1;
+    }
+
+    .dashboard__check-wrapper {
+        order: 2;
+    }
+
+    .dashboard__header-text p {
+        order: 3;
+    }
+
+    .dashboard__primary-button {
+        order: 4;
+        align-self: center;
+    }
+}
+@media (max-width: 1270px) {
+  .dashboard__primary-button {
+    width: 175px;
+    background-color: #FFB770;
+    align-self: center;
+    margin-top: 24px;
+  }
+
+  .dashboard__primary-button-icon {
+    width: 22px;
+    opacity: 1;
+  }
+}
+
+@media (max-width: 900px) {
+    h1 {
+        font-size: 70px;
+    }
+
+    .dashboard__header-text p {
+        font-size: 20px;
+    }
+}
+
+@media (max-width: 660px) {
+    h1 {
+        font-size: 40px;
+    }
+
+    .dashboard__header-text p {
+        font-size: 18px;
+    }
+
+    .dashboard__header {
+
+        padding-left: 8px;
+    }
+}

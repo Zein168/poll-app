@@ -2,6 +2,7 @@
 @use './styles/survey-cards';
 @use './styles/survey-controls';
 @use './styles/dashboard-decoration';
+@use './styles/responsive';
 
 .survey-overlay {
   position: fixed;

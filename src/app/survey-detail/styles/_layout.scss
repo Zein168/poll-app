@@ -1,4 +1,11 @@
 .survey-detail {
+    &__page-content {
+        width: 100%;
+        max-width: 1400px;
+        margin-inline: auto;
+        box-sizing: border-box;
+    }
+
     &__published-p {
         padding-top: 40px;
         padding-left: 40px;
