@@ -1,0 +1,133 @@
+
+
+.survey-questions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 400px));
+    justify-content: center;
+    padding: 0 26px;
+}
+
+.survey-question {
+    &__text {
+        margin: 0;
+        min-height: 30px;
+        font-size: 16px;
+        font-weight: 600;
+        padding-left: 16px;
+        margin-bottom: 8px;
+        font-family: 'Mulish', sans-serif;
+        overflow-wrap: anywhere;
+
+    }
+
+    &__hint {
+        display: none;
+        margin: 0;
+        font-size: 14px;
+        font-weight: 400;
+        color: #35273A;
+        padding-left: 18px;
+        font-family: 'Mulish', sans-serif;
+
+        &.visible {
+            display: block;
+            margin: 0 0 14px 14px;
+
+        }
+    }
+
+    &__answers {
+        display: flex;
+        flex-direction: column;
+        padding-left: 24px;
+        font-family: 'Mulish', sans-serif;
+    }
+}
+
+.survey-answer {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 8px;
+    transition: background-color 0.2s ease;
+
+    p {
+        margin: 0;
+    }
+
+    &:hover {
+        background-color: #FEEBD9;
+        border-radius: 10px;
+        cursor: pointer;
+    }
+
+    input[type="checkbox"] {
+        appearance: none;
+        -webkit-appearance: none;
+        width: 16px;
+        height: 16px;
+
+        border: 2px solid #35273A;
+        border-radius: 4px;
+        background-color: transparent;
+        cursor: pointer;
+        flex-shrink: 0;
+
+
+        &:checked {
+            border-color: transparent;
+            background-color: transparent;
+        }
+
+        &:checked::after {
+            content: "";
+            display: block;
+            width: 16px;
+            height: 16px;
+            background-image: url("/assets/checkmark.svg");
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: contain;
+            transform: translate(-3px, -3px);
+
+        }
+    }
+
+    &__letter {
+        font-size: 16px;
+        font-weight: bold;
+    }
+
+    &__text {
+        overflow-wrap: anywhere;
+    }
+
+
+}
+
+.button--complete-survey {
+    background-color: #F7DECD;
+    color: #35273A;
+    border: none;
+    padding: 10px 14px;
+    margin: 0;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: 'Nokora', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+
+
+    &:hover {
+        background-color: #FFD3A9;
+    }
+}
+
+.survey-answer input:disabled {
+    cursor: not-allowed;
+}
+
+.button--complete-survey:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

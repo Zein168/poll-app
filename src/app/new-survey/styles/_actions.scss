@@ -1,0 +1,65 @@
+
+.new-survey__delete-icon {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  cursor: pointer;
+
+  background-color: transparent;
+  background-image: url('/assets/delete.svg');
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+
+  &:hover {
+    background-image: url('/assets/delete_icon_hover.svg');
+  }
+}
+
+.new-survey__publish-button {
+  display: flex;
+  background: #FFCFA1;
+  color: #221227;
+  border: none;
+  padding: 14px;
+  font-size: 16px;
+  font-weight: 600;
+  border-radius: 14px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100px;
+  margin-left: auto;
+  margin-right: 0;
+  margin-top: 30px;
+  transition: width 0.3s ease, background-color 0.3s ease;
+  transform-origin: left;
+  cursor: pointer;
+  font-family: 'Nokora', sans-serif;
+
+  span {
+    color: #221227;
+    font-size: 16px;
+  }
+}
+
+.new-survey__publish-button-icon {
+  width: 0;
+  height: 22px;
+  opacity: 0;
+  transition: width 0.3s ease, opacity 0.3s ease;
+}
+
+.new-survey__publish-button:hover {
+  width: 120px;
+  background-color: #FFB770;
+  gap: 12px;
+
+  .new-survey__publish-button-icon {
+    width: 18px;
+    opacity: 1;
+  }
+}
+

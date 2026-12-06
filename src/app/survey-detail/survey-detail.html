@@ -1,0 +1,164 @@
+<header class="survey-detail__header">
+
+  <a
+    class="survey-detail__header-content"
+    routerLink="/"
+    aria-label="Poll App home"
+  >
+    <img src="assets/menu_2.svg" alt="" />
+    <span class="logo">Poll<br />App</span>
+  </a>
+
+  <button
+    class="button--create-survey"
+    type="button"
+    (click)="openSurveyOverlay()"
+  >
+    Create survey
+
+    <img
+      class="new-survey__primary-button-icon"
+      src="assets/add_circle_black.svg"
+      alt=""
+    />
+  </button>
+
+</header>
+
+<main class="survey-detail__layout">
+  <section class="survey-detail__content">
+    <div class="survey-detail__published-p"><p>Published</p></div>
+    <div class="survey-detail__meta">
+      <div class="survey-detail__meta-item">
+        <p>Ends on</p>
+        <p>{{ formatDate(survey()?.end_date ?? null) }}</p>
+      </div>
+      <div class="survey-detail__meta-item">
+        <p>Category:</p>
+        <p>{{ formatCategory(survey()?.categories ?? null) }}</p>
+      </div>
+    </div>
+    <div>
+      @if (survey()) {
+        <article>
+          <h5 class="survey-detail__info"> {{ survey()?.title }}</h5>
+          <p class="survey-detail__description">
+            {{ survey()?.description }}
+          </p>
+        </article>
+      } @else {
+        <p>Umfrage wird geladen oder wurde nicht gefunden.</p>
+      }
+    </div>
+    <div class="survey-questions">
+      @for (question of supabase.questions(); track question.id; let i = $index) {
+        <article class="survey-question">
+          <p class="survey-question__text">{{ i + 1 }}. {{ question.question_text }}</p>
+
+          <p class="survey-question__hint" [class.visible]="question.allow_multiple_answers">
+            More than one answers are possible.
+          </p>
+
+          <div class="survey-question__answers">
+            @for (
+              answer of supabase.answers().filter((a) => a.question_id === question.id);
+              track answer.id;
+              let i = $index
+            ) {
+              <article class="survey-answer">
+                <input
+                  type="checkbox"
+                  [id]="'answer-' + answer.id"
+                  [name]="'question-' + question.id"
+                  [value]="answer.id"
+                  [disabled]="isSurveyClosed"
+                  [checked]="(selectedAnswers()[question.id] ?? []).includes(answer.id)"
+                  (change)="
+                    updateSelectedAnswer(
+                      question.id,
+                      answer.id,
+                      $any($event.target).checked,
+                      question.allow_multiple_answers
+                    )
+                  "
+                />
+                <label [for]="'answer-' + answer.id">
+                  <span class="survey-answer__letter">
+                    {{ ['A.', 'B.', 'C.', 'D.'][i] }}
+                  </span>
+                  <span class="survey-answer__text">
+                    {{ answer.answer_text }}
+                  </span>
+                </label>
+              </article>
+            }
+          </div>
+        </article>
+      }
+    </div>
+    <div class="survey-detail__actions">
+      <button
+        class="button--complete-survey"
+        type="button"
+        [disabled]="isSurveyClosed"
+        (click)="completeSurvey()"
+      >
+        Complete survey
+      </button>
+    </div>
+  </section>
+
+  <section class="survey-detail__results">
+    <div class="survey-results__header" [class.has-votes]="hasVotes()">
+      <p class="survey-results__title">Survey results <span class="live">LIVE</span></p>
+
+      @if (!hasVotes()) {
+        <p class="survey-results__description">
+          Results will be shown here after participants complete the survey.
+        </p>
+
+        <p class="survey-results__empty">There are no answers yet.</p>
+      }
+    </div>
+
+    <div class="survey-results">
+      @if (hasVotes()) {
+        @for (question of supabase.questions(); track question.id; let i = $index) {
+          <div class="survey-results__question">
+            <p>
+              {{ i + 1 }}<span class="survey-results__square">▪</span> {{ question.question_text }}
+            </p>
+
+            @for (
+              answer of supabase.answers().filter((a) => a.question_id === question.id);
+              track answer.id;
+              let i = $index
+            ) {
+              <div class="survey-results__item">
+                <span>{{ ['A', 'B', 'C', 'D', 'E', 'F'][i] }}</span>
+
+                <div class="survey-results__bar">
+                  <div
+                    class="survey-results__bar-fill"
+                    [style.width.%]="supabase.getAnswerPercentage(question.id, answer.id)"
+                  ></div>
+                </div>
+
+                <span class="survey-results__percentage">
+                  {{ supabase.getAnswerPercentage(question.id, answer.id) }}%
+                </span>
+              </div>
+            }
+          </div>
+        }
+      }
+    </div>
+  </section>
+</main>
+@if (showSurveyOverlay) {
+  <div class="survey-overlay" (click)="closeSurveyOverlay()">
+    <div class="survey-overlay__content">
+      <app-new-survey (closeOverlay)="closeSurveyOverlay()"></app-new-survey>
+    </div>
+  </div>
+}

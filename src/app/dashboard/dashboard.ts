@@ -1,0 +1,224 @@
+import {
+  Component, OnInit, inject,
+  ViewChild,
+  ElementRef,
+  HostListener,
+  Injector,
+  afterNextRender
+} from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { Supabase } from '../services/supabase';
+import { NewSurvey } from '../new-survey/new-survey';
+
+type ScrollElements = {
+  list: HTMLDivElement;
+  track: HTMLDivElement;
+  thumb: HTMLDivElement;
+};
+
+@Component({
+  selector: 'app-dashboard',
+  imports: [RouterLink, NewSurvey],
+  templateUrl: './dashboard.html',
+  styleUrl: './dashboard.scss',
+
+})
+
+export class Dashboard implements OnInit {
+  private readonly supabase = inject(Supabase);
+  private readonly injector = inject(Injector);
+
+  /** Loads surveys, then schedules the first scrollbar measurement. */
+  async ngOnInit(): Promise<void> {
+    await this.supabase.getSurveys();
+    this.updateScrollbarAfterRender();
+  }
+
+  /** Returns the number of days between today and the survey end date. */
+  getDaysUntil(endDate: string): number {
+    const today = new Date();
+    const end = new Date(endDate);
+
+    today.setHours(0, 0, 0, 0);
+    end.setHours(0, 0, 0, 0);
+
+    return Math.ceil(
+      (end.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)
+    );
+  }
+
+  activeTab: 'active' | 'past' = 'active';
+
+  /** Returns surveys matching the selected status tab and category. */
+  get filteredSurveys() {
+    return this.supabase.surveys().filter(
+      survey =>
+        this.isSurveyInSelectedTab(survey.end_date) &&
+        this.matchesSelectedCategory(survey.categories)
+    );
+  }
+
+  /** Checks whether a survey belongs in the currently selected status tab. */
+  private isSurveyInSelectedTab(endDate: string | null): boolean {
+    if (!endDate) return this.activeTab === 'active';
+    const days = this.getDaysUntil(endDate);
+    return this.activeTab === 'active' ? days >= 0 : days < 0;
+  }
+
+  /** Checks whether a survey matches the selected category. */
+  private matchesSelectedCategory(category: string | null): boolean {
+    return !this.selectedCategory ||
+      this.selectedCategory === 'All Surveys' ||
+      category === this.selectedCategory;
+  }
+
+  categoryDropdownOpen = false;
+
+  selectedCategory = '';
+
+  readonly categories = [
+    'All Surveys',
+    'Team Activities',
+    'Health & Wellness',
+    'Gaming & Entertainment',
+    'Education & Learning',
+    'Lifestyle & Preferences',
+    'Technology & Innovation',
+  ];
+
+  /** Opens or closes the category dropdown. */
+  toggleCategoryDropdown() {
+    this.categoryDropdownOpen = !this.categoryDropdownOpen;
+  }
+
+  /** Selects a category and closes the dropdown. */
+  selectCategory(category: string) {
+    this.selectedCategory = category;
+    this.categoryDropdownOpen = false;
+  }
+
+  categoryDropdownHovered = false;
+
+  /** Returns surveys whose end dates fall within the next seven days. */
+  get endingSoonSurveys() {
+    return this.supabase.surveys().filter((survey) => {
+      if (!survey.end_date) return false;
+
+      const days = this.getDaysUntil(survey.end_date);
+
+      return days >= 0 && days <= 7;
+    });
+  }
+
+  @ViewChild('surveyList') surveyList?: ElementRef<HTMLDivElement>;
+  @ViewChild('scrollTrack') scrollTrack?: ElementRef<HTMLDivElement>;
+  @ViewChild('scrollThumb') scrollThumb?: ElementRef<HTMLDivElement>;
+
+
+  isDragging = false;
+  startY = 0;
+  startScrollTop = 0;
+
+
+
+  /** Updates scrollbar position and visibility from the list dimensions. */
+  updateScrollbar() {
+    if (!this.surveyList || !this.scrollTrack || !this.scrollThumb) return;
+    const list = this.surveyList.nativeElement;
+    const track = this.scrollTrack.nativeElement;
+    const maxScroll = list.scrollHeight - list.clientHeight;
+    const thumbHeight = this.scrollThumb.nativeElement.offsetHeight;
+    const maxThumbTop = track.clientHeight - thumbHeight;
+
+    const thumbTop = maxScroll > 0
+      ? (list.scrollTop / maxScroll) * maxThumbTop + 60
+      : 60;
+    this.scrollThumb.nativeElement.style.top = `${thumbTop}px`;
+    track.style.visibility = maxScroll > 0 ? 'visible' : 'hidden';
+  }
+
+  /** Starts dragging the scrollbar thumb and stores the initial pointer state. */
+  startDragging(event: PointerEvent) {
+    if (!this.surveyList) return;
+
+    this.isDragging = true;
+    this.startY = event.clientY;
+    this.startScrollTop = this.surveyList.nativeElement.scrollTop;
+
+    event.preventDefault();
+  }
+
+  /** Scrolls the survey list as the pointer moves. */
+  @HostListener('document:pointermove', ['$event'])
+  onDrag(event: PointerEvent): void {
+    if (!this.isDragging) return;
+    const elements = this.getScrollElements();
+    if (!elements) return;
+    this.updateScrollFromDrag(event, elements);
+  }
+
+  /** Returns the scrollbar elements when all view references are available. */
+  private getScrollElements(): ScrollElements | null {
+    if (!this.surveyList || !this.scrollTrack || !this.scrollThumb) return null;
+    return {
+      list: this.surveyList.nativeElement,
+      track: this.scrollTrack.nativeElement,
+      thumb: this.scrollThumb.nativeElement,
+    };
+  }
+
+  /** Converts the pointer movement into a new list scroll position. */
+  private updateScrollFromDrag(
+    event: PointerEvent,
+    { list, track, thumb }: ScrollElements
+  ): void {
+    const maxScroll = list.scrollHeight - list.clientHeight;
+    const maxThumbTop = track.clientHeight - thumb.offsetHeight;
+    if (maxThumbTop <= 0 || maxScroll <= 0) return;
+    const delta = event.clientY - this.startY;
+    list.scrollTop = this.startScrollTop + (delta / maxThumbTop) * maxScroll;
+  }
+
+  /** Clears the active dragging state. */
+  @HostListener('document:pointerup')
+  stopDragging() {
+    this.isDragging = false;
+  }
+
+  showSurveyOverlay = false;
+
+  /** Opens the new-survey dialog. */
+  openSurveyOverlay() {
+    this.showSurveyOverlay = true;
+  }
+
+  /** Closes the new-survey dialog. */
+  closeSurveyOverlay() {
+    this.showSurveyOverlay = false;
+  }
+
+  /** Schedules scrollbar measurement after Angular renders the updated view. */
+  private updateScrollbarAfterRender(): void {
+    afterNextRender(
+      () => this.updateScrollbar(),
+      { injector: this.injector }
+    );
+  }
+
+  /** Reloads surveys after publishing and refreshes the scrollbar afterward. */
+  async onSurveySaved() {
+    await this.supabase.getSurveys();
+    this.updateScrollbarAfterRender();
+  }
+
+  /** Returns the display label for a survey's remaining time. */
+  getEndDateLabel(endDate: string): string {
+    const days = this.getDaysUntil(endDate);
+
+    if (days === 0) return 'Ends today';
+    if (days === 1) return 'Ends in 1 Day';
+    if (days > 1) return `Ends in ${days} Days`;
+
+    return 'Survey ended';
+  }
+}
