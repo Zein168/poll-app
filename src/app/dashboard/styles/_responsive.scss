@@ -3,6 +3,11 @@
         gap: 10px;
 
     }
+
+    .dashboard__header {
+        gap: 0;
+        padding-left: 100px;
+    }
 }
 
 @media (max-width: 1270px) {
