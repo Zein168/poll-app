@@ -120,7 +120,8 @@
   border: none;
   font-size: 16px;
   cursor: pointer;
-  font-family: 'Mulish', sans-serif
+  font-family: 'Mulish', sans-serif;
+  font-weight: bold;
 }
 
 
@@ -205,8 +206,13 @@
       opacity: 0.6;
     }
   }
+  
 }
 
 .new-survey__description .new-survey__input-row {
   gap: 12px;
+}
+
+.new-survey__date-label {
+  padding-top: 30px;
 }
