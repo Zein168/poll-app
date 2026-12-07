@@ -66,7 +66,7 @@
             class="dashboard__survey-tab"
             [class.dashboard__survey-tab--active]="activeTab === 'active'"
             [attr.aria-pressed]="activeTab === 'active'"
-            (click)="activeTab = 'active'"
+            (click)="setActiveTab('active')"
             type="button"
           >
             Active Surveys
@@ -76,7 +76,7 @@
             class="dashboard__survey-tab"
             [class.dashboard__survey-tab--active]="activeTab === 'past'"
             [attr.aria-pressed]="activeTab === 'past'"
-            (click)="activeTab = 'past'"
+            (click)="setActiveTab('past')"
             type="button"
           >
             Past Surveys
@@ -160,13 +160,15 @@
             <p class="dashboard__empty-message">No surveys available yet.</p>
           }
         </div>
-        <div class="dashboard__scroll-track" #scrollTrack style="visibility: hidden">
-          <div
-            class="dashboard__scroll-thumb"
-            #scrollThumb
-            (pointerdown)="startDragging($event)"
-          ></div>
-        </div>
+        @if (filteredSurveys.length > 0) {
+          <div class="dashboard__scroll-track" #scrollTrack style="visibility: hidden">
+            <div
+              class="dashboard__scroll-thumb"
+              #scrollThumb
+              (pointerdown)="startDragging($event)"
+            ></div>
+          </div>
+        }
       </div>
     </section>
   </main>

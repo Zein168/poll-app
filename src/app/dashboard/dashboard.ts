@@ -95,6 +95,13 @@ export class Dashboard implements OnInit {
   selectCategory(category: string) {
     this.selectedCategory = category;
     this.categoryDropdownOpen = false;
+    this.updateScrollbarAfterRender();
+  }
+
+  /** Changes the active survey tab and refreshes the list scrollbar. */
+  setActiveTab(tab: 'active' | 'past'): void {
+    this.activeTab = tab;
+    this.updateScrollbarAfterRender();
   }
 
   categoryDropdownHovered = false;
