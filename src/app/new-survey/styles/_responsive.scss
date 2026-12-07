@@ -57,6 +57,8 @@
     }
 
     .new-surveys__wrapper {
+        grid-template-columns: minmax(0, 1fr) 0;
+        column-gap: 0;
         width: 100%;
     }
 
@@ -89,7 +91,7 @@
         flex-direction: column-reverse;
     }
 
-    .new-survey__name-date > .new-survey__field:first-child {
+    .new-survey__name-date>.new-survey__field:first-child {
         display: flex;
         flex-direction: row;
         flex-wrap: wrap;
@@ -97,7 +99,7 @@
         width: 440px;
     }
 
-    .new-survey__name-date > .new-survey__field:first-child > .new-survey__label {
+    .new-survey__name-date>.new-survey__field:first-child>.new-survey__label {
         order: 0;
     }
 
@@ -124,6 +126,35 @@
         width: 440px;
     }
 
+    .new-survey__description .new-survey__field--right {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        width: 440px;
+        margin-inline: auto;
+    }
+
+    .new-survey__description .new-survey__field--right>label {
+        order: 0;
+    }
+
+    .new-survey__description .new-survey__input-row {
+        display: contents;
+    }
+
+    .new-survey__description .new-survey__input--description {
+        order: 2;
+        flex: 0 0 440px;
+        margin-bottom: 16px;
+    }
+
+    .new-survey__description .new-survey__input-row .new-survey__delete-icon {
+        order: 1;
+        margin-left: auto;
+        transform: translateY(-4px);
+    }
+
     .new-survey__date-label {
         order: 0;
         margin-bottom: 0;
@@ -135,18 +166,31 @@
 
     .new-survey__input--date {
         order: 2;
-        width: 440px ;
+        width: 440px;
+        margin-bottom: 16px;
     }
 
     .new-survey__input-row-date .new-survey__delete-icon {
         order: 1;
-        transform: translateY(12px);
+        transform: translateY(2px);
     }
 
     .new-survey__category-button {
         padding: 0;
+        width: 90%;
     }
 
+    .new-survey__questions-scroll {
+        padding-right: 0;
+    }
+
+    .new-survey__field-box {
+        width: 440px;
+    }
+
+    .new-survey__category-options {
+        width: 90%;
+    }
 
 }
 
