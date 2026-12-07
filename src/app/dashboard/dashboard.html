@@ -40,6 +40,9 @@
   <main class="dashboard__surveys-section">
     <h2>Your Surveys</h2>
 
+    @if (isLoading) {
+      <p class="dashboard__loading" role="status">Loading surveys…</p>
+    } @else {
     <section class="dashboard__ending-soon">
       <div class="dashboard__ending-soon-content">
         <h3 class="dashboard__ending-soon-title">Ending soon surveys</h3>
@@ -171,6 +174,7 @@
         }
       </div>
     </section>
+    }
   </main>
   </div>
   @if (showSurveyOverlay) {

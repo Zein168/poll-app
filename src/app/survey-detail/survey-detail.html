@@ -26,6 +26,9 @@
 
 </header>
 
+@if (isLoading()) {
+  <main class="survey-detail__loading" role="status">Loading survey…</main>
+} @else {
 <main class="survey-detail__layout">
   <section class="survey-detail__content">
     <div class="survey-detail__published-p"><p>Published</p></div>
@@ -156,6 +159,7 @@
     </div>
   </section>
 </main>
+}
 </div>
 @if (showSurveyOverlay) {
   <div class="survey-overlay" (click)="closeSurveyOverlay()">

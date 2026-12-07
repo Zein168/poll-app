@@ -27,11 +27,16 @@ type ScrollElements = {
 export class Dashboard implements OnInit {
   private readonly supabase = inject(Supabase);
   private readonly injector = inject(Injector);
+  isLoading = true;
 
   /** Loads surveys, then schedules the first scrollbar measurement. */
   async ngOnInit(): Promise<void> {
-    await this.supabase.getSurveys();
-    this.updateScrollbarAfterRender();
+    try {
+      await this.supabase.getSurveys();
+    } finally {
+      this.isLoading = false;
+      this.updateScrollbarAfterRender();
+    }
   }
 
   /** Returns the number of days between today and the survey end date. */

@@ -1,4 +1,12 @@
 .survey-detail {
+    &__loading {
+        display: grid;
+        min-height: 70vh;
+        place-items: center;
+        color: #35273A;
+        font-family: 'Mulish', sans-serif;
+    }
+
     &__page-content {
         width: 100%;
         max-width: 1400px;

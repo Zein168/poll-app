@@ -22,6 +22,7 @@ export class SurveyDetail implements OnInit {
     created_at: string;
     categories: string | null;
   } | null>(null);
+  isLoading = signal(true);
 
   /** Reports whether the survey is inactive or its end date has passed. */
   get isSurveyClosed(): boolean {
@@ -47,15 +48,19 @@ export class SurveyDetail implements OnInit {
   selectedAnswers = signal<Record<number, number[]>>({});
 
   /** Loads survey data when the route contains a valid survey ID. */
-  async ngOnInit() {
+  async ngOnInit(): Promise<void> {
     const id = Number(this.route.snapshot.paramMap.get('id'));
 
     if (!Number.isInteger(id) || id <= 0) {
+      this.isLoading.set(false);
       return;
     }
 
-    await this.loadSurveyData(id);
-
+    try {
+      await this.loadSurveyData(id);
+    } finally {
+      this.isLoading.set(false);
+    }
   }
 
   /** Loads questions, answers, statistics, and the survey record. */

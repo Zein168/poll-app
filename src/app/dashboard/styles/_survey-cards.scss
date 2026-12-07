@@ -6,6 +6,14 @@ h2 {
   font-family: 'Nerko One', cursive;
 }
 
+.dashboard__loading {
+  display: grid;
+  min-height: 240px;
+  place-items: center;
+  color: #FFCFA1;
+  font-family: 'Mulish', sans-serif;
+}
+
 .dashboard__survey-list {
   display: grid;
   grid-template-columns: repeat(3, 300px);
