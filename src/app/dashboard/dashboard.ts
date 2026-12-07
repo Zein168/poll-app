@@ -221,4 +221,12 @@ export class Dashboard implements OnInit {
 
     return 'Survey ended';
   }
+
+  /** Closes the survey overlay when the Escape key is pressed. */
+  @HostListener('document:keydown.escape')
+  closeOverlayOnEscape(): void {
+    if (this.showSurveyOverlay) {
+      this.closeSurveyOverlay();
+    }
+  }
 }

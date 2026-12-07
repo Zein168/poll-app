@@ -76,6 +76,12 @@ export class NewSurvey implements AfterViewChecked, AfterViewInit {
     this.surveyNameInput?.nativeElement.focus();
   }
 
+  /** Requests closing the survey dialog when Escape is pressed. */
+  @HostListener('document:keydown.escape')
+  closeOnEscape(): void {
+    this.closeOverlay.emit();
+  }
+
   /** Navigates to the newly created survey when it has an ID. */
   goToSurveyDetails(): void {
     if (this.createdSurveyId === null) return;
