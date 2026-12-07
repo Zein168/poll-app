@@ -40,7 +40,7 @@
   <main class="dashboard__surveys-section">
     <h2>Your Surveys</h2>
 
-    @if (isLoading) {
+    @if (isLoading()) {
       <p class="dashboard__loading" role="status">Loading surveys…</p>
     } @else {
     <section class="dashboard__ending-soon">

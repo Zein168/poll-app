@@ -59,7 +59,7 @@ export class SurveyDetail implements OnInit {
     try {
       await this.loadSurveyData(id);
     } finally {
-      this.isLoading.set(false);
+      setTimeout(() => this.isLoading.set(false), 0);
     }
   }
 

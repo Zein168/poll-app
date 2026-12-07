@@ -4,7 +4,8 @@ import {
   ElementRef,
   HostListener,
   Injector,
-  afterNextRender
+  afterNextRender,
+  signal
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Supabase } from '../services/supabase';
@@ -27,15 +28,17 @@ type ScrollElements = {
 export class Dashboard implements OnInit {
   private readonly supabase = inject(Supabase);
   private readonly injector = inject(Injector);
-  isLoading = true;
+  isLoading = signal(true);
 
   /** Loads surveys, then schedules the first scrollbar measurement. */
   async ngOnInit(): Promise<void> {
     try {
       await this.supabase.getSurveys();
     } finally {
-      this.isLoading = false;
-      this.updateScrollbarAfterRender();
+      setTimeout(() => {
+        this.isLoading.set(false);
+        this.updateScrollbarAfterRender();
+      }, 0);
     }
   }
 
