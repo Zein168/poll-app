@@ -43,7 +43,7 @@
     <section class="dashboard__ending-soon">
       <div class="dashboard__ending-soon-content">
         <h3 class="dashboard__ending-soon-title">Ending soon surveys</h3>
-        <div class="dashboard__survey-list">
+        <div class="dashboard__survey-list" (wheel)="scrollSurveyCards($event)">
           @for (survey of endingSoonSurveys; track survey.id) {
             <article class="dashboard__survey-card" [routerLink]="['/survey', survey.id]">
               <p class="dashboard__survey-card__categories">{{ survey.categories }}</p>

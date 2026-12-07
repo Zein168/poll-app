@@ -58,6 +58,20 @@ export class Dashboard implements OnInit {
     );
   }
 
+  /** Maps mouse-wheel movement to horizontal scrolling in the card row. */
+  scrollSurveyCards(event: WheelEvent): void {
+    const list = event.currentTarget as HTMLElement;
+    const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+    const card = list.querySelector<HTMLElement>('.dashboard__survey-card');
+    if (!delta || !card || list.scrollWidth <= list.clientWidth) return;
+    const distance = card.offsetWidth + 8;
+    const maxScroll = list.scrollWidth - list.clientWidth;
+    const target = Math.max(0, Math.min(maxScroll, list.scrollLeft + Math.sign(delta) * distance));
+    if (target === list.scrollLeft) return;
+    event.preventDefault();
+    list.scrollTo({ left: target, behavior: 'smooth' });
+  }
+
   /** Checks whether a survey belongs in the currently selected status tab. */
   private isSurveyInSelectedTab(endDate: string | null): boolean {
     if (!endDate) return this.activeTab === 'active';
