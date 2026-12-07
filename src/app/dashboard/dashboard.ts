@@ -150,12 +150,19 @@ export class Dashboard implements OnInit {
     const maxScroll = list.scrollHeight - list.clientHeight;
     const thumbHeight = this.scrollThumb.nativeElement.offsetHeight;
     const maxThumbTop = track.clientHeight - thumbHeight;
+    const topOffset = window.innerWidth <= 680 ? 0 : 60;
 
     const thumbTop = maxScroll > 0
-      ? (list.scrollTop / maxScroll) * maxThumbTop + 60
-      : 60;
+      ? (list.scrollTop / maxScroll) * maxThumbTop + topOffset
+      : topOffset;
     this.scrollThumb.nativeElement.style.top = `${thumbTop}px`;
     track.style.visibility = maxScroll > 0 ? 'visible' : 'hidden';
+  }
+
+  /** Recalculates the scrollbar thumb after the viewport is resized. */
+  @HostListener('window:resize')
+  onWindowResize(): void {
+    this.updateScrollbar();
   }
 
   /** Starts dragging the scrollbar thumb and stores the initial pointer state. */
