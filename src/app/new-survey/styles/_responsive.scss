@@ -1,0 +1,27 @@
+@media (max-width: 1250px) {
+    .new-survey__category-button span {
+        white-space: nowrap;
+    }
+
+    .new-survey__form {
+        column-gap: 0;
+    }
+
+    .new-survey__input--name,
+    .new-survey__input--question,
+    .new-survey__input--description {
+        width: min(100%, 400px);
+    }
+
+    .new-survey__secondary-fields {
+        gap: 0;
+    }
+}
+
+@media (max-width: 1190px) {
+    .new-survey__input--description {
+        width: min(100%, 379px);
+    }
+
+
+}
