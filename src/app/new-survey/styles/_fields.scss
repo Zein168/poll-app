@@ -167,7 +167,8 @@
 }
 
 .new-survey__date-label {
-  margin-top: 12px;
+  display: block;
+  margin-bottom: 2px;
 }
 
 .new-survey__input-row-survey-name,
@@ -206,3 +207,6 @@
   }
 }
 
+.new-survey__description .new-survey__input-row {
+  gap: 12px;
+}

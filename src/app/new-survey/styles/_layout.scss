@@ -1,4 +1,3 @@
-
 :host {
   position: fixed;
   inset: 0;
@@ -59,8 +58,6 @@
 
 .new-survey__form {
   background-color: #433349;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 500px;
   column-gap: 24px;
   align-items: start;
   border-radius: 5px 100px 5px 5px;
@@ -76,8 +73,8 @@
   }
 
   .new-survey__details {
-    padding-bottom: 40px;
-    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: row;
   }
 
   .new-survey__field {
@@ -146,9 +143,10 @@
     grid-row: 1;
     position: relative;
     z-index: 1;
+    padding-left: 70px;
 
     .new-survey__field--right {
-      padding-bottom: 60px;
+      padding-bottom: 0;
     }
   }
 
@@ -156,7 +154,6 @@
     grid-column: 2;
     grid-row: 1;
     width: 100%;
-    padding-top: 200px;
     box-sizing: border-box;
 
 
@@ -171,9 +168,9 @@
       border-radius: 8px;
       color: white;
       gap: 10px;
-      margin-top: 8px;
       cursor: pointer;
       font-family: 'Nokora', sans-serif;
+      transform: translateY(40px);
 
       &:hover {
         background-color: #AE7E5A;
@@ -246,7 +243,6 @@
   grid-column: 1;
   display: flex;
   flex-direction: column;
-  row-gap: 28px;
   min-width: 0;
 }
 
@@ -259,10 +255,17 @@
   min-width: 0;
 }
 
-.new-survey__form:has(.new-survey__question-card:nth-child(3)) .new-survey__actions .new-survey__add-question {
-  margin-top: 20px;
+.new-survey__form:has(.new-survey__question-card:nth-child(2)) .new-survey__actions .new-survey__add-question {
+  transform: translate(-542px, 370px);
+
 }
 
 .new-survey:has(.new-survey__question-card:nth-child(2)) {
-  height: 920px;
+  height: 880px;
+}
+
+
+
+.new-survey__date-category-fields {
+  display: flex;
 }
