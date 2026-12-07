@@ -222,15 +222,19 @@ export class Dashboard implements OnInit {
   }
 
   showSurveyOverlay = false;
+  private previousBodyOverflow = '';
 
   /** Opens the new-survey dialog. */
   openSurveyOverlay() {
+    this.previousBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     this.showSurveyOverlay = true;
   }
 
   /** Closes the new-survey dialog. */
   closeSurveyOverlay() {
     this.showSurveyOverlay = false;
+    document.body.style.overflow = this.previousBodyOverflow;
   }
 
   /** Schedules scrollbar measurement after Angular renders the updated view. */
