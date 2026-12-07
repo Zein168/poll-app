@@ -89,6 +89,33 @@
         flex-direction: column-reverse;
     }
 
+    .new-survey__name-date > .new-survey__field:first-child {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        width: 440px;
+    }
+
+    .new-survey__name-date > .new-survey__field:first-child > .new-survey__label {
+        order: 0;
+    }
+
+    .new-survey__input-row-survey-name {
+        display: contents;
+    }
+
+    .new-survey__input--name {
+        order: 2;
+        flex: 0 0 440px;
+    }
+
+    .new-survey__input-row-survey-name .new-survey__delete-icon {
+        order: 1;
+        margin-left: auto;
+        transform: translateY(-4px);
+    }
+
     .new-survey__date-field-content {
         display: flex;
         flex-wrap: wrap;
