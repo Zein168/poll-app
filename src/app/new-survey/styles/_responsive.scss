@@ -104,19 +104,19 @@
     }
 
     .new-survey__form {
-               height: 680px;
+        height: 680px;
     }
 
     :host {
         align-items: flex-start;
         overflow-y: auto;
-        padding: 20px 0;
+        padding: 20px 0 0;
     }
 
     .new-survey {
         max-width: none;
         height: 1200px;
-        margin: 60px 0 0;
+        margin: 120px 0 0;
     }
 
     .new-survey__date-category-fields {
@@ -222,6 +222,18 @@
 
     .new-survey__category-options {
         width: 90%;
+    }
+
+    .new-survey__publish-button {
+        width: 120px;
+        margin: 30px auto 0;
+        background-color: #FFB770;
+        gap: 12px;
+    }
+
+    .new-survey__publish-button-icon {
+        width: 18px;
+        opacity: 1;
     }
 
 }

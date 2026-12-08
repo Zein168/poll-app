@@ -58,6 +58,10 @@
   width: 440px;
   box-sizing: border-box;
 
+    &::placeholder{
+        color: #35273A;
+    }
+
   &.input-error {
     &::placeholder {
       color: #EE9236;
