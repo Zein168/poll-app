@@ -345,8 +345,24 @@
     }
 
     .new-survey__form {
+        padding: 35px 14px;
+        border-radius: 5px 70px 5px 5px;
 
-        padding: 14px;
+    }
+}
 
+@media (max-width: 400px) {
+    .new-survey__answer-settings {
+        flex-wrap: nowrap;
+        gap: 6px;
+    }
+
+    .new-survey__checkbox__span {
+        white-space: nowrap;
+        font-size: 12px;
+    }
+
+    .new-survey__delete-icon {
+        translate: -8px 0;
     }
 }
