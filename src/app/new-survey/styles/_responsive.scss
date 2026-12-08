@@ -115,6 +115,7 @@
 
     .new-survey__form .new-survey__answer-row .new-survey__label--answer {
         grid-area: label;
+        flex-direction: row;
     }
 
     .new-survey__form .new-survey__answer-row .new-survey__delete-icon {
@@ -297,13 +298,18 @@
         width: 100%;
         min-width: 0;
     }
-  .new-survey__form .new-survey__answer-list {
-    margin-left: 0;
-  }
+
+    .new-survey__form .new-survey__answer-list {
+        margin-left: 0;
+    }
 
     .new-survey__scroll-track,
     .new-survey__answer-scroll-track {
         display: none;
+    }
+
+    .new-survey__category-options {
+         margin-left: 0;
     }
 }
 
