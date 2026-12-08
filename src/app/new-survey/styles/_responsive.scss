@@ -1,4 +1,31 @@
 @media (max-width: 1250px) {
+    .new-survey__body {
+        position: relative;
+    }
+
+    .new-survey__header-actions {
+        position: absolute;
+        top: 35px;
+        right: 45px;
+    }
+
+    .new-survey__header-actions button {
+        width: 46px;
+        height: 36px;
+        justify-content: center;
+        padding: 8px;
+    }
+
+    .new-survey__header-actions button span {
+        display: none;
+    }
+
+    .new-survey__header-actions button img {
+        display: block;
+        width: 14px;
+        height: 14px;
+    }
+
     .new-survey__category-button span {
         white-space: nowrap;
     }
@@ -118,7 +145,7 @@
     .new-survey {
         max-width: none;
         height: 1200px;
-        margin: 120px 0 0;
+        margin: 120px 0 20px 0;
     }
 
     .new-survey__date-category-fields {
