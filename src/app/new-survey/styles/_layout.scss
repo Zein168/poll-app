@@ -187,7 +187,7 @@
   }
 
   .new-survey__add-answer-container {
-    width: 120px;
+    width: 132px;
     margin-left: 30px;
     padding-bottom: 8px;
     transition: background-color 0.2s ease;
@@ -206,7 +206,7 @@
   }
 
   .new-survey__add-answer {
-    width: 120px;
+    width: 132px;
     transition: background-color 0.2s ease;
 
     button {
@@ -221,6 +221,8 @@
       width: 100%;
       text-align: left;
       font-family: 'Nokora', sans-serif;
+      font-size: 16px;
+      white-space: nowrap;
 
       img {
         width: 24px;
@@ -231,7 +233,7 @@
   }
 
   .new-survey__add-answer-underline {
-    width: 80%;
+    width: calc(100% - 10px);
     height: 1px;
     background-color: white;
     transition: background-color 0.2s ease;
