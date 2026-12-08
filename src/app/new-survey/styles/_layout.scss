@@ -33,18 +33,18 @@
   &__required {
     &--name {
       color: #EE9236;
-      margin-top: 4px;
+      margin-top: 10px;
     }
 
     &--question {
       color: #EE9236;
-      margin-top: 4px;
+      margin-top: 10px;
 
     }
 
     &--answer {
       color: #EE9236;
-      margin-top: 4px;
+      margin-top: 10px;
     }
 
   }
@@ -69,7 +69,8 @@
     white-space: nowrap;
     gap: 4px;
     font-family: 'Mulish', sans-serif;
-    padding-top: 4px;
+    padding-top: 6px;
+    padding-bottom: 4px;
   }
 
   .new-survey__details {
@@ -144,7 +145,7 @@
     grid-row: 1;
     position: relative;
     z-index: 1;
-    padding-left: 70px;
+    padding-left: 60px;
 
     .new-survey__field--right {
       padding-bottom: 0;
