@@ -244,3 +244,41 @@
 }
 
 @media (max-width: 1190px) {}
+
+@media (max-width: 640px) {
+
+    .new-survey__name-date>.new-survey__field:first-child,
+    .new-survey__date-field-content,
+    .new-survey__description .new-survey__field--right,
+    .new-survey__field-box {
+        width: 100%;
+        max-width: 440px;
+    }
+
+    .new-survey__input--name,
+    .new-survey__input--date,
+    .new-survey__input--description,
+    .new-survey__input--question,
+    .new-survey__input--answer {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+    .new-survey__input--name,
+    .new-survey__input--description {
+        flex: 0 1 100%;
+    }
+
+    .new-survey__answer-settings {
+        gap: 12px;
+        justify-content: space-between;
+        flex-wrap: wrap;
+    }
+
+    .new-survey__date-field-content {
+        column-gap: 12px;
+        justify-content: space-between;
+    }
+}
