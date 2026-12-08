@@ -104,7 +104,9 @@
     }
 
     .new-survey__form {
-        height: 760px;
+        position: relative;
+        height: auto;
+        padding-bottom: 180px;
     }
 
     :host {
@@ -239,6 +241,38 @@
     .new-survey__form .new-survey__add-answer-container {
         padding-top: 20px;
         margin-left: 10px;
+    }
+
+    .new-survey,
+    .new-survey:has(.new-survey__question-card:nth-child(2)),
+    .new-survey__form,
+    .new-survey__form:has(.new-survey__question-card:nth-child(2)) {
+        height: auto;
+    }
+
+    .new-survey__questions-scroll {
+        height: auto;
+        overflow: visible;
+        flex: none;
+    }
+
+    .new-survey__form .new-survey__answer-wrapper {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .new-survey__form .new-survey__answer-list {
+        height: auto;
+        max-height: none;
+        overflow: visible;
+        flex: 1 1 auto;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .new-survey__scroll-track,
+    .new-survey__answer-scroll-track {
+        display: none;
     }
 
 }
