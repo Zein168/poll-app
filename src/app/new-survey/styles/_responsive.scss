@@ -1,4 +1,39 @@
 @media (max-width: 1250px) {
+    .new-survey {
+        position: relative;
+    }
+
+    .new-survey__dashboard-button {
+        position: absolute;
+        top: -100px;
+        left: 16px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: #35273A;
+        font-family: 'Nerko One', cursive;
+        font-size: 20px;
+        line-height: 0.8;
+        text-align: center;
+        cursor: pointer;
+
+        span {
+            padding-bottom: 14px;
+        }
+    }
+
+    .new-survey__dashboard-button img {
+        width: 60px;
+        height: 60px;
+    }
+
+    .new-survey__dashboard-button span {
+        color: #35273A;
+    }
+
     .new-survey__body {
         position: relative;
         padding: 35px 20px;

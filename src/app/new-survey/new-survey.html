@@ -6,6 +6,16 @@
   (click)="closeOverlay.emit()"
   (keydown)="onDialogKeydown($event)"
 >
+  <button
+    type="button"
+    class="new-survey__dashboard-button"
+    aria-label="Go to dashboard"
+    (click)="$event.stopPropagation(); goToDashboard()"
+  >
+    <img src="assets/menu_2.svg" alt="" />
+    <span>Poll<br />App</span>
+  </button>
+
   <div class="new-survey__body" (click)="$event.stopPropagation()">
     <img src="assets/survey_status.svg" alt="" />
     <div class="new-survey__header">

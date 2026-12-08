@@ -88,6 +88,12 @@ export class NewSurvey implements AfterViewChecked, AfterViewInit {
     this.router.navigate(['/survey', this.createdSurveyId]);
   }
 
+  /** Closes the overlay and navigates to the dashboard. */
+  goToDashboard(): void {
+    this.closeOverlay.emit();
+    this.router.navigate(['/']);
+  }
+
   /** Keeps keyboard focus inside the survey dialog while tabbing. */
   onDialogKeydown(event: KeyboardEvent): void {
     if (event.key !== 'Tab') return;
