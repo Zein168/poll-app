@@ -297,15 +297,15 @@
         width: 100%;
         min-width: 0;
     }
+  .new-survey__form .new-survey__answer-list {
+    margin-left: 0;
+  }
 
     .new-survey__scroll-track,
     .new-survey__answer-scroll-track {
         display: none;
     }
-
 }
-
-@media (max-width: 1190px) {}
 
 @media (max-width: 640px) {
 
@@ -345,9 +345,13 @@
     }
 
     .new-survey__form {
-        padding: 35px 14px;
+        padding: 35px 14px 180px;
         border-radius: 5px 70px 5px 5px;
 
+    }
+
+    .new-survey__form .new-survey__add-answer-container {
+        padding-top: 10px;
     }
 }
 

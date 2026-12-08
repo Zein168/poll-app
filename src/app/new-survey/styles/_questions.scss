@@ -69,10 +69,13 @@
   display: flex;
   align-items: center;
   gap: 190px;
+  padding-top: 14px;
+  padding-bottom: 12px;
 
   p {
     color: white;
-    font-family: 'Mulish', sans-serif
+    font-family: 'Mulish', sans-serif;
+    margin: 0;
   }
 }
 
