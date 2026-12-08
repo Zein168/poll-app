@@ -1,6 +1,7 @@
 @media (max-width: 1250px) {
     .new-survey__body {
         position: relative;
+        padding: 35px 20px;
     }
 
     .new-survey__header-actions {
@@ -341,5 +342,11 @@
     .new-survey__date-field-content {
         column-gap: 12px;
         justify-content: space-between;
+    }
+
+    .new-survey__form {
+
+        padding: 14px;
+
     }
 }
