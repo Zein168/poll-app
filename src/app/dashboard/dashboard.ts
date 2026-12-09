@@ -1,5 +1,5 @@
 import {
-  Component, OnInit, inject,
+  Component, OnDestroy, OnInit, inject,
   ViewChild,
   ElementRef,
   HostListener,
@@ -25,7 +25,7 @@ type ScrollElements = {
 
 })
 
-export class Dashboard implements OnInit {
+export class Dashboard implements OnInit, OnDestroy {
   private readonly supabase = inject(Supabase);
   private readonly injector = inject(Injector);
   isLoading = signal(true);
@@ -222,11 +222,9 @@ export class Dashboard implements OnInit {
   }
 
   showSurveyOverlay = false;
-  private previousBodyOverflow = '';
 
   /** Opens the new-survey dialog. */
   openSurveyOverlay() {
-    this.previousBodyOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     this.showSurveyOverlay = true;
   }
@@ -234,7 +232,12 @@ export class Dashboard implements OnInit {
   /** Closes the new-survey dialog. */
   closeSurveyOverlay() {
     this.showSurveyOverlay = false;
-    document.body.style.overflow = this.previousBodyOverflow;
+    document.body.style.removeProperty('overflow');
+  }
+
+  /** Removes the body scroll lock if the dashboard is destroyed with the dialog open. */
+  ngOnDestroy(): void {
+    document.body.style.removeProperty('overflow');
   }
 
   /** Schedules scrollbar measurement after Angular renders the updated view. */
