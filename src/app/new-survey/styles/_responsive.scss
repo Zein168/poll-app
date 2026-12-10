@@ -176,7 +176,12 @@
     :host {
         align-items: flex-start;
         overflow-y: auto;
+        scrollbar-width: none;
         padding: 20px 0 0;
+    }
+
+    :host::-webkit-scrollbar {
+        display: none;
     }
 
     .new-survey {
