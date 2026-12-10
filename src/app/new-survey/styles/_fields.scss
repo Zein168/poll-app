@@ -13,19 +13,11 @@
   gap: 4px;
 }
 
-.new-survey__required--answer {
-  color: #EE9236;
-  margin-top: 4px;
-  margin-right: 0;
-}
-
-
 .new-survey__input {
   box-sizing: border-box;
   padding: 10px;
   border-radius: 4px 24px 4px 4px;
   border: none;
-
 
   &:focus {
     outline: none;

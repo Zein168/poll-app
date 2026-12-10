@@ -400,6 +400,42 @@
     }
 }
 
+
+@media(max-width:520px) {
+    .new-survey__success-card {
+        padding: 24px;
+        min-width: 320px;
+    }
+
+    .new-survey__success-card p {
+        font-size: 20px;
+    }
+
+    .new-survey__success-close img {
+        width: 18px;
+        height: 18px;
+    }
+
+    .new-survey__success-close {
+        top: 28px;
+        right: 14px;
+        padding-top: 0;
+    }
+}
+
+@media (max-width: 460px) {
+    .new-survey__success-card {
+        padding: 16px;
+        min-width: 250px;
+        font-size: 16px;
+    }
+
+    .new-survey__success-close img {
+        width: 14px;
+        height: 14px;
+    }
+}
+
 @media (max-width: 400px) {
     .new-survey__answer-settings {
         flex-wrap: nowrap;
