@@ -1,7 +1,15 @@
 .dashboard {
   background-color: #35273A;
-  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  scrollbar-width: none;
   padding: 16px;
+  box-sizing: border-box;
+}
+
+.dashboard::-webkit-scrollbar {
+  display: none;
 }
 
 .dashboard__page-content {
