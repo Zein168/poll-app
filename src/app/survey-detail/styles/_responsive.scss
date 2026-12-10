@@ -62,6 +62,7 @@
 
     .survey-detail__layout {
         width: 100%;
+        padding-left: 10px;
     }
 
     .survey-detail__content {
@@ -79,6 +80,10 @@
     .survey-questions {
         grid-template-columns: minmax(0, 400px);
         justify-content: center;
+    }
+
+    .survey-detail__header-content {
+        padding-left: 10px;
     }
 
 }
@@ -104,11 +109,10 @@
 
     .survey-detail__meta-item p {
         white-space: nowrap;
+        font-size: 14px;
     }
 
-    .survey-detail__published-row {
-        padding: 40px 14px 0;
-    }
+
 
 }
 
@@ -121,3 +125,5 @@
         max-width: 340px;
     }
 }
+
+@media (max-width: 390px) {}
