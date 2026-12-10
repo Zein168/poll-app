@@ -25,9 +25,9 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        width: 40px;
-        height: 40px;
-        padding: 0;
+        width: auto;
+        height: auto;
+        padding: 11px 16px;
         border: none;
         border-radius: 10px;
         background-color: #FFCFA1;
@@ -41,8 +41,8 @@
 
     .survey-detail__create-survey-mobile-icon {
         display: block;
-        width: 18px;
-        height: 18px;
+        width: 14px;
+        height: 14px;
         background-color: #221227;
         mask: url('/assets/close.svg') center / contain no-repeat;
         -webkit-mask: url('/assets/close.svg') center / contain no-repeat;
@@ -101,6 +101,15 @@
     .survey-detail__content {
         max-width: 440px;
     }
+
+    .survey-detail__meta-item p {
+        white-space: nowrap;
+    }
+
+    .survey-detail__published-row {
+        padding: 40px 14px 0;
+    }
+
 }
 
 @media (max-width: 480px) {
