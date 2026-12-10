@@ -1,0 +1,99 @@
+@media (max-width: 640px) {
+
+    .new-survey__name-date>.new-survey__field:first-child,
+    .new-survey__date-field-content,
+    .new-survey__description .new-survey__field--right,
+    .new-survey__field-box {
+        width: 100%;
+        max-width: 440px;
+    }
+
+    .new-survey__input--name,
+    .new-survey__input--date,
+    .new-survey__input--description,
+    .new-survey__input--question,
+    .new-survey__input--answer {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+    .new-survey__input--name,
+    .new-survey__input--description {
+        flex: 0 1 100%;
+    }
+
+    .new-survey__answer-settings {
+        gap: 12px;
+        justify-content: space-between;
+        flex-wrap: wrap;
+    }
+
+    .new-survey__date-field-content {
+        column-gap: 12px;
+        justify-content: space-between;
+    }
+
+    .new-survey__form {
+        padding: 35px 14px 180px;
+        border-radius: 5px 70px 5px 5px;
+
+    }
+
+    .new-survey__form .new-survey__add-answer-container {
+        padding-top: 10px;
+    }
+}
+
+
+@media(max-width:520px) {
+    .new-survey__success-card {
+        padding: 24px;
+        min-width: 320px;
+    }
+
+    .new-survey__success-card p {
+        font-size: 20px;
+    }
+
+    .new-survey__success-close img {
+        width: 18px;
+        height: 18px;
+    }
+
+    .new-survey__success-close {
+        top: 28px;
+        right: 14px;
+        padding-top: 0;
+    }
+}
+
+@media (max-width: 460px) {
+    .new-survey__success-card {
+        padding: 16px;
+        min-width: 250px;
+        font-size: 16px;
+    }
+
+    .new-survey__success-close img {
+        width: 14px;
+        height: 14px;
+    }
+}
+
+@media (max-width: 400px) {
+    .new-survey__answer-settings {
+        flex-wrap: nowrap;
+        gap: 6px;
+    }
+
+    .new-survey__checkbox__span {
+        white-space: nowrap;
+        font-size: 12px;
+    }
+
+    .new-survey__delete-icon {
+        translate: -8px 0;
+    }
+}
