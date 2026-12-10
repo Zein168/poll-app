@@ -27,7 +27,7 @@
         justify-content: center;
         width: auto;
         height: auto;
-        padding: 11px 16px;
+        padding: 8px 10px;
         border: none;
         border-radius: 10px;
         background-color: #FFCFA1;
@@ -84,6 +84,17 @@
 
     .survey-detail__header-content {
         padding-left: 10px;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .survey-detail__header-content img {
+        width: 60px;
+        height: 60px;
+    }
+
+    .survey-detail__header-content .logo {
+        padding-bottom: 14px;
     }
 
 }
