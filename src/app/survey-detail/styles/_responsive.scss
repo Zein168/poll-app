@@ -14,7 +14,7 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 40px 40px 0;
+        padding: 40px 40px 0 16px;
     }
 
     .survey-detail__published-p {
@@ -52,6 +52,34 @@
         flex-direction: column;
         align-items: center;
         padding-inline: 0;
+    }
+
+    .survey-detail__meta {
+        padding: 0px 16px;
+    }
+
+    .survey-detail__info {
+        padding: 0 16px;
+    }
+
+    .survey-detail__description {
+        padding: 0 40px 24px 16px;
+    }
+
+    .survey-detail__content {
+        height: auto;
+        min-height: 820px;
+    }
+
+    .survey-detail__actions {
+        position: static;
+        display: flex;
+        justify-content: flex-end;
+        width: 100%;
+        margin-top: 24px;
+        margin-bottom: 24px;
+        padding-right: 40px;
+        box-sizing: border-box;
     }
 }
 
@@ -97,6 +125,7 @@
         padding-bottom: 14px;
     }
 
+
 }
 
 @media (max-width: 900px) {
@@ -134,6 +163,23 @@
 
     .survey-detail__content {
         max-width: 340px;
+    }
+
+    .survey-detail__meta-item p {
+        white-space: nowrap;
+        font-size: 12px;
+    }
+
+    .survey-detail__meta {
+        padding: 0px 4px;
+    }
+
+    .survey-detail__published-row {
+        padding: 40px 40px 0 4px;
+    }
+
+    .survey-questions {
+        padding: 0px 0;
     }
 }
 
