@@ -63,7 +63,7 @@
     }
 
     .survey-detail__description {
-        padding: 0 40px 24px 16px;
+        padding: 0 40px 8px 16px;
     }
 
     .survey-detail__content {
@@ -80,6 +80,19 @@
         margin-bottom: 24px;
         padding-right: 40px;
         box-sizing: border-box;
+    }
+
+    .survey-question__text {
+        padding-left: 0px;
+        padding-top: 10px;
+    }
+
+    .survey-question__answers {
+        padding-left: 6px;
+    }
+
+    .survey-question__hint.visible {
+        margin: 0 0 14px 0;
     }
 }
 
@@ -133,9 +146,6 @@
         max-width: 600px;
     }
 
-    .survey-detail__content {
-        max-width: 600px;
-    }
 }
 
 @media(max-width:740px) {
@@ -179,7 +189,7 @@
     }
 
     .survey-questions {
-        padding: 0px 0;
+        padding: 0 16px;
     }
 }
 
