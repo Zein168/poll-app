@@ -1,4 +1,11 @@
 @media (max-width: 1200px) {
+    .survey-detail__header {
+        width: min(100%, 760px);
+        margin-inline: auto;
+        padding: 20px 0;
+        box-sizing: border-box;
+    }
+
     .button--create-survey {
         display: none;
     }
@@ -43,11 +50,16 @@
 
     .survey-detail__layout {
         flex-direction: column;
-        padding-left: 140px;
+        align-items: center;
+        padding-inline: 0;
     }
 }
 
 @media (max-width: 1020px) {
+    .survey-detail__header {
+        max-width: 640px;
+    }
+
     .survey-detail__layout {
         width: 100%;
     }
@@ -72,28 +84,18 @@
 }
 
 @media (max-width: 900px) {
-    .survey-detail__content {
+    .survey-detail__header {
         max-width: 600px;
     }
 
-    .survey-detail__header {
-        padding: 20px 140px 20px 60px;
-    }
-
-    .survey-detail__layout {
-        flex-direction: column;
-        padding-left: 60px;
+    .survey-detail__content {
+        max-width: 600px;
     }
 }
 
 @media(max-width:740px) {
     .survey-detail__header {
-        padding: 20px 140px 20px 20px;
-    }
-
-    .survey-detail__layout {
-        flex-direction: column;
-        padding-left: 20px;
+        max-width: 440px;
     }
 
     .survey-detail__content {
@@ -102,6 +104,10 @@
 }
 
 @media (max-width: 480px) {
+    .survey-detail__header {
+        max-width: 340px;
+    }
+
     .survey-detail__content {
         max-width: 340px;
     }
