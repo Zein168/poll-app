@@ -33,6 +33,14 @@
         }
     }
 
+    &__published-row {
+        display: contents;
+    }
+
+    &__create-survey-mobile {
+        display: none;
+    }
+
     &__header {
         display: flex;
         justify-content: space-between;

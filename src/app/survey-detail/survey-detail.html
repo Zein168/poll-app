@@ -31,7 +31,17 @@
 } @else {
 <main class="survey-detail__layout">
   <section class="survey-detail__content">
-    <div class="survey-detail__published-p"><p>Published</p></div>
+    <div class="survey-detail__published-row">
+      <div class="survey-detail__published-p"><p>Published</p></div>
+      <button
+        class="survey-detail__create-survey-mobile"
+        type="button"
+        aria-label="Create survey"
+        (click)="openSurveyOverlay()"
+      >
+        <span class="survey-detail__create-survey-mobile-icon" aria-hidden="true"></span>
+      </button>
+    </div>
     <div class="survey-detail__meta">
       <div class="survey-detail__meta-item">
         <p>Ends on</p>
