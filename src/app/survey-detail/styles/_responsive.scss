@@ -1,0 +1,30 @@
+@media (max-width: 1200px) {
+    .survey-detail__layout {
+        flex-direction: column;
+        align-items: center;
+        padding-inline: 0;
+    }
+}
+
+@media (max-width: 1020px) {
+    .survey-detail__layout {
+        width: 100%;
+    }
+
+    .survey-detail__content {
+        width: 100%;
+        max-width: 760px;
+        height: auto;
+        min-height: 820px;
+    }
+
+    .survey-detail__results {
+        width: 100%;
+        max-width: 760px;
+    }
+
+    .survey-questions {
+        grid-template-columns: minmax(0, 400px);
+        justify-content: center;
+    }
+}
