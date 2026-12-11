@@ -96,7 +96,6 @@
     }
 
     .dashboard__ending-soon-content {
-        width: 100%;
         box-sizing: border-box;
     }
 
@@ -107,7 +106,7 @@
         display: flex;
         flex-wrap: nowrap;
         gap: 8px;
-        justify-content: start;
+        justify-content: safe center;
         overflow-x: auto;
         overflow-y: hidden;
         scroll-snap-type: x mandatory;
