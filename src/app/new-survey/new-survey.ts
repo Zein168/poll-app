@@ -250,6 +250,31 @@ export class NewSurvey implements AfterViewChecked, AfterViewInit {
       : 'Error saving survey.';
   }
 
+  /** Updates the description from its textarea input. */
+  onDescriptionInput(event: Event): void {
+    this.form.description.set((event.target as HTMLTextAreaElement).value);
+  }
+
+  /** Updates a question from its input field. */
+  onQuestionInput(questionId: number, event: Event): void {
+    this.form.updateQuestion(questionId, (event.target as HTMLInputElement).value);
+  }
+
+  /** Updates a question's multiple-answer setting from its checkbox. */
+  onMultipleAnswersChange(questionId: number, event: Event): void {
+    const checked = (event.target as HTMLInputElement).checked;
+    this.form.updateMultipleAnswers(questionId, checked);
+  }
+
+  /** Updates an answer from its input field. */
+  onAnswerInput(questionId: number, answerId: number, event: Event): void {
+    this.form.updateAnswer(
+      questionId,
+      answerId,
+      (event.target as HTMLInputElement).value
+    );
+  }
+
   /** Adds an answer and refreshes that question's scrollbar afterward. */
   addAnswer(questionId: number): void {
     this.form.addAnswer(questionId);

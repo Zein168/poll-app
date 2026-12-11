@@ -164,7 +164,7 @@
                     class="new-survey__input new-survey__input--description"
                     id="description"
                     [value]="form.description()"
-                    (input)="form.description.set($any($event.target).value)"
+                    (input)="onDescriptionInput($event)"
                   ></textarea>
 
                   <button
@@ -240,7 +240,7 @@
                             : ''
                     "
                     [value]="question.text"
-                    (input)="form.updateQuestion(question.id, $any($event.target).value)"
+                    (input)="onQuestionInput(question.id, $event)"
                   />
                 </div>
 
@@ -253,7 +253,7 @@
                         type="checkbox"
                         [checked]="question.allowMultipleAnswers"
                         (change)="
-                          form.updateMultipleAnswers(question.id, $any($event.target).checked)
+                          onMultipleAnswersChange(question.id, $event)
                         "
                       />
                       <span class="new-survey__checkbox__span">Allow multiple answers.</span>
@@ -303,7 +303,7 @@
                                 : ''
                             "
                             (input)="
-                              form.updateAnswer(question.id, answer.id, $any($event.target).value)
+                              onAnswerInput(question.id, answer.id, $event)
                             "
                           />
 
