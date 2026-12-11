@@ -163,6 +163,8 @@
     .survey-detail__layout {
         width: 100%;
         padding-left: 10px;
+        padding-right: 10px;
+        box-sizing: border-box;
     }
 
     .survey-detail__content {
@@ -290,11 +292,6 @@
         width: 14px;
         height: 14px;
         margin-top: 2px;
-    }
-
-    .survey-results__item {
-        margin-right: 10px;
-        margin-left: 10px;
     }
 }
 
