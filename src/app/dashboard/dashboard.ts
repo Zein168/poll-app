@@ -49,9 +49,9 @@ const ONE_DAY = 1;
 })
 
 export class Dashboard implements OnInit, OnDestroy {
-  private readonly supabase = inject(Supabase);
-  private readonly injector = inject(Injector);
-  isLoading = signal(true);
+  private readonly supabase: Supabase = inject(Supabase);
+  private readonly injector: Injector = inject(Injector);
+  readonly isLoading = signal<boolean>(true);
 
   /** Loads surveys, then schedules the first scrollbar measurement. */
   async ngOnInit(): Promise<void> {
@@ -132,11 +132,11 @@ export class Dashboard implements OnInit, OnDestroy {
     return category === this.categoryValues[this.selectedCategory];
   }
 
-  categoryDropdownOpen = false;
+  categoryDropdownOpen: boolean = false;
 
-  selectedCategory = '';
+  selectedCategory: string = '';
 
-  readonly categories = [
+  readonly categories: string[] = [
     'All Surveys',
     'Team Activities',
     'Health & Wellness',
@@ -173,7 +173,7 @@ export class Dashboard implements OnInit, OnDestroy {
     this.updateScrollbarAfterRender();
   }
 
-  categoryDropdownHovered = false;
+  categoryDropdownHovered: boolean = false;
 
   /** Returns surveys whose end dates fall within the next seven days. */
   get endingSoonSurveys(): DashboardSurvey[] {
@@ -191,9 +191,9 @@ export class Dashboard implements OnInit, OnDestroy {
   @ViewChild('scrollThumb') scrollThumb?: ElementRef<HTMLDivElement>;
 
 
-  isDragging = false;
-  startY = MIN_SCROLL_VALUE;
-  startScrollTop = MIN_SCROLL_VALUE;
+  isDragging: boolean = false;
+  startY: number = MIN_SCROLL_VALUE;
+  startScrollTop: number = MIN_SCROLL_VALUE;
 
 
 
@@ -283,7 +283,7 @@ export class Dashboard implements OnInit, OnDestroy {
     this.isDragging = false;
   }
 
-  showSurveyOverlay = false;
+  showSurveyOverlay: boolean = false;
 
   /** Opens the new-survey dialog. */
   openSurveyOverlay(): void {
