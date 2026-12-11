@@ -1,3 +1,15 @@
+:host {
+    display: block;
+    height: 100vh;
+    height: 100dvh;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
+:host::-webkit-scrollbar {
+    display: none;
+}
+
 @media (max-width: 1200px) {
     .button--complete-survey {
         background-color: #FFB770;
@@ -131,6 +143,16 @@
     .survey-question__hint.visible {
         margin: 0 0 14px 0;
     }
+
+
+    .survey-results__header.has-votes {
+        padding-top: 60px;
+    }
+
+    .survey-results__question:last-child {
+        margin-bottom: 24px;
+    }
+
 }
 
 @media (max-width: 1020px) {
@@ -268,6 +290,11 @@
         width: 14px;
         height: 14px;
         margin-top: 2px;
+    }
+
+    .survey-results__item {
+        margin-right: 10px;
+        margin-left: 10px;
     }
 }
 
