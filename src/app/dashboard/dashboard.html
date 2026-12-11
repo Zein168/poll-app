@@ -49,7 +49,7 @@
         <div class="dashboard__survey-list" (wheel)="scrollSurveyCards($event)">
           @for (survey of endingSoonSurveys; track survey.id) {
             <a class="dashboard__survey-card" [routerLink]="['/survey', survey.id]">
-              <p class="dashboard__survey-card__categories">{{ survey.categories }}</p>
+              <p class="dashboard__survey-card__categories">{{ formatCategory(survey.categories) }}</p>
               <p class="dashboard__survey-card__title">{{ survey.title }}</p>
               @if (survey.end_date) {
                 <p class="dashboard__survey-card__date">
@@ -138,7 +138,7 @@
           @for (survey of filteredSurveys; track survey.id) {
             <a class="dashboard__all-survey-card" [routerLink]="['/survey', survey.id]">
               <h4 class="dashboard__all-survey-card-title">
-                {{ survey.categories }}
+                {{ formatCategory(survey.categories) }}
               </h4>
 
               <p class="dashboard__all-survey-card-description">

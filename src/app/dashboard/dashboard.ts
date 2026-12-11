@@ -329,6 +329,13 @@ export class Dashboard implements OnInit, OnDestroy {
     return 'Survey ended';
   }
 
+  /** Returns the display label matching a stored category value. */
+  formatCategory(category: string | null): string {
+    if (!category) return '';
+    return Object.entries(this.categoryValues)
+      .find(([, value]) => value === category)?.[0] ?? category;
+  }
+
   /** Closes the survey overlay when the Escape key is pressed. */
   @HostListener('document:keydown.escape')
   closeOverlayOnEscape(): void {
