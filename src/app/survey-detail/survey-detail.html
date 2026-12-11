@@ -114,10 +114,15 @@
       <button
         class="button--complete-survey"
         type="button"
+        aria-label="Complete survey"
         [disabled]="isSurveyClosed"
         (click)="completeSurvey()"
       >
-        Complete survey
+        <span class="button--complete-survey-label" aria-hidden="true">Complete survey</span>
+        <span class="button--complete-survey-compact" aria-hidden="true">
+          Complete
+          <img src="assets/check_arrow.svg" alt="" />
+        </span>
       </button>
     </div>
   </section>

@@ -1,4 +1,33 @@
 @media (max-width: 1200px) {
+    .button--complete-survey {
+        background-color: #FFB770;
+
+        &:hover {
+            background-color: #FFB770;
+        }
+    }
+
+    .button--complete-survey-label {
+        visibility: hidden;
+    }
+
+    .button--complete-survey-compact {
+        position: absolute;
+        inset: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        white-space: nowrap;
+        pointer-events: none;
+
+        img {
+            display: block;
+            width: 18px;
+            height: 22px;
+        }
+    }
+
     .survey-detail__header {
         width: min(100%, 760px);
         margin-inline: auto;

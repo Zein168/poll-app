@@ -119,6 +119,7 @@
 }
 
 .button--complete-survey {
+    position: relative;
     background-color: #F7DECD;
     color: #35273A;
     border: none;
@@ -130,6 +131,9 @@
     font-size: 16px;
     font-weight: 600;
 
+    &-compact {
+        display: none;
+    }
 
     &:hover {
         background-color: #FFD3A9;
