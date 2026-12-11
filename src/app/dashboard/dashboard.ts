@@ -17,6 +17,8 @@ type ScrollElements = {
   thumb: HTMLDivElement;
 };
 
+type DashboardSurvey = ReturnType<Supabase['surveys']>[number];
+
 type ScrollbarMetrics = {
   thumbTop: number;
   hasOverflow: boolean;
@@ -67,7 +69,7 @@ export class Dashboard implements OnInit, OnDestroy {
   activeTab: 'active' | 'past' = 'active';
 
   /** Returns surveys matching the selected status tab and category. */
-  get filteredSurveys() {
+  get filteredSurveys(): DashboardSurvey[] {
     return this.supabase.surveys().filter(
       survey =>
         this.isSurveyInSelectedTab(survey.end_date) &&
@@ -126,12 +128,12 @@ export class Dashboard implements OnInit, OnDestroy {
   };
 
   /** Opens or closes the category dropdown. */
-  toggleCategoryDropdown() {
+  toggleCategoryDropdown(): void {
     this.categoryDropdownOpen = !this.categoryDropdownOpen;
   }
 
   /** Selects a category and closes the dropdown. */
-  selectCategory(category: string) {
+  selectCategory(category: string): void {
     this.selectedCategory = category;
     this.categoryDropdownOpen = false;
     this.updateScrollbarAfterRender();
@@ -146,7 +148,7 @@ export class Dashboard implements OnInit, OnDestroy {
   categoryDropdownHovered = false;
 
   /** Returns surveys whose end dates fall within the next seven days. */
-  get endingSoonSurveys() {
+  get endingSoonSurveys(): DashboardSurvey[] {
     return this.supabase.surveys().filter((survey) => {
       if (!survey.end_date) return false;
 
@@ -206,7 +208,7 @@ export class Dashboard implements OnInit, OnDestroy {
   }
 
   /** Starts dragging the scrollbar thumb and stores the initial pointer state. */
-  startDragging(event: PointerEvent) {
+  startDragging(event: PointerEvent): void {
     if (!this.surveyList) return;
 
     this.isDragging = true;
@@ -249,20 +251,20 @@ export class Dashboard implements OnInit, OnDestroy {
 
   /** Clears the active dragging state. */
   @HostListener('document:pointerup')
-  stopDragging() {
+  stopDragging(): void {
     this.isDragging = false;
   }
 
   showSurveyOverlay = false;
 
   /** Opens the new-survey dialog. */
-  openSurveyOverlay() {
+  openSurveyOverlay(): void {
     document.body.style.overflow = 'hidden';
     this.showSurveyOverlay = true;
   }
 
   /** Closes the new-survey dialog. */
-  closeSurveyOverlay() {
+  closeSurveyOverlay(): void {
     this.showSurveyOverlay = false;
     document.body.style.removeProperty('overflow');
   }
@@ -281,7 +283,7 @@ export class Dashboard implements OnInit, OnDestroy {
   }
 
   /** Reloads surveys after publishing and refreshes the scrollbar afterward. */
-  async onSurveySaved() {
+  async onSurveySaved(): Promise<void> {
     await this.supabase.getSurveys();
     this.updateScrollbarAfterRender();
   }
