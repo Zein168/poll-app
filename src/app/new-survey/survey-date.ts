@@ -1,81 +1,83 @@
+const MAX_DATE_INPUT_DIGITS = 8;
+const DATE_PART_LENGTH = 2;
+const MONTH_END_INDEX = 4;
+const FORMATTED_MONTH_END_INDEX = 5;
+const MAX_DAY = 31;
+const MAX_MONTH = 12;
+const MONTH_INDEX_OFFSET = 1;
+const MIDNIGHT = 0;
+const DATE_SEPARATOR = '/';
+const DATE_FORMAT_PATTERN = /^\d{2}\/\d{2}\/\d{4}$/;
+
+type DateParts = {
+  day: number;
+  month: number;
+  year: number;
+};
+
 /** Formats numeric date input as DD/MM/YYYY and clamps day and month ranges. */
 export function formatDateInput(value: string): string {
-  let formattedValue = value.replace(/\D/g, '').slice(0, 8);
+  const digits = value.replace(/\D/g, '').slice(0, MAX_DATE_INPUT_DIGITS);
+  return addDateSeparators(clampMonth(clampDay(digits)));
+}
 
-  if (formattedValue.length >= 2) {
-    const day = Number(formattedValue.slice(0, 2));
+/** Clamps the entered day to the largest supported day value. */
+function clampDay(value: string): string {
+  if (value.length < DATE_PART_LENGTH) return value;
+  const day = Number(value.slice(0, DATE_PART_LENGTH));
+  return day > MAX_DAY ? `${MAX_DAY}${value.slice(DATE_PART_LENGTH)}` : value;
+}
 
-    if (day > 31) {
-      formattedValue = '31' + formattedValue.slice(2);
-    }
-  }
+/** Clamps the entered month to the largest supported month value. */
+function clampMonth(value: string): string {
+  if (value.length < MONTH_END_INDEX) return value;
+  const month = Number(value.slice(DATE_PART_LENGTH, MONTH_END_INDEX));
+  return month > MAX_MONTH
+    ? `${value.slice(0, DATE_PART_LENGTH)}${MAX_MONTH}${value.slice(MONTH_END_INDEX)}`
+    : value;
+}
 
-  if (formattedValue.length >= 4) {
-    const month = Number(formattedValue.slice(2, 4));
-
-    if (month > 12) {
-      formattedValue = formattedValue.slice(0, 2) + '12' + formattedValue.slice(4);
-    }
-  }
-
-  if (formattedValue.length > 2) {
-    formattedValue = formattedValue.slice(0, 2) + '/' + formattedValue.slice(2);
-  }
-
-  if (formattedValue.length > 5) {
-    formattedValue = formattedValue.slice(0, 5) + '/' + formattedValue.slice(5);
-  }
-
-  return formattedValue;
+/** Inserts separators between day, month, and year digits. */
+function addDateSeparators(value: string): string {
+  if (value.length <= DATE_PART_LENGTH) return value;
+  const dayAndMonth = `${value.slice(0, DATE_PART_LENGTH)}${DATE_SEPARATOR}${value.slice(DATE_PART_LENGTH)}`;
+  if (dayAndMonth.length <= FORMATTED_MONTH_END_INDEX) return dayAndMonth;
+  return `${dayAndMonth.slice(0, FORMATTED_MONTH_END_INDEX)}${DATE_SEPARATOR}${dayAndMonth.slice(FORMATTED_MONTH_END_INDEX)}`;
 }
 
 /** Accepts an empty end date or a real date that is today or later. */
 export function isEndDateValid(value: string): boolean {
-  if (!value) {
-    return true;
-  }
-
-  return (
-    hasValidDateFormat(value) &&
-    isRealDate(value) &&
-    isTodayOrFuture(value)
+  return value === '' || (
+    hasValidDateFormat(value) && isRealDate(value) && isTodayOrFuture(value)
   );
 }
 
 /** Parses a DD/MM/YYYY string into numeric day, month, and year parts. */
-export function getDateParts(value: string) {
-  const [day, month, year] = value.split('/').map(Number);
-
+export function getDateParts(value: string): DateParts {
+  const [day, month, year] = value.split(DATE_SEPARATOR).map(Number);
   return { day, month, year };
 }
 
 /** Checks whether a date matches the DD/MM/YYYY format. */
 export function hasValidDateFormat(value: string): boolean {
-  return /^\d{2}\/\d{2}\/\d{4}$/.test(value);
+  return DATE_FORMAT_PATTERN.test(value);
 }
 
 /** Checks whether the parsed date exists on the calendar. */
 export function isRealDate(value: string): boolean {
   const { day, month, year } = getDateParts(value);
-
-  const date = new Date(year, month - 1, day);
-
-  return (
-    date.getFullYear() === year &&
-    date.getMonth() === month - 1 &&
-    date.getDate() === day
-  );
+  const date = new Date(year, month - MONTH_INDEX_OFFSET, day);
+  return date.getFullYear() === year &&
+    date.getMonth() === month - MONTH_INDEX_OFFSET &&
+    date.getDate() === day;
 }
 
 /** Checks whether a date is today or later, ignoring the current time. */
 export function isTodayOrFuture(value: string): boolean {
   const { day, month, year } = getDateParts(value);
-
-  const selectedDate = new Date(year, month - 1, day);
+  const selectedDate = new Date(year, month - MONTH_INDEX_OFFSET, day);
   const today = new Date();
-
-  today.setHours(0, 0, 0, 0);
-
+  today.setHours(MIDNIGHT, MIDNIGHT, MIDNIGHT, MIDNIGHT);
   return selectedDate >= today;
 }
 
