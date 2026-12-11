@@ -69,6 +69,8 @@
     .survey-detail__content {
         height: auto;
         min-height: 820px;
+        display: flex;
+        flex-direction: column;
     }
 
     .survey-detail__actions {
@@ -80,6 +82,7 @@
         margin-bottom: 24px;
         padding-right: 40px;
         box-sizing: border-box;
+        margin-top: auto;
     }
 
     .survey-question__text {
@@ -120,7 +123,7 @@
 
     .survey-questions {
         grid-template-columns: minmax(0, 400px);
-        justify-content: center;
+        justify-content: flex-start;
     }
 
     .survey-detail__header-content {
@@ -144,6 +147,10 @@
 @media (max-width: 900px) {
     .survey-detail__header {
         max-width: 600px;
+    }
+
+    .survey-detail__info {
+        line-height: 0.9;
     }
 
 }
@@ -180,9 +187,6 @@
         font-size: 12px;
     }
 
-
-
-
     .survey-questions {
         padding: 0 16px;
     }
@@ -204,6 +208,19 @@
         min-width: 0;
         white-space: normal;
         overflow-wrap: anywhere;
+    }
+
+    .survey-detail__info {
+        font-size: 40px;
+    }
+
+    .survey-question__hint {
+        padding-left: 12px;
+    }
+
+    .survey-answer input {
+        width: 14px;
+        height: 14px;
     }
 }
 
