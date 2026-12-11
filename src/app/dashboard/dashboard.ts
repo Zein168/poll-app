@@ -92,18 +92,29 @@ export class Dashboard implements OnInit, OnDestroy {
   /** Maps mouse-wheel movement to horizontal scrolling in the card row. */
   scrollSurveyCards(event: WheelEvent): void {
     const list = event.currentTarget as HTMLElement;
-    const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+    const delta = this.getWheelDelta(event);
+    const target = this.getSurveyCardScrollTarget(list, delta);
+    if (target === null) return;
+    event.preventDefault();
+    list.scrollTo({ left: target, behavior: 'smooth' });
+  }
+
+  /** Chooses the dominant horizontal or vertical wheel movement. */
+  private getWheelDelta(event: WheelEvent): number {
+    return Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+  }
+
+  /** Calculates the next horizontal position for the ending-soon cards. */
+  private getSurveyCardScrollTarget(list: HTMLElement, delta: number): number | null {
     const card = list.querySelector<HTMLElement>('.dashboard__survey-card');
-    if (!delta || !card || list.scrollWidth <= list.clientWidth) return;
+    if (!delta || !card || list.scrollWidth <= list.clientWidth) return null;
     const distance = card.offsetWidth + SURVEY_CARD_GAP;
     const maxScroll = list.scrollWidth - list.clientWidth;
     const target = Math.max(
       MIN_SCROLL_VALUE,
       Math.min(maxScroll, list.scrollLeft + Math.sign(delta) * distance)
     );
-    if (target === list.scrollLeft) return;
-    event.preventDefault();
-    list.scrollTo({ left: target, behavior: 'smooth' });
+    return target === list.scrollLeft ? null : target;
   }
 
   /** Checks whether a survey belongs in the currently selected status tab. */
