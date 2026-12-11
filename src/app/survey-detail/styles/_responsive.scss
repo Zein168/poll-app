@@ -191,10 +191,14 @@
         padding: 0 16px;
     }
 
+    .survey-answer {
+        align-items: flex-start;
+    }
+
     .survey-answer label {
         display: flex;
         flex: 1;
-        align-items: center;
+        align-items: baseline;
         gap: 4px;
         min-width: 0;
     }
@@ -221,6 +225,7 @@
     .survey-answer input {
         width: 14px;
         height: 14px;
+        margin-top: 2px;
     }
 }
 
