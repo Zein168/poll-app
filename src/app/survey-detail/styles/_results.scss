@@ -49,6 +49,10 @@
     white-space: normal;
 }
 
+.survey-results__description-compact {
+    display: none;
+}
+
 .survey-results__item {
     display: flex;
     flex-direction: row;
@@ -89,6 +93,10 @@
     box-sizing: border-box;
     padding-top: 180px;
     width: 360px;
+
+    &:not(.has-votes) {
+        padding-top: 0;
+    }
 
     &.has-votes {
         padding-top: 120px;

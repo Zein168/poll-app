@@ -150,7 +150,12 @@
 
       @if (!hasVotes()) {
         <p class="survey-results__description">
-          Results will be shown here after participants complete the survey.
+          <span class="survey-results__description-default">
+            Results will be shown here after participants complete the survey.
+          </span>
+          <span class="survey-results__description-compact">
+            Results will be shown here after participants click the Complete button.
+          </span>
         </p>
 
         <p class="survey-results__empty">There are no answers yet.</p>

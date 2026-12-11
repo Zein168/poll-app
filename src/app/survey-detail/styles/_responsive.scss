@@ -11,6 +11,14 @@
 }
 
 @media (max-width: 1200px) {
+    .survey-results__description-default {
+        display: none;
+    }
+
+    .survey-results__description-compact {
+        display: inline;
+    }
+
     .survey-results__toggle {
         display: inline-flex;
     }
