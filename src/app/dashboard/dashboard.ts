@@ -1,10 +1,11 @@
 import {
-  Component, OnInit, inject,
+  Component, OnDestroy, OnInit, inject,
   ViewChild,
   ElementRef,
   HostListener,
   Injector,
-  afterNextRender
+  afterNextRender,
+  signal
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Supabase } from '../services/supabase';
@@ -24,14 +25,21 @@ type ScrollElements = {
 
 })
 
-export class Dashboard implements OnInit {
+export class Dashboard implements OnInit, OnDestroy {
   private readonly supabase = inject(Supabase);
   private readonly injector = inject(Injector);
+  isLoading = signal(true);
 
   /** Loads surveys, then schedules the first scrollbar measurement. */
   async ngOnInit(): Promise<void> {
-    await this.supabase.getSurveys();
-    this.updateScrollbarAfterRender();
+    try {
+      await this.supabase.getSurveys();
+    } finally {
+      setTimeout(() => {
+        this.isLoading.set(false);
+        this.updateScrollbarAfterRender();
+      }, 0);
+    }
   }
 
   /** Returns the number of days between today and the survey end date. */
@@ -56,6 +64,20 @@ export class Dashboard implements OnInit {
         this.isSurveyInSelectedTab(survey.end_date) &&
         this.matchesSelectedCategory(survey.categories)
     );
+  }
+
+  /** Maps mouse-wheel movement to horizontal scrolling in the card row. */
+  scrollSurveyCards(event: WheelEvent): void {
+    const list = event.currentTarget as HTMLElement;
+    const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+    const card = list.querySelector<HTMLElement>('.dashboard__survey-card');
+    if (!delta || !card || list.scrollWidth <= list.clientWidth) return;
+    const distance = card.offsetWidth + 8;
+    const maxScroll = list.scrollWidth - list.clientWidth;
+    const target = Math.max(0, Math.min(maxScroll, list.scrollLeft + Math.sign(delta) * distance));
+    if (target === list.scrollLeft) return;
+    event.preventDefault();
+    list.scrollTo({ left: target, behavior: 'smooth' });
   }
 
   /** Checks whether a survey belongs in the currently selected status tab. */
@@ -95,6 +117,13 @@ export class Dashboard implements OnInit {
   selectCategory(category: string) {
     this.selectedCategory = category;
     this.categoryDropdownOpen = false;
+    this.updateScrollbarAfterRender();
+  }
+
+  /** Changes the active survey tab and refreshes the list scrollbar. */
+  setActiveTab(tab: 'active' | 'past'): void {
+    this.activeTab = tab;
+    this.updateScrollbarAfterRender();
   }
 
   categoryDropdownHovered = false;
@@ -129,12 +158,19 @@ export class Dashboard implements OnInit {
     const maxScroll = list.scrollHeight - list.clientHeight;
     const thumbHeight = this.scrollThumb.nativeElement.offsetHeight;
     const maxThumbTop = track.clientHeight - thumbHeight;
+    const topOffset = window.innerWidth <= 680 ? 0 : 60;
 
     const thumbTop = maxScroll > 0
-      ? (list.scrollTop / maxScroll) * maxThumbTop + 60
-      : 60;
+      ? (list.scrollTop / maxScroll) * maxThumbTop + topOffset
+      : topOffset;
     this.scrollThumb.nativeElement.style.top = `${thumbTop}px`;
     track.style.visibility = maxScroll > 0 ? 'visible' : 'hidden';
+  }
+
+  /** Recalculates the scrollbar thumb after the viewport is resized. */
+  @HostListener('window:resize')
+  onWindowResize(): void {
+    this.updateScrollbar();
   }
 
   /** Starts dragging the scrollbar thumb and stores the initial pointer state. */
@@ -189,12 +225,19 @@ export class Dashboard implements OnInit {
 
   /** Opens the new-survey dialog. */
   openSurveyOverlay() {
+    document.body.style.overflow = 'hidden';
     this.showSurveyOverlay = true;
   }
 
   /** Closes the new-survey dialog. */
   closeSurveyOverlay() {
     this.showSurveyOverlay = false;
+    document.body.style.removeProperty('overflow');
+  }
+
+  /** Removes the body scroll lock if the dashboard is destroyed with the dialog open. */
+  ngOnDestroy(): void {
+    document.body.style.removeProperty('overflow');
   }
 
   /** Schedules scrollbar measurement after Angular renders the updated view. */
@@ -220,5 +263,13 @@ export class Dashboard implements OnInit {
     if (days > 1) return `Ends in ${days} Days`;
 
     return 'Survey ended';
+  }
+
+  /** Closes the survey overlay when the Escape key is pressed. */
+  @HostListener('document:keydown.escape')
+  closeOverlayOnEscape(): void {
+    if (this.showSurveyOverlay) {
+      this.closeSurveyOverlay();
+    }
   }
 }

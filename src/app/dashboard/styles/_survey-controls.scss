@@ -2,7 +2,7 @@
 .dashboard__survey-controls {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   padding-top: 40px;
   width: 936px;
   max-width: 100%;
@@ -86,7 +86,7 @@
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
-  width: 100%;
+  width: 94%;
   display: flex;
   flex-direction: column;
   background-color: #E6E4E6;

@@ -2,6 +2,7 @@
 @use './styles/survey-cards';
 @use './styles/survey-controls';
 @use './styles/dashboard-decoration';
+@use './styles/responsive';
 
 .survey-overlay {
   position: fixed;
@@ -11,6 +12,10 @@
   justify-content: center;
   align-items: center;
   z-index: 1000;
+}
+
+.dashboard:has(.survey-overlay) {
+  overflow-y: hidden;
 }
 
 .survey-overlay__content {

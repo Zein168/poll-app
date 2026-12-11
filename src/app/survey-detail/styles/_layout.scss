@@ -1,4 +1,19 @@
 .survey-detail {
+    &__loading {
+        display: grid;
+        min-height: 70vh;
+        place-items: center;
+        color: #35273A;
+        font-family: 'Mulish', sans-serif;
+    }
+
+    &__page-content {
+        width: 100%;
+        max-width: 1400px;
+        margin-inline: auto;
+        box-sizing: border-box;
+    }
+
     &__published-p {
         padding-top: 40px;
         padding-left: 40px;
@@ -16,6 +31,14 @@
             font-weight: 600;
 
         }
+    }
+
+    &__published-row {
+        display: contents;
+    }
+
+    &__create-survey-mobile {
+        display: none;
     }
 
     &__header {
@@ -105,6 +128,7 @@
     font-family: 'Nerko One', cursive;
     margin: 0;
     overflow-wrap: anywhere;
+    font-weight: 400;
 }
 
 .button--create-survey {

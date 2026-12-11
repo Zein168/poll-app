@@ -1,3 +1,4 @@
+<div class="survey-detail__page-content">
 <header class="survey-detail__header">
 
   <a
@@ -25,9 +26,22 @@
 
 </header>
 
+@if (isLoading()) {
+  <main class="survey-detail__loading" role="status">Loading survey…</main>
+} @else {
 <main class="survey-detail__layout">
   <section class="survey-detail__content">
-    <div class="survey-detail__published-p"><p>Published</p></div>
+    <div class="survey-detail__published-row">
+      <div class="survey-detail__published-p"><p>Published</p></div>
+      <button
+        class="survey-detail__create-survey-mobile"
+        type="button"
+        aria-label="Create survey"
+        (click)="openSurveyOverlay()"
+      >
+        <span class="survey-detail__create-survey-mobile-icon" aria-hidden="true"></span>
+      </button>
+    </div>
     <div class="survey-detail__meta">
       <div class="survey-detail__meta-item">
         <p>Ends on</p>
@@ -100,21 +114,48 @@
       <button
         class="button--complete-survey"
         type="button"
+        aria-label="Complete survey"
         [disabled]="isSurveyClosed"
         (click)="completeSurvey()"
       >
-        Complete survey
+        <span class="button--complete-survey-label" aria-hidden="true">Complete survey</span>
+        <span class="button--complete-survey-compact" aria-hidden="true">
+          Complete
+          <img src="assets/check_arrow.svg" alt="" />
+        </span>
       </button>
     </div>
   </section>
 
   <section class="survey-detail__results">
+    <button
+      class="survey-results__toggle"
+      type="button"
+      [attr.aria-expanded]="showResults()"
+      (click)="toggleResults()"
+    >
+      {{ showResults() ? 'Close results' : 'See results' }}
+      <img
+        [src]="showResults() ? 'assets/arrow_drop_up.svg' : 'assets/arrow_drop_down.svg'"
+        alt=""
+      />
+    </button>
+
+    <div
+      class="survey-results__content"
+      [class.is-collapsed]="!showResults()"
+    >
     <div class="survey-results__header" [class.has-votes]="hasVotes()">
       <p class="survey-results__title">Survey results <span class="live">LIVE</span></p>
 
       @if (!hasVotes()) {
         <p class="survey-results__description">
-          Results will be shown here after participants complete the survey.
+          <span class="survey-results__description-default">
+            Results will be shown here after participants complete the survey.
+          </span>
+          <span class="survey-results__description-compact">
+            Results will be shown here after participants click the Complete button.
+          </span>
         </p>
 
         <p class="survey-results__empty">There are no answers yet.</p>
@@ -153,8 +194,11 @@
         }
       }
     </div>
+    </div>
   </section>
 </main>
+}
+</div>
 @if (showSurveyOverlay) {
   <div class="survey-overlay" (click)="closeSurveyOverlay()">
     <div class="survey-overlay__content">

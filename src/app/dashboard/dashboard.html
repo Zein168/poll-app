@@ -1,4 +1,5 @@
 <div class="dashboard">
+  <div class="dashboard__page-content">
   <header class="dashboard__header">
     <nav class="dashboard__header-content" aria-label="Main navigation">
       <a class="dashboard__logo" routerLink="/" aria-label="Poll App home">
@@ -39,12 +40,15 @@
   <main class="dashboard__surveys-section">
     <h2>Your Surveys</h2>
 
+    @if (isLoading()) {
+      <p class="dashboard__loading" role="status">Loading surveys…</p>
+    } @else {
     <section class="dashboard__ending-soon">
       <div class="dashboard__ending-soon-content">
         <h3 class="dashboard__ending-soon-title">Ending soon surveys</h3>
-        <div class="dashboard__survey-list">
+        <div class="dashboard__survey-list" (wheel)="scrollSurveyCards($event)">
           @for (survey of endingSoonSurveys; track survey.id) {
-            <article class="dashboard__survey-card" [routerLink]="['/survey', survey.id]">
+            <a class="dashboard__survey-card" [routerLink]="['/survey', survey.id]">
               <p class="dashboard__survey-card__categories">{{ survey.categories }}</p>
               <p class="dashboard__survey-card__title">{{ survey.title }}</p>
               @if (survey.end_date) {
@@ -52,7 +56,7 @@
                   {{ getEndDateLabel(survey.end_date) }}
                 </p>
               }
-            </article>
+            </a>
           }
         </div>
       </div>
@@ -65,7 +69,7 @@
             class="dashboard__survey-tab"
             [class.dashboard__survey-tab--active]="activeTab === 'active'"
             [attr.aria-pressed]="activeTab === 'active'"
-            (click)="activeTab = 'active'"
+            (click)="setActiveTab('active')"
             type="button"
           >
             Active Surveys
@@ -75,7 +79,7 @@
             class="dashboard__survey-tab"
             [class.dashboard__survey-tab--active]="activeTab === 'past'"
             [attr.aria-pressed]="activeTab === 'past'"
-            (click)="activeTab = 'past'"
+            (click)="setActiveTab('past')"
             type="button"
           >
             Past Surveys
@@ -132,7 +136,7 @@
       <div class="dashboard__all-surveys-wrapper">
         <div class="dashboard__all-surveys-list" #surveyList (scroll)="updateScrollbar()">
           @for (survey of filteredSurveys; track survey.id) {
-            <article class="dashboard__all-survey-card" [routerLink]="['/survey', survey.id]">
+            <a class="dashboard__all-survey-card" [routerLink]="['/survey', survey.id]">
               <h4 class="dashboard__all-survey-card-title">
                 {{ survey.categories }}
               </h4>
@@ -154,21 +158,25 @@
                   }
                 </p>
               }
-            </article>
+            </a>
           } @empty {
             <p class="dashboard__empty-message">No surveys available yet.</p>
           }
         </div>
-        <div class="dashboard__scroll-track" #scrollTrack style="visibility: hidden">
-          <div
-            class="dashboard__scroll-thumb"
-            #scrollThumb
-            (pointerdown)="startDragging($event)"
-          ></div>
-        </div>
+        @if (filteredSurveys.length > 0) {
+          <div class="dashboard__scroll-track" #scrollTrack style="visibility: hidden">
+            <div
+              class="dashboard__scroll-thumb"
+              #scrollThumb
+              (pointerdown)="startDragging($event)"
+            ></div>
+          </div>
+        }
       </div>
     </section>
+    }
   </main>
+  </div>
   @if (showSurveyOverlay) {
     <div
       class="survey-overlay"
