@@ -14,7 +14,7 @@
 }
 
 .survey-results__toggle {
-    display: inline-flex;
+    display: none;
     align-items: center;
     gap: 8px;
     padding: 8px 12px;
@@ -38,10 +38,6 @@
     &:focus-visible img {
         filter: brightness(0) saturate(100%) invert(74%) sepia(36%) saturate(673%) hue-rotate(333deg) brightness(101%) contrast(101%);
     }
-}
-
-.survey-results__content.is-collapsed {
-    visibility: hidden;
 }
 
 
