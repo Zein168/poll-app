@@ -1,15 +1,19 @@
 import {
-  Component, OnDestroy, OnInit, inject,
-  ViewChild,
+  afterNextRender,
+  Component,
   ElementRef,
   HostListener,
+  inject,
   Injector,
-  afterNextRender,
-  signal
+  OnDestroy,
+  OnInit,
+  signal,
+  ViewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Supabase } from '../services/supabase';
+
 import { NewSurvey } from '../new-survey/new-survey';
+import { Supabase } from '../services/supabase';
 
 type ScrollElements = {
   list: HTMLDivElement;
@@ -45,7 +49,6 @@ const ONE_DAY = 1;
   imports: [RouterLink, NewSurvey],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
-
 })
 
 export class Dashboard implements OnInit, OnDestroy {
@@ -101,7 +104,9 @@ export class Dashboard implements OnInit, OnDestroy {
 
   /** Chooses the dominant horizontal or vertical wheel movement. */
   private getWheelDelta(event: WheelEvent): number {
-    return Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+    return Math.abs(event.deltaX) > Math.abs(event.deltaY)
+      ? event.deltaX
+      : event.deltaY;
   }
 
   /** Calculates the next horizontal position for the ending-soon cards. */
@@ -190,12 +195,9 @@ export class Dashboard implements OnInit, OnDestroy {
   @ViewChild('scrollTrack') scrollTrack?: ElementRef<HTMLDivElement>;
   @ViewChild('scrollThumb') scrollThumb?: ElementRef<HTMLDivElement>;
 
-
   isDragging: boolean = false;
   startY: number = MIN_SCROLL_VALUE;
   startScrollTop: number = MIN_SCROLL_VALUE;
-
-
 
   /** Updates scrollbar position and visibility from the list dimensions. */
   updateScrollbar(): void {
