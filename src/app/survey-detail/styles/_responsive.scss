@@ -162,6 +162,10 @@
         margin-bottom: 24px;
     }
 
+    .survey-results__question[_ngcontent-ng-c641851127] p[_ngcontent-ng-c641851127] {
+        padding-top: 20px;
+    }
+
 }
 
 @media (max-width: 1020px) {
@@ -194,7 +198,7 @@
     }
 
     .survey-detail__header-content {
-        padding-left: 10px;
+        padding-left: 0px;
         align-items: center;
         gap: 6px;
     }
@@ -212,9 +216,6 @@
 }
 
 @media (max-width: 900px) {
-    .survey-detail__header {
-        max-width: 600px;
-    }
 
     .survey-detail__info {
         line-height: 0.9;
@@ -308,4 +309,8 @@
     }
 }
 
-@media (max-width: 390px) {}
+@media (max-width: 390px) {
+    .survey-detail__header-content {
+        padding-left: 10px;
+    }
+}
