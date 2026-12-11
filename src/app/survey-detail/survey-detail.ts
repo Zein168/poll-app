@@ -23,6 +23,7 @@ export class SurveyDetail implements OnInit {
     categories: string | null;
   } | null>(null);
   isLoading = signal(true);
+  showResults = signal(false);
 
   /** Reports whether the survey is inactive or its end date has passed. */
   get isSurveyClosed(): boolean {
@@ -180,6 +181,12 @@ export class SurveyDetail implements OnInit {
   hasVotes(): boolean {
     return this.supabase.statistics().some(item => item.votes > 0);
   }
+
+  /** Opens or closes the survey results section. */
+  toggleResults(): void {
+    this.showResults.update(isOpen => !isOpen);
+  }
+
   showSurveyOverlay = false;
 
   /** Opens the create-survey overlay. */

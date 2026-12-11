@@ -128,6 +128,24 @@
   </section>
 
   <section class="survey-detail__results">
+    <button
+      class="survey-results__toggle"
+      type="button"
+      [attr.aria-expanded]="showResults()"
+      (click)="toggleResults()"
+    >
+      {{ showResults() ? 'Close results' : 'See results' }}
+      <img
+        [src]="showResults() ? 'assets/arrow_drop_up.svg' : 'assets/arrow_drop_down.svg'"
+        alt=""
+      />
+    </button>
+
+    <div
+      class="survey-results__content"
+      [class.is-collapsed]="!showResults()"
+      [attr.aria-hidden]="!showResults()"
+    >
     <div class="survey-results__header" [class.has-votes]="hasVotes()">
       <p class="survey-results__title">Survey results <span class="live">LIVE</span></p>
 
@@ -171,6 +189,7 @@
           </div>
         }
       }
+    </div>
     </div>
   </section>
 </main>

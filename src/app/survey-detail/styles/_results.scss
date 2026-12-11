@@ -13,6 +13,37 @@
     box-sizing: border-box;
 }
 
+.survey-results__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #221227;
+    font-family: 'Nokora', sans-serif;
+    font-size: 16px;
+    cursor: pointer;
+
+    img {
+        display: block;
+        width: 24px;
+        height: 24px;
+        filter: brightness(0);
+        transition: filter 0.2s ease;
+    }
+
+    &:hover img,
+    &:focus-visible img {
+        filter: brightness(0) saturate(100%) invert(74%) sepia(36%) saturate(673%) hue-rotate(333deg) brightness(101%) contrast(101%);
+    }
+}
+
+.survey-results__content.is-collapsed {
+    visibility: hidden;
+}
+
 
 
 .survey-results__description,
