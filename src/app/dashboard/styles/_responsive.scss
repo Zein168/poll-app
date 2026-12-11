@@ -71,6 +71,10 @@
 }
 
 @media (max-width: 1080px) {
+    .dashboard__survey-controls {
+        width: min(100%, 460px);
+    }
+
     .dashboard__all-surveys-list {
         grid-template-columns: minmax(0, min(460px, 100%));
         justify-content: center;
@@ -159,6 +163,7 @@
 
     .dashboard__survey-controls {
         flex-direction: column;
+        align-items: flex-start;
         gap: 40px;
     }
 
