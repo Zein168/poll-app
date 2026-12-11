@@ -1,0 +1,187 @@
+import { Injectable, signal } from '@angular/core';
+
+import { Supabase } from '../services/supabase';
+import { SurveyQuestion } from './survey.models';
+import { formatDateInput, isEndDateValid } from './survey-date';
+import { saveSurvey } from './survey-publish';
+import { validateSurvey as validateSurveyData } from './survey-validation';
+import {
+  addAnswer,
+  addQuestion,
+  clearOrDeleteAnswer,
+  clearQuestion,
+  deleteQuestion,
+  sanitizeSurveyTitle,
+  updateAnswer,
+  updateMultipleAnswers,
+  updateQuestion,
+} from './new-survey-logic';
+
+@Injectable()
+export class SurveyFormState {
+  endDateDisplay = signal('');
+  endDateError = signal(false);
+  questionErrors = signal<number[]>([]);
+  answerErrors = signal<number[]>([]);
+  surveyTitle = signal('');
+  surveyTitleError = signal(false);
+  description = signal('');
+  endDate = signal('');
+  category = signal('');
+  questions = signal<SurveyQuestion[]>([
+    {
+      id: 1,
+      text: '',
+      allowMultipleAnswers: false,
+      answers: [
+        { id: 1, text: '' },
+        { id: 2, text: '' },
+      ],
+    },
+  ]);
+
+  private nextQuestionId = 2;
+  private nextAnswerId = 3;
+
+  categoryDropdownOpen = false;
+  categoryDropdownHovered = false;
+
+  categories = [
+    { value: 'all-survey', label: 'All Survey' },
+    { value: 'team-activities', label: 'Team Activities' },
+    { value: 'health-wellness', label: 'Health & Wellness' },
+    { value: 'gaming-entertainment', label: 'Gaming & Entertainment' },
+    { value: 'education-learning', label: 'Education & Learning' },
+    { value: 'lifestyle-preferences', label: 'Lifestyle & Preferences' },
+    { value: 'technology-innovation', label: 'Technology & Innovation' },
+  ];
+
+  /** Formats a typed date and synchronizes its display and validation state. */
+  formatDate(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const formattedValue = formatDateInput(input.value);
+
+    input.value = formattedValue;
+    this.endDateDisplay.set(formattedValue);
+    this.endDate.set(formattedValue);
+    this.endDateError.set(false);
+  }
+
+  /** Clears the date value, its display string, and any date error. */
+  clearEndDate(): void {
+    this.endDateDisplay.set('');
+    this.endDate.set('');
+    this.endDateError.set(false);
+  }
+
+  /** Validates survey fields and the optional end date before publishing. */
+  validateForPublish(): boolean {
+    const isSurveyValid = this.validateSurveyFields();
+    const isDateValid = isEndDateValid(this.endDate());
+    this.endDateError.set(!isDateValid);
+
+    return isSurveyValid && isDateValid;
+  }
+
+  /** Validates title, question, and answer fields and updates their errors. */
+  private validateSurveyFields(): boolean {
+    return validateSurveyData(
+      this.surveyTitle(),
+      this.questions(),
+      value => this.surveyTitleError.set(value),
+      value => this.questionErrors.set(value),
+      value => this.answerErrors.set(value)
+    );
+  }
+
+  /** Saves the current form data and returns the created survey ID. */
+  async save(supabase: Supabase): Promise<number> {
+    return saveSurvey(
+      supabase,
+      this.surveyTitle(),
+      this.description(),
+      this.endDate(),
+      this.category(),
+      this.questions()
+    );
+  }
+
+  /** Opens or closes the category dropdown. */
+  toggleCategoryDropdown(): void {
+    this.categoryDropdownOpen = !this.categoryDropdownOpen;
+  }
+
+  /** Selects a category and closes the dropdown. */
+  selectCategory(value: string): void {
+    this.category.set(value);
+    this.categoryDropdownOpen = false;
+  }
+
+  /** Returns the label matching the selected category value. */
+  getSelectedCategoryLabel(): string {
+    return this.categories.find(item => item.value === this.category())?.label || '';
+  }
+
+  /** Sanitizes the title input and clears its validation error. */
+  updateSurveyTitle(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const title = sanitizeSurveyTitle(input.value);
+
+    input.value = title;
+    this.surveyTitle.set(title);
+    this.surveyTitleError.set(false);
+  }
+
+  /** Adds an answer to a question and advances the answer ID counter. */
+  addAnswer(questionId: number): void {
+    addAnswer(
+      this.questions,
+      questionId,
+      { value: this.nextAnswerId }
+    );
+    this.nextAnswerId++;
+  }
+
+  /** Adds a question and advances question and answer ID counters. */
+  addQuestion(): void {
+    addQuestion(
+      this.questions,
+      { value: this.nextQuestionId },
+      { value: this.nextAnswerId }
+    );
+    this.nextQuestionId++;
+    this.nextAnswerId += 2;
+  }
+
+  /** Updates the text of the specified question. */
+  updateQuestion(questionId: number, text: string): void {
+    updateQuestion(this.questions, questionId, text);
+  }
+
+  /** Updates the text of the specified answer. */
+  updateAnswer(questionId: number, answerId: number, text: string): void {
+    updateAnswer(this.questions, questionId, answerId, text);
+  }
+
+  /** Clears answer text or deletes an empty answer after the first two. */
+  clearOrDeleteAnswer(questionId: number, answerId: number): void {
+    if (clearOrDeleteAnswer(this.questions, questionId, answerId)) {
+      this.answerErrors.update(errors => errors.filter(id => id !== answerId));
+    }
+  }
+
+  /** Sets whether a question accepts multiple answers. */
+  updateMultipleAnswers(questionId: number, checked: boolean): void {
+    updateMultipleAnswers(this.questions, questionId, checked);
+  }
+
+  /** Deletes a question unless it is the required first question. */
+  deleteQuestion(questionId: number, index: number): void {
+    deleteQuestion(this.questions, questionId, index);
+  }
+
+  /** Clears a question's text and all of its answer text. */
+  clearQuestion(questionId: number): void {
+    clearQuestion(this.questions, questionId);
+  }
+}

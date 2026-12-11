@@ -1,0 +1,124 @@
+.dashboard {
+  background-color: #35273A;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+.dashboard::-webkit-scrollbar {
+  display: none;
+}
+
+.dashboard__page-content {
+  width: 100%;
+  max-width: 1400px;
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+
+.dashboard__header {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-left: 140px;
+}
+
+.dashboard__header-content {
+  display: flex;
+  align-items: center;
+
+  img {
+    width: 60px;
+    height: 60px;
+    cursor: pointer;
+  }
+}
+
+.dashboard__logo {
+  display: flex;
+  align-items: flex-start;
+  margin: 0;
+  padding: 0;
+  color: #FFB770;
+  font-family: 'Nerko One', cursive;
+  font-size: 20px;
+  line-height: 0.8;
+  gap: 10px;
+  text-decoration: none;
+
+  span {
+    margin-top: 8px;
+  }
+
+}
+
+h1 {
+  color: #FFB770;
+  font-size: 100px;
+  margin: 0;
+  white-space: nowrap;
+  font-family: 'Nerko One', cursive;
+}
+
+.dashboard__header-text {
+  p {
+    color: #E6E4E6;
+    font-size: 24px;
+    font-family: 'Mulish', sans-serif;
+  }
+}
+
+.dashboard__primary-button {
+  background: #FFCFA1;
+  color: #221227;
+  border: none;
+  padding: 12px;
+  font-size: 16px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 120px;
+  transition: width 0.3s ease, background-color 0.3s ease;
+  transform-origin: left;
+  cursor: pointer;
+  font-family: 'Nokora', sans-serif;
+  white-space: nowrap;
+  font-weight: bold;
+}
+
+.dashboard__primary-button-icon {
+  width: 0;
+  height: 22px;
+  opacity: 0;
+  transition: width 0.3s ease, opacity 0.3s ease;
+}
+
+.dashboard__primary-button:hover {
+  width: 175px;
+  background-color: #FFB770;
+
+  .dashboard__primary-button-icon {
+    width: 22px;
+    opacity: 1;
+  }
+}
+
+.dashboard__header-main {
+  display: flex;
+  width: 100%;
+  padding-top: 40px;
+  gap: 90px;
+}
+
+.dashboard__check-icon {
+  width: 420px;
+  height: 420px;
+  position: relative;
+  z-index: 2;
+}
+
