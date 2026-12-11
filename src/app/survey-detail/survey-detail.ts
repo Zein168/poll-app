@@ -1,7 +1,47 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import {
+  Component,
+  inject,
+  OnInit,
+  signal,
+  WritableSignal,
+} from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { Supabase } from '../services/supabase';
+
 import { NewSurvey } from '../new-survey/new-survey';
+import { SurveyQuestion } from '../new-survey/survey.models';
+import { Supabase } from '../services/supabase';
+
+const ACTIVE_SURVEY_STATUS = 'active';
+const DATE_MONTH_INDEX_OFFSET = 1;
+const DATE_COMPONENT_LENGTH = 2;
+const DATE_PADDING_CHARACTER = '0';
+const FIRST_DATE_PART_INDEX = 0;
+const LOADING_RESET_DELAY_MS = 0;
+const NO_VOTES = 0;
+const MINIMUM_VALID_SURVEY_ID = 1;
+const MINIMUM_SELECTED_ANSWERS = 1;
+const ISO_DATE_TIME_SEPARATOR = 'T';
+const DATABASE_DATE_SEPARATOR = '-';
+const DISPLAY_DATE_SEPARATOR = '.';
+const CATEGORY_SEPARATOR_PATTERN = /[-&]/;
+
+type SurveyRecord = {
+  id: number;
+  title: string;
+  description: string | null;
+  end_date: string | null;
+  status: string;
+  created_at: string;
+  categories: string | null;
+};
+
+type ResponseInsert = {
+  question_id: number;
+  answer_id: number;
+  participant_id: null;
+};
+
+type QuestionReference = Pick<SurveyQuestion, 'id'>;
 
 @Component({
   selector: 'app-survey-detail',
@@ -11,25 +51,20 @@ import { NewSurvey } from '../new-survey/new-survey';
 })
 
 export class SurveyDetail implements OnInit {
-  supabase = inject(Supabase);
-  route = inject(ActivatedRoute);
-  survey = signal<{
-    id: number;
-    title: string;
-    description: string | null;
-    end_date: string | null;
-    status: string;
-    created_at: string;
-    categories: string | null;
-  } | null>(null);
-  isLoading = signal(true);
-  showResults = signal(false);
+  readonly supabase: Supabase = inject(Supabase);
+  readonly route: ActivatedRoute = inject(ActivatedRoute);
+  survey: WritableSignal<SurveyRecord | null> = signal<SurveyRecord | null>(null);
+  isLoading: WritableSignal<boolean> = signal<boolean>(true);
+  showResults: WritableSignal<boolean> = signal<boolean>(false);
+  selectedAnswers: WritableSignal<Record<number, number[]>> =
+    signal<Record<number, number[]>>({});
+  showSurveyOverlay: boolean = false;
 
   /** Reports whether the survey is inactive or its end date has passed. */
   get isSurveyClosed(): boolean {
     const currentSurvey = this.survey();
     if (!currentSurvey) return false;
-    return currentSurvey.status !== 'active' ||
+    return currentSurvey.status !== ACTIVE_SURVEY_STATUS ||
       this.hasPastEndDate(currentSurvey.end_date);
   }
 
@@ -42,30 +77,41 @@ export class SurveyDetail implements OnInit {
   private getTodayString(): string {
     const today = new Date();
     const year = today.getFullYear();
-    const month = String(today.getMonth() + 1).padStart(2, '0');
-    const day = String(today.getDate()).padStart(2, '0');
+    const month = String(today.getMonth() + DATE_MONTH_INDEX_OFFSET)
+      .padStart(DATE_COMPONENT_LENGTH, DATE_PADDING_CHARACTER);
+    const day = String(today.getDate())
+      .padStart(DATE_COMPONENT_LENGTH, DATE_PADDING_CHARACTER);
     return `${year}-${month}-${day}`;
   }
-  selectedAnswers = signal<Record<number, number[]>>({});
-
   /** Loads survey data when the route contains a valid survey ID. */
   async ngOnInit(): Promise<void> {
-    const id = Number(this.route.snapshot.paramMap.get('id'));
-
-    if (!Number.isInteger(id) || id <= 0) {
+    const surveyId = this.getSurveyId();
+    if (surveyId === null) {
       this.isLoading.set(false);
       return;
     }
-
     try {
-      await this.loadSurveyData(id);
+      await this.loadSurveyData(surveyId);
     } finally {
-      setTimeout(() => this.isLoading.set(false), 0);
+      this.scheduleLoadingReset();
     }
   }
 
+  /** Returns a positive integer survey ID from the current route. */
+  private getSurveyId(): number | null {
+    const surveyId = Number(this.route.snapshot.paramMap.get('id'));
+    return Number.isInteger(surveyId) && surveyId >= MINIMUM_VALID_SURVEY_ID
+      ? surveyId
+      : null;
+  }
+
+  /** Clears the loading state after the current view update. */
+  private scheduleLoadingReset(): void {
+    setTimeout(() => this.isLoading.set(false), LOADING_RESET_DELAY_MS);
+  }
+
   /** Loads questions, answers, statistics, and the survey record. */
-  async loadSurveyData(id: number) {
+  async loadSurveyData(id: number): Promise<void> {
     await this.supabase.getQuestions(id);
     await this.supabase.getAnswersForSurvey(id);
     await this.supabase.getSurveyStatistics();
@@ -74,7 +120,7 @@ export class SurveyDetail implements OnInit {
   }
 
   /** Fetches one survey record by ID, returning null when it cannot be loaded. */
-  private async fetchSurvey(id: number) {
+  private async fetchSurvey(id: number): Promise<SurveyRecord | null> {
     const { data, error } = await this.supabase.supabase
       .from('surveys')
       .select('*')
@@ -94,7 +140,7 @@ export class SurveyDetail implements OnInit {
     answerId: number,
     checked: boolean,
     allowMultiple: boolean
-  ) {
+  ): void {
     this.selectedAnswers.update(selected =>
       this.getUpdatedAnswers(selected, questionId, answerId, checked, allowMultiple)
     );
@@ -163,8 +209,10 @@ export class SurveyDetail implements OnInit {
   formatDate(date: string | null): string {
     if (!date) return '';
 
-    const [year, month, day] = date.split('T')[0].split('-');
-    return `${day}.${month}.${year}`;
+    const [year, month, day] = date
+      .split(ISO_DATE_TIME_SEPARATOR)[FIRST_DATE_PART_INDEX]
+      .split(DATABASE_DATE_SEPARATOR);
+    return `${day}${DISPLAY_DATE_SEPARATOR}${month}${DISPLAY_DATE_SEPARATOR}${year}`;
   }
 
   /** Converts a category slug into a display label. */
@@ -172,14 +220,14 @@ export class SurveyDetail implements OnInit {
     if (!category) return '';
 
     return category
-      .split(/[-&]/)
+      .split(CATEGORY_SEPARATOR_PATTERN)
       .map(word => word.charAt(0).toUpperCase() + word.slice(1))
       .join(' ');
   }
 
   /** Reports whether any survey statistic contains at least one vote. */
   hasVotes(): boolean {
-    return this.supabase.statistics().some(item => item.votes > 0);
+    return this.supabase.statistics().some(item => item.votes > NO_VOTES);
   }
 
   /** Opens or closes the survey results section. */
@@ -187,28 +235,26 @@ export class SurveyDetail implements OnInit {
     this.showResults.update(isOpen => !isOpen);
   }
 
-  showSurveyOverlay = false;
-
   /** Opens the create-survey overlay. */
-  openSurveyOverlay() {
+  openSurveyOverlay(): void {
     this.showSurveyOverlay = true;
   }
 
   /** Closes the create-survey overlay. */
-  closeSurveyOverlay() {
+  closeSurveyOverlay(): void {
     this.showSurveyOverlay = false;
   }
 
   /** Builds database response rows from the selected answers. */
   createResponseData(
-    questions: any[],
+    questions: QuestionReference[],
     selected: Record<number, number[]>
-  ) {
+  ): ResponseInsert[] {
     return questions.flatMap(question =>
       (selected[Number(question.id)] ?? []).map(answerId => ({
         question_id: question.id,
         answer_id: answerId,
-        participant_id: null
+        participant_id: null,
       }))
     );
   }
@@ -219,7 +265,7 @@ export class SurveyDetail implements OnInit {
     const selected = this.selectedAnswers();
 
     return questions.every(
-      question => selected[question.id]?.length > 0
+      question => selected[question.id]?.length >= MINIMUM_SELECTED_ANSWERS
     );
   }
 }
