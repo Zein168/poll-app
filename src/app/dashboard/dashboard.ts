@@ -17,6 +17,15 @@ type ScrollElements = {
   thumb: HTMLDivElement;
 };
 
+type ScrollbarMetrics = {
+  thumbTop: number;
+  hasOverflow: boolean;
+};
+
+const MOBILE_SCROLLBAR_BREAKPOINT = 680;
+const DESKTOP_SCROLLBAR_OFFSET = 60;
+const MIN_SCROLL_VALUE = 0;
+
 @Component({
   selector: 'app-dashboard',
   imports: [RouterLink, NewSurvey],
@@ -159,20 +168,35 @@ export class Dashboard implements OnInit, OnDestroy {
 
 
   /** Updates scrollbar position and visibility from the list dimensions. */
-  updateScrollbar() {
-    if (!this.surveyList || !this.scrollTrack || !this.scrollThumb) return;
-    const list = this.surveyList.nativeElement;
-    const track = this.scrollTrack.nativeElement;
-    const maxScroll = list.scrollHeight - list.clientHeight;
-    const thumbHeight = this.scrollThumb.nativeElement.offsetHeight;
-    const maxThumbTop = track.clientHeight - thumbHeight;
-    const topOffset = window.innerWidth <= 680 ? 0 : 60;
+  updateScrollbar(): void {
+    const elements = this.getScrollElements();
+    if (!elements) return;
+    const metrics = this.getScrollbarMetrics(elements);
+    this.applyScrollbarMetrics(elements, metrics);
+  }
 
-    const thumbTop = maxScroll > 0
+  /** Calculates the thumb position and overflow state from the list dimensions. */
+  private getScrollbarMetrics({ list, track, thumb }: ScrollElements): ScrollbarMetrics {
+    const maxScroll = list.scrollHeight - list.clientHeight;
+    const maxThumbTop = track.clientHeight - thumb.offsetHeight;
+    const topOffset = this.getScrollbarTopOffset();
+    const thumbTop = maxScroll > MIN_SCROLL_VALUE
       ? (list.scrollTop / maxScroll) * maxThumbTop + topOffset
       : topOffset;
-    this.scrollThumb.nativeElement.style.top = `${thumbTop}px`;
-    track.style.visibility = maxScroll > 0 ? 'visible' : 'hidden';
+    return { thumbTop, hasOverflow: maxScroll > MIN_SCROLL_VALUE };
+  }
+
+  /** Returns the top offset used by the custom scrollbar at this viewport width. */
+  private getScrollbarTopOffset(): number {
+    return window.innerWidth <= MOBILE_SCROLLBAR_BREAKPOINT
+      ? MIN_SCROLL_VALUE
+      : DESKTOP_SCROLLBAR_OFFSET;
+  }
+
+  /** Applies calculated scrollbar metrics to the custom scrollbar elements. */
+  private applyScrollbarMetrics(elements: ScrollElements, metrics: ScrollbarMetrics): void {
+    elements.thumb.style.top = `${metrics.thumbTop}px`;
+    elements.track.style.visibility = metrics.hasOverflow ? 'visible' : 'hidden';
   }
 
   /** Recalculates the scrollbar thumb after the viewport is resized. */
