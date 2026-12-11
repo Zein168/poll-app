@@ -83,6 +83,11 @@
         padding-inline: 0;
     }
 
+    .survey-detail__results {
+        width: 100%;
+        max-width: 760px;
+    }
+
     .survey-detail__meta {
         padding: 0px 16px;
     }
@@ -147,7 +152,7 @@
 
     .survey-detail__results {
         width: 100%;
-        max-width: 760px;
+        max-width: 640px;
     }
 
     .survey-questions {
@@ -193,6 +198,10 @@
         max-width: 440px;
     }
 
+    .survey-detail__results {
+        max-width: 440px;
+    }
+
     .survey-detail__meta-item p {
         white-space: nowrap;
         font-size: 14px;
@@ -208,6 +217,10 @@
     }
 
     .survey-detail__content {
+        max-width: 340px;
+    }
+
+    .survey-detail__results {
         max-width: 340px;
     }
 
