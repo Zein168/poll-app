@@ -190,13 +190,14 @@
         <div class="new-surveys__wrapper">
           <div class="new-survey__questions-scroll" #questionsScroll (scroll)="updateScrollbar()">
             @for (question of form.questions(); track question.id; let i = $index) {
+              @let questionHasError = form.questionErrors().includes(question.id);
               <section class="new-survey__question-card">
                 <div class="new-survey__field">
                   <div class="new-survey__field-box">
                     <div class="new-survey__label">
                       <label [for]="'question-' + question.id"> {{ i + 1 }}. Question </label>
 
-                      @if (form.questionErrors().includes(question.id)) {
+                      @if (questionHasError) {
                         <span class="new-survey__required--question">
                           <span aria-hidden="true">*</span>
                           <span class="visually-hidden" [id]="'question-error-' + question.id">
@@ -219,19 +220,19 @@
 
                   <input
                     class="new-survey__input new-survey__input--question"
-                    [class.input-error]="form.questionErrors().includes(question.id)"
+                    [class.input-error]="questionHasError"
                     [attr.aria-invalid]="
-                      form.questionErrors().includes(question.id) ? 'true' : null
+                      questionHasError ? 'true' : null
                     "
                     [attr.aria-describedby]="
-                      form.questionErrors().includes(question.id)
+                      questionHasError
                         ? 'question-error-' + question.id
                         : null
                     "
                     [id]="'question-' + question.id"
                     type="text"
                     [placeholder]="
-                      form.questionErrors().includes(question.id)
+                      questionHasError
                         ? 'Please enter a question.'
                         : i === 0
                           ? 'Which date would work best for you?'
@@ -265,13 +266,14 @@
                       (scroll)="updateAnswerScrollbar(question.id)"
                     >
                       @for (answer of question.answers; track answer.id; let j = $index) {
+                        @let answerHasError = form.answerErrors().includes(answer.id);
                         <div class="new-survey__answer-row">
                           <div class="new-survey__label--answer">
                             <label class="new-survey__answer-label" [for]="'answer-' + answer.id">
-                              {{ ['A.', 'B.', 'C.', 'D.', 'E.', 'F.'][j] ?? j + 1 + '.' }}
+                              {{ ['A.', 'B.', 'C.', 'D.', 'E.', 'F.'][j] }}
                             </label>
 
-                            @if (form.answerErrors().includes(answer.id)) {
+                            @if (answerHasError) {
                               <span class="new-survey__required--answer">
                                 <span aria-hidden="true">*</span>
                                 <span class="visually-hidden" [id]="'answer-error-' + answer.id">
@@ -284,13 +286,13 @@
                           <input
                             class="new-survey__input new-survey__input--answer"
                             [class.new-survey__input--answer-error]="
-                              form.answerErrors().includes(answer.id)
+                              answerHasError
                             "
                             [attr.aria-invalid]="
-                              form.answerErrors().includes(answer.id) ? 'true' : null
+                              answerHasError ? 'true' : null
                             "
                             [attr.aria-describedby]="
-                              form.answerErrors().includes(answer.id)
+                              answerHasError
                                 ? 'answer-error-' + answer.id
                                 : null
                             "
@@ -298,7 +300,7 @@
                             type="text"
                             [value]="answer.text"
                             [placeholder]="
-                              form.answerErrors().includes(answer.id)
+                              answerHasError
                                 ? 'Please enter an answer.'
                                 : ''
                             "
