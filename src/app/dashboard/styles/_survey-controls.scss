@@ -1,4 +1,3 @@
-
 .dashboard__survey-controls {
   display: flex;
   justify-content: space-between;
@@ -21,7 +20,7 @@
   padding: 6px 10px;
   cursor: pointer;
   white-space: nowrap;
-    font-family: 'Nokora', sans-serif;
+  font-family: 'Nokora', sans-serif;
   color: #35273A;
 
   &:not(&--active):hover {
@@ -52,6 +51,7 @@
   padding: 0;
   padding-left: 10px;
   font-family: 'Mulish', sans-serif;
+  white-space: nowrap;
 }
 
 .dashboard__category-button {
@@ -128,4 +128,3 @@
   border-radius: 10px;
   cursor: pointer;
 }
-

@@ -89,9 +89,8 @@ export class Dashboard implements OnInit, OnDestroy {
 
   /** Checks whether a survey matches the selected category. */
   private matchesSelectedCategory(category: string | null): boolean {
-    return !this.selectedCategory ||
-      this.selectedCategory === 'All Surveys' ||
-      category === this.selectedCategory;
+    if (!this.selectedCategory || this.selectedCategory === 'All Surveys') return true;
+    return category === this.categoryValues[this.selectedCategory];
   }
 
   categoryDropdownOpen = false;
@@ -107,6 +106,15 @@ export class Dashboard implements OnInit, OnDestroy {
     'Lifestyle & Preferences',
     'Technology & Innovation',
   ];
+
+  private readonly categoryValues: Record<string, string> = {
+    'Team Activities': 'team-activities',
+    'Health & Wellness': 'health-wellness',
+    'Gaming & Entertainment': 'gaming-entertainment',
+    'Education & Learning': 'education-learning',
+    'Lifestyle & Preferences': 'lifestyle-preferences',
+    'Technology & Innovation': 'technology-innovation',
+  };
 
   /** Opens or closes the category dropdown. */
   toggleCategoryDropdown() {
