@@ -27,6 +27,18 @@ type ScrollbarMetrics = {
 const MOBILE_SCROLLBAR_BREAKPOINT = 680;
 const DESKTOP_SCROLLBAR_OFFSET = 60;
 const MIN_SCROLL_VALUE = 0;
+const MILLISECONDS_PER_SECOND = 1000;
+const SECONDS_PER_MINUTE = 60;
+const MINUTES_PER_HOUR = 60;
+const HOURS_PER_DAY = 24;
+const MILLISECONDS_PER_DAY =
+  MILLISECONDS_PER_SECOND * SECONDS_PER_MINUTE * MINUTES_PER_HOUR * HOURS_PER_DAY;
+const ENDING_SOON_DAYS = 7;
+const SURVEY_CARD_GAP = 8;
+const MIDNIGHT = 0;
+const NEXT_RENDER_DELAY_MS = 0;
+const CURRENT_OR_FUTURE_DAY = 0;
+const ONE_DAY = 1;
 
 @Component({
   selector: 'app-dashboard',
@@ -49,7 +61,7 @@ export class Dashboard implements OnInit, OnDestroy {
       setTimeout(() => {
         this.isLoading.set(false);
         this.updateScrollbarAfterRender();
-      }, 0);
+      }, NEXT_RENDER_DELAY_MS);
     }
   }
 
@@ -58,11 +70,11 @@ export class Dashboard implements OnInit, OnDestroy {
     const today = new Date();
     const end = new Date(endDate);
 
-    today.setHours(0, 0, 0, 0);
-    end.setHours(0, 0, 0, 0);
+    today.setHours(MIDNIGHT, MIDNIGHT, MIDNIGHT, MIDNIGHT);
+    end.setHours(MIDNIGHT, MIDNIGHT, MIDNIGHT, MIDNIGHT);
 
     return Math.ceil(
-      (end.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)
+      (end.getTime() - today.getTime()) / MILLISECONDS_PER_DAY
     );
   }
 
@@ -83,9 +95,12 @@ export class Dashboard implements OnInit, OnDestroy {
     const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
     const card = list.querySelector<HTMLElement>('.dashboard__survey-card');
     if (!delta || !card || list.scrollWidth <= list.clientWidth) return;
-    const distance = card.offsetWidth + 8;
+    const distance = card.offsetWidth + SURVEY_CARD_GAP;
     const maxScroll = list.scrollWidth - list.clientWidth;
-    const target = Math.max(0, Math.min(maxScroll, list.scrollLeft + Math.sign(delta) * distance));
+    const target = Math.max(
+      MIN_SCROLL_VALUE,
+      Math.min(maxScroll, list.scrollLeft + Math.sign(delta) * distance)
+    );
     if (target === list.scrollLeft) return;
     event.preventDefault();
     list.scrollTo({ left: target, behavior: 'smooth' });
@@ -95,7 +110,9 @@ export class Dashboard implements OnInit, OnDestroy {
   private isSurveyInSelectedTab(endDate: string | null): boolean {
     if (!endDate) return this.activeTab === 'active';
     const days = this.getDaysUntil(endDate);
-    return this.activeTab === 'active' ? days >= 0 : days < 0;
+    return this.activeTab === 'active'
+      ? days >= CURRENT_OR_FUTURE_DAY
+      : days < CURRENT_OR_FUTURE_DAY;
   }
 
   /** Checks whether a survey matches the selected category. */
@@ -154,7 +171,7 @@ export class Dashboard implements OnInit, OnDestroy {
 
       const days = this.getDaysUntil(survey.end_date);
 
-      return days >= 0 && days <= 7;
+      return days >= CURRENT_OR_FUTURE_DAY && days <= ENDING_SOON_DAYS;
     });
   }
 
@@ -164,8 +181,8 @@ export class Dashboard implements OnInit, OnDestroy {
 
 
   isDragging = false;
-  startY = 0;
-  startScrollTop = 0;
+  startY = MIN_SCROLL_VALUE;
+  startScrollTop = MIN_SCROLL_VALUE;
 
 
 
@@ -244,7 +261,7 @@ export class Dashboard implements OnInit, OnDestroy {
   ): void {
     const maxScroll = list.scrollHeight - list.clientHeight;
     const maxThumbTop = track.clientHeight - thumb.offsetHeight;
-    if (maxThumbTop <= 0 || maxScroll <= 0) return;
+    if (maxThumbTop <= MIN_SCROLL_VALUE || maxScroll <= MIN_SCROLL_VALUE) return;
     const delta = event.clientY - this.startY;
     list.scrollTop = this.startScrollTop + (delta / maxThumbTop) * maxScroll;
   }
@@ -292,9 +309,9 @@ export class Dashboard implements OnInit, OnDestroy {
   getEndDateLabel(endDate: string): string {
     const days = this.getDaysUntil(endDate);
 
-    if (days === 0) return 'Ends today';
-    if (days === 1) return 'Ends in 1 Day';
-    if (days > 1) return `Ends in ${days} Days`;
+    if (days === CURRENT_OR_FUTURE_DAY) return 'Ends today';
+    if (days === ONE_DAY) return `Ends in ${ONE_DAY} Day`;
+    if (days > ONE_DAY) return `Ends in ${days} Days`;
 
     return 'Survey ended';
   }
