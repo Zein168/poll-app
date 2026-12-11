@@ -110,7 +110,7 @@
         width: 100%;
         max-width: 640px;
         height: auto;
-        min-height: 820px;
+        min-height: 740px;
     }
 
     .survey-detail__results {
@@ -180,16 +180,30 @@
         font-size: 12px;
     }
 
-    .survey-detail__meta {
-        padding: 0px 4px;
-    }
 
-    .survey-detail__published-row {
-        padding: 40px 40px 0 4px;
-    }
+
 
     .survey-questions {
         padding: 0 16px;
+    }
+
+    .survey-answer label {
+        display: flex;
+        flex: 1;
+        align-items: center;
+        gap: 4px;
+        min-width: 0;
+    }
+
+    .survey-answer__letter {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+
+    .survey-answer__text {
+        min-width: 0;
+        white-space: normal;
+        overflow-wrap: anywhere;
     }
 }
 
