@@ -185,7 +185,7 @@
       aria-label="Create new survey"
       (click)="closeSurveyOverlay()"
     >
-      <div class="survey-overlay__content">
+      <div class="survey-overlay__content" (click)="$event.stopPropagation()">
         <app-new-survey
           (closeOverlay)="closeSurveyOverlay()"
           (surveySaved)="onSurveySaved()"
