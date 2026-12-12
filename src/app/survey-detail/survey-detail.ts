@@ -1,11 +1,13 @@
 import {
   Component,
   inject,
+  OnDestroy,
   OnInit,
   signal,
   WritableSignal,
 } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { type RealtimeChannel } from '@supabase/supabase-js';
 
 import { NewSurvey } from '../new-survey/new-survey';
 import { SurveyQuestion } from '../new-survey/survey.models';
@@ -51,7 +53,7 @@ type SelectedAnswers = Partial<Record<number, number[]>>;
   styleUrl: './survey-detail.scss',
 })
 
-export class SurveyDetail implements OnInit {
+export class SurveyDetail implements OnInit, OnDestroy {
   readonly supabase: Supabase = inject(Supabase);
   readonly route: ActivatedRoute = inject(ActivatedRoute);
   survey: WritableSignal<SurveyRecord | null> = signal<SurveyRecord | null>(null);
@@ -59,6 +61,7 @@ export class SurveyDetail implements OnInit {
   showResults: WritableSignal<boolean> = signal<boolean>(false);
   selectedAnswers: WritableSignal<SelectedAnswers> = signal<SelectedAnswers>({});
   showSurveyOverlay: boolean = false;
+  private responseChannel: RealtimeChannel | null = null;
 
   /** Reports whether the survey is inactive or its end date has passed. */
   get isSurveyClosed(): boolean {
@@ -115,8 +118,26 @@ export class SurveyDetail implements OnInit {
     await this.supabase.getQuestions(id);
     await this.supabase.getAnswersForSurvey(id);
     await this.supabase.getSurveyStatistics();
+    this.subscribeToLiveResults(id);
     const survey = await this.fetchSurvey(id);
     if (survey) this.survey.set(survey);
+  }
+
+  /** Subscribes to response changes and reloads the current survey statistics. */
+  private subscribeToLiveResults(surveyId: number): void {
+    const questionIds = this.supabase.questions().map(question => question.id);
+    this.responseChannel = this.supabase.listenToSurveyResponses(
+      surveyId,
+      questionIds,
+      () => { void this.supabase.getSurveyStatistics(); }
+    );
+  }
+
+  /** Removes the realtime subscription when the detail view is closed. */
+  ngOnDestroy(): void {
+    if (this.responseChannel) {
+      void this.supabase.supabase.removeChannel(this.responseChannel);
+    }
   }
 
   /** Fetches one survey record by ID, returning null when it cannot be loaded. */
