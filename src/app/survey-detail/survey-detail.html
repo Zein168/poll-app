@@ -91,7 +91,7 @@
                     updateSelectedAnswer(
                       question.id,
                       answer.id,
-                      $any($event.target).checked,
+                      $event,
                       question.allow_multiple_answers
                     )
                   "
@@ -128,6 +128,7 @@
   </section>
 
   <section class="survey-detail__results">
+    @let hasSurveyVotes = hasVotes();
     <button
       class="survey-results__toggle"
       type="button"
@@ -145,10 +146,10 @@
       class="survey-results__content"
       [class.is-collapsed]="!showResults()"
     >
-    <div class="survey-results__header" [class.has-votes]="hasVotes()">
+    <div class="survey-results__header" [class.has-votes]="hasSurveyVotes">
       <p class="survey-results__title">Survey results <span class="live">LIVE</span></p>
 
-      @if (!hasVotes()) {
+      @if (!hasSurveyVotes) {
         <p class="survey-results__description">
           <span class="survey-results__description-default">
             Results will be shown here after participants complete the survey.
@@ -163,7 +164,7 @@
     </div>
 
     <div class="survey-results">
-      @if (hasVotes()) {
+      @if (hasSurveyVotes) {
         @for (question of supabase.questions(); track question.id; let i = $index) {
           <div class="survey-results__question">
             <p>
@@ -175,18 +176,19 @@
               track answer.id;
               let i = $index
             ) {
+              @let answerPercentage = supabase.getAnswerPercentage(question.id, answer.id);
               <div class="survey-results__item">
                 <span>{{ ['A', 'B', 'C', 'D', 'E', 'F'][i] }}</span>
 
                 <div class="survey-results__bar">
                   <div
                     class="survey-results__bar-fill"
-                    [style.width.%]="supabase.getAnswerPercentage(question.id, answer.id)"
+                    [style.width.%]="answerPercentage"
                   ></div>
                 </div>
 
                 <span class="survey-results__percentage">
-                  {{ supabase.getAnswerPercentage(question.id, answer.id) }}%
+                  {{ answerPercentage }}%
                 </span>
               </div>
             }

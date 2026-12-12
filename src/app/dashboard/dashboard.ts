@@ -1,15 +1,19 @@
 import {
-  Component, OnDestroy, OnInit, inject,
-  ViewChild,
+  afterNextRender,
+  Component,
   ElementRef,
   HostListener,
+  inject,
   Injector,
-  afterNextRender,
-  signal
+  OnDestroy,
+  OnInit,
+  signal,
+  ViewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Supabase } from '../services/supabase';
+
 import { NewSurvey } from '../new-survey/new-survey';
+import { Supabase } from '../services/supabase';
 
 type ScrollElements = {
   list: HTMLDivElement;
@@ -17,18 +21,40 @@ type ScrollElements = {
   thumb: HTMLDivElement;
 };
 
+type DashboardSurvey = ReturnType<Supabase['surveys']>[number];
+
+type ScrollbarMetrics = {
+  thumbTop: number;
+  hasOverflow: boolean;
+};
+
+const MOBILE_SCROLLBAR_BREAKPOINT = 680;
+const DESKTOP_SCROLLBAR_OFFSET = 60;
+const MIN_SCROLL_VALUE = 0;
+const MILLISECONDS_PER_SECOND = 1000;
+const SECONDS_PER_MINUTE = 60;
+const MINUTES_PER_HOUR = 60;
+const HOURS_PER_DAY = 24;
+const MILLISECONDS_PER_DAY =
+  MILLISECONDS_PER_SECOND * SECONDS_PER_MINUTE * MINUTES_PER_HOUR * HOURS_PER_DAY;
+const ENDING_SOON_DAYS = 7;
+const SURVEY_CARD_GAP = 8;
+const MIDNIGHT = 0;
+const NEXT_RENDER_DELAY_MS = 0;
+const CURRENT_OR_FUTURE_DAY = 0;
+const ONE_DAY = 1;
+
 @Component({
   selector: 'app-dashboard',
   imports: [RouterLink, NewSurvey],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
-
 })
 
 export class Dashboard implements OnInit, OnDestroy {
-  private readonly supabase = inject(Supabase);
-  private readonly injector = inject(Injector);
-  isLoading = signal(true);
+  private readonly supabase: Supabase = inject(Supabase);
+  private readonly injector: Injector = inject(Injector);
+  readonly isLoading = signal<boolean>(true);
 
   /** Loads surveys, then schedules the first scrollbar measurement. */
   async ngOnInit(): Promise<void> {
@@ -38,7 +64,7 @@ export class Dashboard implements OnInit, OnDestroy {
       setTimeout(() => {
         this.isLoading.set(false);
         this.updateScrollbarAfterRender();
-      }, 0);
+      }, NEXT_RENDER_DELAY_MS);
     }
   }
 
@@ -47,18 +73,18 @@ export class Dashboard implements OnInit, OnDestroy {
     const today = new Date();
     const end = new Date(endDate);
 
-    today.setHours(0, 0, 0, 0);
-    end.setHours(0, 0, 0, 0);
+    today.setHours(MIDNIGHT, MIDNIGHT, MIDNIGHT, MIDNIGHT);
+    end.setHours(MIDNIGHT, MIDNIGHT, MIDNIGHT, MIDNIGHT);
 
     return Math.ceil(
-      (end.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)
+      (end.getTime() - today.getTime()) / MILLISECONDS_PER_DAY
     );
   }
 
   activeTab: 'active' | 'past' = 'active';
 
   /** Returns surveys matching the selected status tab and category. */
-  get filteredSurveys() {
+  get filteredSurveys(): DashboardSurvey[] {
     return this.supabase.surveys().filter(
       survey =>
         this.isSurveyInSelectedTab(survey.end_date) &&
@@ -69,22 +95,40 @@ export class Dashboard implements OnInit, OnDestroy {
   /** Maps mouse-wheel movement to horizontal scrolling in the card row. */
   scrollSurveyCards(event: WheelEvent): void {
     const list = event.currentTarget as HTMLElement;
-    const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
-    const card = list.querySelector<HTMLElement>('.dashboard__survey-card');
-    if (!delta || !card || list.scrollWidth <= list.clientWidth) return;
-    const distance = card.offsetWidth + 8;
-    const maxScroll = list.scrollWidth - list.clientWidth;
-    const target = Math.max(0, Math.min(maxScroll, list.scrollLeft + Math.sign(delta) * distance));
-    if (target === list.scrollLeft) return;
+    const delta = this.getWheelDelta(event);
+    const target = this.getSurveyCardScrollTarget(list, delta);
+    if (target === null) return;
     event.preventDefault();
     list.scrollTo({ left: target, behavior: 'smooth' });
+  }
+
+  /** Chooses the dominant horizontal or vertical wheel movement. */
+  private getWheelDelta(event: WheelEvent): number {
+    return Math.abs(event.deltaX) > Math.abs(event.deltaY)
+      ? event.deltaX
+      : event.deltaY;
+  }
+
+  /** Calculates the next horizontal position for the ending-soon cards. */
+  private getSurveyCardScrollTarget(list: HTMLElement, delta: number): number | null {
+    const card = list.querySelector<HTMLElement>('.dashboard__survey-card');
+    if (!delta || !card || list.scrollWidth <= list.clientWidth) return null;
+    const distance = card.offsetWidth + SURVEY_CARD_GAP;
+    const maxScroll = list.scrollWidth - list.clientWidth;
+    const target = Math.max(
+      MIN_SCROLL_VALUE,
+      Math.min(maxScroll, list.scrollLeft + Math.sign(delta) * distance)
+    );
+    return target === list.scrollLeft ? null : target;
   }
 
   /** Checks whether a survey belongs in the currently selected status tab. */
   private isSurveyInSelectedTab(endDate: string | null): boolean {
     if (!endDate) return this.activeTab === 'active';
     const days = this.getDaysUntil(endDate);
-    return this.activeTab === 'active' ? days >= 0 : days < 0;
+    return this.activeTab === 'active'
+      ? days >= CURRENT_OR_FUTURE_DAY
+      : days < CURRENT_OR_FUTURE_DAY;
   }
 
   /** Checks whether a survey matches the selected category. */
@@ -93,11 +137,11 @@ export class Dashboard implements OnInit, OnDestroy {
     return category === this.categoryValues[this.selectedCategory];
   }
 
-  categoryDropdownOpen = false;
+  categoryDropdownOpen: boolean = false;
 
-  selectedCategory = '';
+  selectedCategory: string = '';
 
-  readonly categories = [
+  readonly categories: string[] = [
     'All Surveys',
     'Team Activities',
     'Health & Wellness',
@@ -117,12 +161,12 @@ export class Dashboard implements OnInit, OnDestroy {
   };
 
   /** Opens or closes the category dropdown. */
-  toggleCategoryDropdown() {
+  toggleCategoryDropdown(): void {
     this.categoryDropdownOpen = !this.categoryDropdownOpen;
   }
 
   /** Selects a category and closes the dropdown. */
-  selectCategory(category: string) {
+  selectCategory(category: string): void {
     this.selectedCategory = category;
     this.categoryDropdownOpen = false;
     this.updateScrollbarAfterRender();
@@ -134,45 +178,62 @@ export class Dashboard implements OnInit, OnDestroy {
     this.updateScrollbarAfterRender();
   }
 
-  categoryDropdownHovered = false;
+  categoryDropdownHovered: boolean = false;
 
   /** Returns surveys whose end dates fall within the next seven days. */
-  get endingSoonSurveys() {
-    return this.supabase.surveys().filter((survey) => {
-      if (!survey.end_date) return false;
+  get endingSoonSurveys(): DashboardSurvey[] {
+    return this.supabase.surveys()
+      .filter(survey => this.isEndingSoonSurvey(survey))
+      .sort((first, second) => first.end_date.localeCompare(second.end_date));
+  }
 
-      const days = this.getDaysUntil(survey.end_date);
-
-      return days >= 0 && days <= 7;
-    });
+  /** Checks whether a survey has an end date within the next seven days. */
+  private isEndingSoonSurvey(
+    survey: DashboardSurvey
+  ): survey is DashboardSurvey & { end_date: string } {
+    if (!survey.end_date) return false;
+    const days = this.getDaysUntil(survey.end_date);
+    return days >= CURRENT_OR_FUTURE_DAY && days <= ENDING_SOON_DAYS;
   }
 
   @ViewChild('surveyList') surveyList?: ElementRef<HTMLDivElement>;
   @ViewChild('scrollTrack') scrollTrack?: ElementRef<HTMLDivElement>;
   @ViewChild('scrollThumb') scrollThumb?: ElementRef<HTMLDivElement>;
 
-
-  isDragging = false;
-  startY = 0;
-  startScrollTop = 0;
-
-
+  isDragging: boolean = false;
+  startY: number = MIN_SCROLL_VALUE;
+  startScrollTop: number = MIN_SCROLL_VALUE;
 
   /** Updates scrollbar position and visibility from the list dimensions. */
-  updateScrollbar() {
-    if (!this.surveyList || !this.scrollTrack || !this.scrollThumb) return;
-    const list = this.surveyList.nativeElement;
-    const track = this.scrollTrack.nativeElement;
-    const maxScroll = list.scrollHeight - list.clientHeight;
-    const thumbHeight = this.scrollThumb.nativeElement.offsetHeight;
-    const maxThumbTop = track.clientHeight - thumbHeight;
-    const topOffset = window.innerWidth <= 680 ? 0 : 60;
+  updateScrollbar(): void {
+    const elements = this.getScrollElements();
+    if (!elements) return;
+    const metrics = this.getScrollbarMetrics(elements);
+    this.applyScrollbarMetrics(elements, metrics);
+  }
 
-    const thumbTop = maxScroll > 0
+  /** Calculates the thumb position and overflow state from the list dimensions. */
+  private getScrollbarMetrics({ list, track, thumb }: ScrollElements): ScrollbarMetrics {
+    const maxScroll = list.scrollHeight - list.clientHeight;
+    const maxThumbTop = track.clientHeight - thumb.offsetHeight;
+    const topOffset = this.getScrollbarTopOffset();
+    const thumbTop = maxScroll > MIN_SCROLL_VALUE
       ? (list.scrollTop / maxScroll) * maxThumbTop + topOffset
       : topOffset;
-    this.scrollThumb.nativeElement.style.top = `${thumbTop}px`;
-    track.style.visibility = maxScroll > 0 ? 'visible' : 'hidden';
+    return { thumbTop, hasOverflow: maxScroll > MIN_SCROLL_VALUE };
+  }
+
+  /** Returns the top offset used by the custom scrollbar at this viewport width. */
+  private getScrollbarTopOffset(): number {
+    return window.innerWidth <= MOBILE_SCROLLBAR_BREAKPOINT
+      ? MIN_SCROLL_VALUE
+      : DESKTOP_SCROLLBAR_OFFSET;
+  }
+
+  /** Applies calculated scrollbar metrics to the custom scrollbar elements. */
+  private applyScrollbarMetrics(elements: ScrollElements, metrics: ScrollbarMetrics): void {
+    elements.thumb.style.top = `${metrics.thumbTop}px`;
+    elements.track.style.visibility = metrics.hasOverflow ? 'visible' : 'hidden';
   }
 
   /** Recalculates the scrollbar thumb after the viewport is resized. */
@@ -182,7 +243,7 @@ export class Dashboard implements OnInit, OnDestroy {
   }
 
   /** Starts dragging the scrollbar thumb and stores the initial pointer state. */
-  startDragging(event: PointerEvent) {
+  startDragging(event: PointerEvent): void {
     if (!this.surveyList) return;
 
     this.isDragging = true;
@@ -218,27 +279,27 @@ export class Dashboard implements OnInit, OnDestroy {
   ): void {
     const maxScroll = list.scrollHeight - list.clientHeight;
     const maxThumbTop = track.clientHeight - thumb.offsetHeight;
-    if (maxThumbTop <= 0 || maxScroll <= 0) return;
+    if (maxThumbTop <= MIN_SCROLL_VALUE || maxScroll <= MIN_SCROLL_VALUE) return;
     const delta = event.clientY - this.startY;
     list.scrollTop = this.startScrollTop + (delta / maxThumbTop) * maxScroll;
   }
 
   /** Clears the active dragging state. */
   @HostListener('document:pointerup')
-  stopDragging() {
+  stopDragging(): void {
     this.isDragging = false;
   }
 
-  showSurveyOverlay = false;
+  showSurveyOverlay: boolean = false;
 
   /** Opens the new-survey dialog. */
-  openSurveyOverlay() {
+  openSurveyOverlay(): void {
     document.body.style.overflow = 'hidden';
     this.showSurveyOverlay = true;
   }
 
   /** Closes the new-survey dialog. */
-  closeSurveyOverlay() {
+  closeSurveyOverlay(): void {
     this.showSurveyOverlay = false;
     document.body.style.removeProperty('overflow');
   }
@@ -257,7 +318,7 @@ export class Dashboard implements OnInit, OnDestroy {
   }
 
   /** Reloads surveys after publishing and refreshes the scrollbar afterward. */
-  async onSurveySaved() {
+  async onSurveySaved(): Promise<void> {
     await this.supabase.getSurveys();
     this.updateScrollbarAfterRender();
   }
@@ -266,11 +327,18 @@ export class Dashboard implements OnInit, OnDestroy {
   getEndDateLabel(endDate: string): string {
     const days = this.getDaysUntil(endDate);
 
-    if (days === 0) return 'Ends today';
-    if (days === 1) return 'Ends in 1 Day';
-    if (days > 1) return `Ends in ${days} Days`;
+    if (days === CURRENT_OR_FUTURE_DAY) return 'Ends today';
+    if (days === ONE_DAY) return `Ends in ${ONE_DAY} Day`;
+    if (days > ONE_DAY) return `Ends in ${days} Days`;
 
     return 'Survey ended';
+  }
+
+  /** Returns the display label matching a stored category value. */
+  formatCategory(category: string | null): string {
+    if (!category) return '';
+    return Object.entries(this.categoryValues)
+      .find(([, value]) => value === category)?.[0] ?? category;
   }
 
   /** Closes the survey overlay when the Escape key is pressed. */

@@ -49,7 +49,7 @@
         <div class="dashboard__survey-list" (wheel)="scrollSurveyCards($event)">
           @for (survey of endingSoonSurveys; track survey.id) {
             <a class="dashboard__survey-card" [routerLink]="['/survey', survey.id]">
-              <p class="dashboard__survey-card__categories">{{ survey.categories }}</p>
+              <p class="dashboard__survey-card__categories">{{ formatCategory(survey.categories) }}</p>
               <p class="dashboard__survey-card__title">{{ survey.title }}</p>
               @if (survey.end_date) {
                 <p class="dashboard__survey-card__date">
@@ -137,25 +137,14 @@
         <div class="dashboard__all-surveys-list" #surveyList (scroll)="updateScrollbar()">
           @for (survey of filteredSurveys; track survey.id) {
             <a class="dashboard__all-survey-card" [routerLink]="['/survey', survey.id]">
-              <h4 class="dashboard__all-survey-card-title">
-                {{ survey.categories }}
-              </h4>
-
-              <p class="dashboard__all-survey-card-description">
-                {{ survey.description }}
+              <p class="dashboard__all-survey-card-category">
+                {{ formatCategory(survey.categories) }}
               </p>
+              <h4 class="dashboard__all-survey-card-title">{{ survey.title }}</h4>
 
               @if (survey.end_date) {
                 <p class="dashboard__all-survey-card-date">
-                  @if (getDaysUntil(survey.end_date) === 0) {
-                    Ends today
-                  } @else if (getDaysUntil(survey.end_date) === 1) {
-                    Ends in 1 Day
-                  } @else if (getDaysUntil(survey.end_date) > 1) {
-                    Ends in {{ getDaysUntil(survey.end_date) }} Day
-                  } @else {
-                    Survey ended
-                  }
+                  {{ getEndDateLabel(survey.end_date) }}
                 </p>
               }
             </a>
@@ -164,7 +153,7 @@
           }
         </div>
         @if (filteredSurveys.length > 0) {
-          <div class="dashboard__scroll-track" #scrollTrack style="visibility: hidden">
+          <div class="dashboard__scroll-track" #scrollTrack>
             <div
               class="dashboard__scroll-thumb"
               #scrollThumb
@@ -185,7 +174,7 @@
       aria-label="Create new survey"
       (click)="closeSurveyOverlay()"
     >
-      <div class="survey-overlay__content">
+      <div class="survey-overlay__content" (click)="$event.stopPropagation()">
         <app-new-survey
           (closeOverlay)="closeSurveyOverlay()"
           (surveySaved)="onSurveySaved()"

@@ -1,10 +1,7 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, signal, WritableSignal } from '@angular/core';
 
 import { Supabase } from '../services/supabase';
-import { SurveyQuestion } from './survey.models';
-import { formatDateInput, isEndDateValid } from './survey-date';
-import { saveSurvey } from './survey-publish';
-import { validateSurvey as validateSurveyData } from './survey-validation';
+
 import {
   addAnswer,
   addQuestion,
@@ -16,38 +13,54 @@ import {
   updateMultipleAnswers,
   updateQuestion,
 } from './new-survey-logic';
+import { SurveyQuestion } from './survey.models';
+import { formatDateInput, isEndDateValid } from './survey-date';
+import { saveSurvey } from './survey-publish';
+import { validateSurvey as validateSurveyData } from './survey-validation';
+
+const FIRST_QUESTION_ID = 1;
+const NEXT_QUESTION_ID = 2;
+const FIRST_ANSWER_ID = 1;
+const SECOND_ANSWER_ID = 2;
+const NEXT_ANSWER_ID = 3;
+const INITIAL_ANSWER_COUNT = 2;
+
+type SurveyCategory = {
+  value: string;
+  label: string;
+};
 
 @Injectable()
 export class SurveyFormState {
-  endDateDisplay = signal('');
-  endDateError = signal(false);
-  questionErrors = signal<number[]>([]);
-  answerErrors = signal<number[]>([]);
-  surveyTitle = signal('');
-  surveyTitleError = signal(false);
-  description = signal('');
-  endDate = signal('');
-  category = signal('');
-  questions = signal<SurveyQuestion[]>([
+  endDateDisplay: WritableSignal<string> = signal<string>('');
+  endDateError: WritableSignal<boolean> = signal<boolean>(false);
+  categoryError: WritableSignal<boolean> = signal<boolean>(false);
+  questionErrors: WritableSignal<number[]> = signal<number[]>([]);
+  answerErrors: WritableSignal<number[]> = signal<number[]>([]);
+  surveyTitle: WritableSignal<string> = signal<string>('');
+  surveyTitleError: WritableSignal<boolean> = signal<boolean>(false);
+  description: WritableSignal<string> = signal<string>('');
+  endDate: WritableSignal<string> = signal<string>('');
+  category: WritableSignal<string> = signal<string>('');
+  questions: WritableSignal<SurveyQuestion[]> = signal<SurveyQuestion[]>([
     {
-      id: 1,
+      id: FIRST_QUESTION_ID,
       text: '',
       allowMultipleAnswers: false,
       answers: [
-        { id: 1, text: '' },
-        { id: 2, text: '' },
+        { id: FIRST_ANSWER_ID, text: '' },
+        { id: SECOND_ANSWER_ID, text: '' },
       ],
     },
   ]);
 
-  private nextQuestionId = 2;
-  private nextAnswerId = 3;
+  private nextQuestionId: number = NEXT_QUESTION_ID;
+  private nextAnswerId: number = NEXT_ANSWER_ID;
 
-  categoryDropdownOpen = false;
-  categoryDropdownHovered = false;
+  categoryDropdownOpen: boolean = false;
+  categoryDropdownHovered: boolean = false;
 
-  categories = [
-    { value: 'all-survey', label: 'All Survey' },
+  readonly categories: SurveyCategory[] = [
     { value: 'team-activities', label: 'Team Activities' },
     { value: 'health-wellness', label: 'Health & Wellness' },
     { value: 'gaming-entertainment', label: 'Gaming & Entertainment' },
@@ -74,13 +87,15 @@ export class SurveyFormState {
     this.endDateError.set(false);
   }
 
-  /** Validates survey fields and the optional end date before publishing. */
+  /** Validates required survey fields and the optional end date before publishing. */
   validateForPublish(): boolean {
     const isSurveyValid = this.validateSurveyFields();
+    const isCategoryValid = !!this.category().trim();
     const isDateValid = isEndDateValid(this.endDate());
+    this.categoryError.set(!isCategoryValid);
     this.endDateError.set(!isDateValid);
 
-    return isSurveyValid && isDateValid;
+    return isSurveyValid && isCategoryValid && isDateValid;
   }
 
   /** Validates title, question, and answer fields and updates their errors. */
@@ -114,6 +129,7 @@ export class SurveyFormState {
   /** Selects a category and closes the dropdown. */
   selectCategory(value: string): void {
     this.category.set(value);
+    this.categoryError.set(false);
     this.categoryDropdownOpen = false;
   }
 
@@ -150,7 +166,7 @@ export class SurveyFormState {
       { value: this.nextAnswerId }
     );
     this.nextQuestionId++;
-    this.nextAnswerId += 2;
+    this.nextAnswerId += INITIAL_ANSWER_COUNT;
   }
 
   /** Updates the text of the specified question. */

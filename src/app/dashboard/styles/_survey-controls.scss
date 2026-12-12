@@ -113,11 +113,12 @@
 
 .dashboard__scroll-track {
   position: absolute;
+  visibility: hidden;
   right: -12px;
   top: 30px;
   bottom: 20px;
   width: 4px;
-  height: 380px;
+  height: 360px;
 }
 
 .dashboard__scroll-thumb {

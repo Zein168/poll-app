@@ -1,5 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import { createClient } from '@supabase/supabase-js'
+import { createClient, type RealtimeChannel } from '@supabase/supabase-js'
 
 @Injectable({
   providedIn: 'root',
@@ -118,6 +118,45 @@ export class Supabase {
     }
 
     this.statistics.set(data ?? []);
+  }
+
+  /** Subscribes to new response rows for the selected survey questions. */
+  listenToSurveyResponses(
+    surveyId: number,
+    questionIds: number[],
+    onChange: () => void
+  ): RealtimeChannel | null {
+    if (questionIds.length === 0) return null;
+    return this.subscribeToResponseChannel(surveyId, questionIds, onChange);
+  }
+
+  /** Creates the survey channel and refreshes statistics after it connects. */
+  private subscribeToResponseChannel(
+    surveyId: number,
+    questionIds: number[],
+    onChange: () => void
+  ): RealtimeChannel {
+    const channel = this.supabase.channel(`survey-responses-${surveyId}`);
+    questionIds.forEach(questionId =>
+      this.addResponseListener(channel, questionId, onChange)
+    );
+    return channel.subscribe(status => {
+      if (status === 'SUBSCRIBED') onChange();
+    });
+  }
+
+  /** Adds an insert listener for one question's responses. */
+  private addResponseListener(
+    channel: RealtimeChannel,
+    questionId: number,
+    onChange: () => void
+  ): void {
+    channel.on('postgres_changes', {
+      event: 'INSERT',
+      schema: 'public',
+      table: 'responses',
+      filter: `question_id=eq.${questionId}`,
+    }, onChange);
   }
 
   getTotalVotes(questionId: number): number {

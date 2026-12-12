@@ -1,14 +1,20 @@
 import { WritableSignal } from '@angular/core';
+
 import { SurveyAnswer, SurveyQuestion } from './survey.models';
 
 type IdCounter = { value: number };
+
+const MAX_ANSWER_COUNT = 6;
+const INITIAL_ANSWER_COUNT = 2;
+const FIRST_QUESTION_INDEX = 0;
+const FIRST_OPTIONAL_ANSWER_INDEX = 2;
 
 /** Removes characters that are not letters or whitespace from a survey title. */
 export function sanitizeSurveyTitle(value: string): string {
   return value.replace(/[^\p{L}\s]/gu, '');
 }
 
-/** Adds a blank answer to the selected question when fewer than six exist. */
+/** Adds a blank answer to the selected question if it is below the limit. */
 export function addAnswer(
   questions: WritableSignal<SurveyQuestion[]>,
   questionId: number,
@@ -21,7 +27,7 @@ export function addAnswer(
 
 /** Returns the question with a new answer when the answer limit allows it. */
 function appendAnswer(question: SurveyQuestion, nextAnswerId: IdCounter): SurveyQuestion {
-  if (question.answers.length >= 6) return question;
+  if (question.answers.length >= MAX_ANSWER_COUNT) return question;
   return { ...question, answers: [...question.answers, createAnswer(nextAnswerId)] };
 }
 
@@ -30,13 +36,16 @@ function createAnswer(nextAnswerId: IdCounter): SurveyAnswer {
   return { id: nextAnswerId.value++, text: '' };
 }
 
-/** Appends a blank question with two blank answers to the form. */
+/** Appends a blank question with the required initial answers to the form. */
 export function addQuestion(
   questions: WritableSignal<SurveyQuestion[]>,
   nextQuestionId: IdCounter,
   nextAnswerId: IdCounter
 ): void {
-  questions.update(current => [...current, createQuestion(nextQuestionId, nextAnswerId)]);
+  questions.update(current => [
+    ...current,
+    createQuestion(nextQuestionId, nextAnswerId),
+  ]);
 }
 
 /** Creates a blank question and assigns IDs to it and its initial answers. */
@@ -48,7 +57,10 @@ function createQuestion(
     id: nextQuestionId.value++,
     text: '',
     allowMultipleAnswers: false,
-    answers: [createAnswer(nextAnswerId), createAnswer(nextAnswerId)],
+    answers: Array.from(
+      { length: INITIAL_ANSWER_COUNT },
+      () => createAnswer(nextAnswerId)
+    ),
   };
 }
 
@@ -82,24 +94,34 @@ export function clearOrDeleteAnswer(
   answerId: number
 ): boolean {
   const shouldDelete = shouldRemoveAnswer(questions, questionId, answerId);
-  questions.update(current => current.map(question => question.id === questionId
-    ? updateQuestionAnswers(question, answerId, shouldDelete) : question
+  questions.update(current => current.map(question =>
+    question.id === questionId
+      ? updateQuestionAnswers(question, answerId, shouldDelete)
+      : question
   ));
   return shouldDelete;
 }
 
 /** Checks whether an empty answer after A and B should be removed. */
 function shouldRemoveAnswer(
-  questions: WritableSignal<SurveyQuestion[]>, questionId: number, answerId: number
+  questions: WritableSignal<SurveyQuestion[]>,
+  questionId: number,
+  answerId: number
 ): boolean {
-  return questions().some(question => question.id === questionId &&
-    question.answers.some((answer, index) => answer.id === answerId && index >= 2 && !answer.text.trim())
+  return questions().some(question =>
+    question.id === questionId && question.answers.some((answer, index) =>
+      answer.id === answerId &&
+      index >= FIRST_OPTIONAL_ANSWER_INDEX &&
+      !answer.text.trim()
+    )
   );
 }
 
 /** Removes one answer or clears its text according to the requested action. */
 function updateQuestionAnswers(
-  question: SurveyQuestion, answerId: number, shouldDelete: boolean
+  question: SurveyQuestion,
+  answerId: number,
+  shouldDelete: boolean
 ): SurveyQuestion {
   const answers = shouldDelete
     ? question.answers.filter(answer => answer.id !== answerId)
@@ -115,11 +137,18 @@ function updateQuestionAnswer(
   text: string
 ): SurveyQuestion {
   if (question.id !== questionId) return question;
-  return { ...question, answers: question.answers.map(answer => updateAnswerText(answer, answerId, text)) };
+  return {
+    ...question,
+    answers: question.answers.map(answer => updateAnswerText(answer, answerId, text)),
+  };
 }
 
 /** Returns the answer with updated text when its ID matches. */
-function updateAnswerText(answer: SurveyAnswer, answerId: number, text: string): SurveyAnswer {
+function updateAnswerText(
+  answer: SurveyAnswer,
+  answerId: number,
+  text: string
+): SurveyAnswer {
   return answer.id === answerId ? { ...answer, text } : answer;
 }
 
@@ -130,7 +159,9 @@ export function updateMultipleAnswers(
   checked: boolean
 ): void {
   questions.update(current => current.map(question =>
-    question.id === questionId ? { ...question, allowMultipleAnswers: checked } : question
+    question.id === questionId
+      ? { ...question, allowMultipleAnswers: checked }
+      : question
   ));
 }
 
@@ -140,7 +171,7 @@ export function deleteQuestion(
   questionId: number,
   index: number
 ): void {
-  questions.update(current => index === 0
+  questions.update(current => index === FIRST_QUESTION_INDEX
     ? current
     : current.filter(question => question.id !== questionId)
   );
@@ -155,7 +186,10 @@ export function clearQuestion(
 }
 
 /** Clears question content only when the question ID matches. */
-function clearQuestionContent(question: SurveyQuestion, questionId: number): SurveyQuestion {
+function clearQuestionContent(
+  question: SurveyQuestion,
+  questionId: number
+): SurveyQuestion {
   if (question.id !== questionId) return question;
   return { ...question, text: '', answers: question.answers.map(clearAnswer) };
 }
