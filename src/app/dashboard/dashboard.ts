@@ -182,13 +182,18 @@ export class Dashboard implements OnInit, OnDestroy {
 
   /** Returns surveys whose end dates fall within the next seven days. */
   get endingSoonSurveys(): DashboardSurvey[] {
-    return this.supabase.surveys().filter((survey) => {
-      if (!survey.end_date) return false;
+    return this.supabase.surveys()
+      .filter(survey => this.isEndingSoonSurvey(survey))
+      .sort((first, second) => first.end_date.localeCompare(second.end_date));
+  }
 
-      const days = this.getDaysUntil(survey.end_date);
-
-      return days >= CURRENT_OR_FUTURE_DAY && days <= ENDING_SOON_DAYS;
-    });
+  /** Checks whether a survey has an end date within the next seven days. */
+  private isEndingSoonSurvey(
+    survey: DashboardSurvey
+  ): survey is DashboardSurvey & { end_date: string } {
+    if (!survey.end_date) return false;
+    const days = this.getDaysUntil(survey.end_date);
+    return days >= CURRENT_OR_FUTURE_DAY && days <= ENDING_SOON_DAYS;
   }
 
   @ViewChild('surveyList') surveyList?: ElementRef<HTMLDivElement>;
