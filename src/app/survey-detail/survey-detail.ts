@@ -138,9 +138,11 @@ export class SurveyDetail implements OnInit {
   updateSelectedAnswer(
     questionId: number,
     answerId: number,
-    checked: boolean,
+    event: Event,
     allowMultiple: boolean
   ): void {
+    if (!(event.target instanceof HTMLInputElement)) return;
+    const checked = event.target.checked;
     this.selectedAnswers.update(selected =>
       this.getUpdatedAnswers(selected, questionId, answerId, checked, allowMultiple)
     );
