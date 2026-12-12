@@ -42,6 +42,7 @@ type ResponseInsert = {
 };
 
 type QuestionReference = Pick<SurveyQuestion, 'id'>;
+type SelectedAnswers = Partial<Record<number, number[]>>;
 
 @Component({
   selector: 'app-survey-detail',
@@ -56,8 +57,7 @@ export class SurveyDetail implements OnInit {
   survey: WritableSignal<SurveyRecord | null> = signal<SurveyRecord | null>(null);
   isLoading: WritableSignal<boolean> = signal<boolean>(true);
   showResults: WritableSignal<boolean> = signal<boolean>(false);
-  selectedAnswers: WritableSignal<Record<number, number[]>> =
-    signal<Record<number, number[]>>({});
+  selectedAnswers: WritableSignal<SelectedAnswers> = signal<SelectedAnswers>({});
   showSurveyOverlay: boolean = false;
 
   /** Reports whether the survey is inactive or its end date has passed. */
@@ -150,12 +150,12 @@ export class SurveyDetail implements OnInit {
 
   /** Returns the updated answer selections for one question. */
   private getUpdatedAnswers(
-    selected: Record<number, number[]>,
+    selected: SelectedAnswers,
     questionId: number,
     answerId: number,
     checked: boolean,
     allowMultiple: boolean
-  ): Record<number, number[]> {
+  ): SelectedAnswers {
     const currentAnswers = selected[questionId] ?? [];
     const nextAnswers = this.getNextSelectedAnswers(currentAnswers, answerId, checked, allowMultiple);
     return { ...selected, [questionId]: nextAnswers };
@@ -250,7 +250,7 @@ export class SurveyDetail implements OnInit {
   /** Builds database response rows from the selected answers. */
   createResponseData(
     questions: QuestionReference[],
-    selected: Record<number, number[]>
+    selected: SelectedAnswers
   ): ResponseInsert[] {
     return questions.flatMap(question =>
       (selected[Number(question.id)] ?? []).map(answerId => ({
@@ -267,7 +267,8 @@ export class SurveyDetail implements OnInit {
     const selected = this.selectedAnswers();
 
     return questions.every(
-      question => selected[question.id]?.length >= MINIMUM_SELECTED_ANSWERS
+      question =>
+        (selected[question.id]?.length ?? NO_VOTES) >= MINIMUM_SELECTED_ANSWERS
     );
   }
 }
