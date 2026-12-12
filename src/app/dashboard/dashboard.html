@@ -137,13 +137,10 @@
         <div class="dashboard__all-surveys-list" #surveyList (scroll)="updateScrollbar()">
           @for (survey of filteredSurveys; track survey.id) {
             <a class="dashboard__all-survey-card" [routerLink]="['/survey', survey.id]">
-              <h4 class="dashboard__all-survey-card-title">
+              <p class="dashboard__all-survey-card-category">
                 {{ formatCategory(survey.categories) }}
-              </h4>
-
-              <p class="dashboard__all-survey-card-description">
-                {{ survey.description }}
               </p>
+              <h4 class="dashboard__all-survey-card-title">{{ survey.title }}</h4>
 
               @if (survey.end_date) {
                 <p class="dashboard__all-survey-card-date">
