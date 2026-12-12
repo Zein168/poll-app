@@ -124,7 +124,7 @@
 .new-survey__category-required {
   display: inline-block;
   color: #EE9236;
-  transform: translate(4px, -1px);
+  transform: translate(4px, 4px);
 }
 
 
@@ -169,6 +169,12 @@
   margin-top: -6px;
   padding-left: 20px;
   font-family: 'Mulish', sans-serif
+}
+
+.new-survey__category-error {
+  color: #EE9236;
+  font-family: 'Nerko One', cursive;
+  font-size: 14px;
 }
 
 .new-survey__date-label {

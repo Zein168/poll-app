@@ -61,7 +61,6 @@ export class SurveyFormState {
   categoryDropdownHovered: boolean = false;
 
   readonly categories: SurveyCategory[] = [
-    { value: 'all-survey', label: 'All Survey' },
     { value: 'team-activities', label: 'Team Activities' },
     { value: 'health-wellness', label: 'Health & Wellness' },
     { value: 'gaming-entertainment', label: 'Gaming & Entertainment' },

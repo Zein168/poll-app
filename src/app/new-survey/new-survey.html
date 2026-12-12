@@ -138,12 +138,6 @@
                       />
                     </button>
 
-                    @if (form.categoryError()) {
-                      <span class="visually-hidden" id="category-error">
-                        Please choose a category.
-                      </span>
-                    }
-
                     @if (form.categoryDropdownOpen) {
                       <div class="new-survey__category-options" id="new-survey-category-options">
                         @for (item of form.categories; track item.value) {
@@ -157,7 +151,14 @@
                         }
                       </div>
                     }
-                    @if (form.category()) {
+                    @if (form.categoryError()) {
+                      <p
+                        class="new-survey__selected-category new-survey__category-error"
+                        id="category-error"
+                      >
+                        Please enter survey category
+                      </p>
+                    } @else if (form.category()) {
                       <p class="new-survey__selected-category">
                         {{ form.getSelectedCategoryLabel() }}
                       </p>
