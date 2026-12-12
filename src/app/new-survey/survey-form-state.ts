@@ -34,6 +34,7 @@ type SurveyCategory = {
 export class SurveyFormState {
   endDateDisplay: WritableSignal<string> = signal<string>('');
   endDateError: WritableSignal<boolean> = signal<boolean>(false);
+  categoryError: WritableSignal<boolean> = signal<boolean>(false);
   questionErrors: WritableSignal<number[]> = signal<number[]>([]);
   answerErrors: WritableSignal<number[]> = signal<number[]>([]);
   surveyTitle: WritableSignal<string> = signal<string>('');
@@ -87,13 +88,15 @@ export class SurveyFormState {
     this.endDateError.set(false);
   }
 
-  /** Validates survey fields and the optional end date before publishing. */
+  /** Validates required survey fields and the optional end date before publishing. */
   validateForPublish(): boolean {
     const isSurveyValid = this.validateSurveyFields();
+    const isCategoryValid = !!this.category().trim();
     const isDateValid = isEndDateValid(this.endDate());
+    this.categoryError.set(!isCategoryValid);
     this.endDateError.set(!isDateValid);
 
-    return isSurveyValid && isDateValid;
+    return isSurveyValid && isCategoryValid && isDateValid;
   }
 
   /** Validates title, question, and answer fields and updates their errors. */
@@ -127,6 +130,7 @@ export class SurveyFormState {
   /** Selects a category and closes the dropdown. */
   selectCategory(value: string): void {
     this.category.set(value);
+    this.categoryError.set(false);
     this.categoryDropdownOpen = false;
   }
 

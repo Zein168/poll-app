@@ -113,8 +113,15 @@
                       aria-controls="new-survey-category-options"
                       (mouseenter)="form.categoryDropdownHovered = true"
                       (mouseleave)="form.categoryDropdownHovered = false"
+                      [attr.aria-invalid]="form.categoryError() ? 'true' : null"
+                      [attr.aria-describedby]="form.categoryError() ? 'category-error' : null"
                     >
-                      <span>Choose category</span>
+                      <span>
+                        Choose category
+                        @if (form.categoryError()) {
+                          <span class="new-survey__category-required" aria-hidden="true">*</span>
+                        }
+                      </span>
 
                       <img
                         [src]="
@@ -130,6 +137,12 @@
                         class="new-survey__category-arrow"
                       />
                     </button>
+
+                    @if (form.categoryError()) {
+                      <span class="visually-hidden" id="category-error">
+                        Please choose a category.
+                      </span>
+                    }
 
                     @if (form.categoryDropdownOpen) {
                       <div class="new-survey__category-options" id="new-survey-category-options">
