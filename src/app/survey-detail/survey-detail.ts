@@ -27,6 +27,7 @@ const ISO_DATE_TIME_SEPARATOR = 'T';
 const DATABASE_DATE_SEPARATOR = '-';
 const DISPLAY_DATE_SEPARATOR = '.';
 const CATEGORY_SEPARATOR_PATTERN = /[-&]/;
+const SUBMITTED_SURVEY_STORAGE_PREFIX = 'poll-app:submitted-survey:';
 
 type SurveyRecord = {
   id: number;
@@ -61,6 +62,7 @@ export class SurveyDetail implements OnInit, OnDestroy {
   isLoading: WritableSignal<boolean> = signal<boolean>(true);
   showResults: WritableSignal<boolean> = signal<boolean>(false);
   selectedAnswers: WritableSignal<SelectedAnswers> = signal<SelectedAnswers>({});
+  hasSubmittedResponse: boolean = false;
   showSurveyOverlay: boolean = false;
   private responseChannel: RealtimeChannel | null = null;
 
@@ -96,6 +98,7 @@ export class SurveyDetail implements OnInit, OnDestroy {
     }
     try {
       await this.loadSurveyData(surveyId);
+      this.restoreSubmittedResponse(surveyId);
     } finally {
       this.scheduleLoadingReset();
     }
@@ -107,6 +110,58 @@ export class SurveyDetail implements OnInit, OnDestroy {
     return Number.isInteger(surveyId) && surveyId >= MINIMUM_VALID_SURVEY_ID
       ? surveyId
       : null;
+  }
+
+  /** Restores this browser's saved answer selection for the survey. */
+  private restoreSubmittedResponse(surveyId: number): void {
+    const savedAnswers = this.readSubmittedAnswers(surveyId);
+    if (!savedAnswers) return;
+    this.selectedAnswers.set(savedAnswers);
+    this.hasSubmittedResponse = true;
+    this.showResults.set(true);
+  }
+
+  /** Reads a valid submitted answer map from local storage. */
+  private readSubmittedAnswers(surveyId: number): SelectedAnswers | null {
+    if (typeof window === 'undefined') return null;
+    try {
+      const saved = window.localStorage.getItem(this.getStorageKey(surveyId));
+      const parsed: unknown = saved ? JSON.parse(saved) : null;
+      return this.isSelectedAnswers(parsed) ? parsed : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Checks the stored JSON shape without using an unsafe type cast. */
+  private isSelectedAnswers(value: unknown): value is SelectedAnswers {
+    if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
+    const storedAnswers = Object.values(value as Record<string, unknown>);
+    return storedAnswers.length > NO_VOTES && storedAnswers.every(
+      answers => this.isAnswerIdList(answers)
+    );
+  }
+
+  /** Checks whether a stored value is a list of numeric answer IDs. */
+  private isAnswerIdList(value: unknown): value is number[] {
+    return Array.isArray(value) && value.every((id: unknown) => typeof id === 'number');
+  }
+
+  /** Builds the per-survey local-storage key. */
+  private getStorageKey(surveyId: number): string {
+    return `${SUBMITTED_SURVEY_STORAGE_PREFIX}${surveyId}`;
+  }
+
+  /** Saves the submitted answer selection in this browser. */
+  private storeSubmittedAnswers(): void {
+    const surveyId = this.survey()?.id;
+    if (surveyId === undefined || typeof window === 'undefined') return;
+    try {
+      const storageKey = this.getStorageKey(surveyId);
+      const answerMap = JSON.stringify(this.selectedAnswers());
+      window.localStorage.setItem(storageKey, answerMap);
+    } catch {
+    }
   }
 
   /** Clears the loading state after the current view update. */
@@ -163,7 +218,7 @@ export class SurveyDetail implements OnInit, OnDestroy {
     event: Event,
     allowMultiple: boolean
   ): void {
-    if (!(event.target instanceof HTMLInputElement)) return;
+    if (this.hasSubmittedResponse || !(event.target instanceof HTMLInputElement)) return;
     const checked = event.target.checked;
     this.selectedAnswers.update(selected =>
       this.getUpdatedAnswers(selected, questionId, answerId, checked, allowMultiple)
@@ -195,11 +250,12 @@ export class SurveyDetail implements OnInit, OnDestroy {
     return checked ? [...current, answerId] : current.filter(id => id !== answerId);
   }
 
-  /** Saves valid responses, refreshes statistics, and clears the selections. */
+  /** Saves valid responses while keeping the submitted selections visible. */
   async completeSurvey(): Promise<void> {
-    if (!this.canSubmitResponses() || !await this.insertResponses()) return;
+    if (this.hasSubmittedResponse || !this.canSubmitResponses() || !await this.insertResponses()) return;
+    this.hasSubmittedResponse = true;
+    this.storeSubmittedAnswers();
     await this.supabase.getSurveyStatistics();
-    this.selectedAnswers.set({});
   }
 
   /** Checks that the survey is open and every question has an answer. */
@@ -261,7 +317,9 @@ export class SurveyDetail implements OnInit, OnDestroy {
 
   /** Returns result percentages including the current unsaved selections. */
   getAnswerPercentage(questionId: number, answerId: number): number {
-    const pendingAnswers = this.selectedAnswers()[questionId] ?? [];
+    const pendingAnswers = this.hasSubmittedResponse
+      ? []
+      : this.selectedAnswers()[questionId] ?? [];
     const savedAnswerVotes = this.supabase.statistics().find(
       item => item.question_id === questionId && item.answer_id === answerId
     )?.votes ?? NO_VOTES;

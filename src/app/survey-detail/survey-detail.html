@@ -85,7 +85,7 @@
                   [id]="'answer-' + answer.id"
                   [name]="'question-' + question.id"
                   [value]="answer.id"
-                  [disabled]="isSurveyClosed"
+                  [disabled]="isSurveyClosed || hasSubmittedResponse"
                   [checked]="(selectedAnswers()[question.id] ?? []).includes(answer.id)"
                   (change)="
                     updateSelectedAnswer(
@@ -115,7 +115,7 @@
         class="button--complete-survey"
         type="button"
         aria-label="Complete survey"
-        [disabled]="isSurveyClosed"
+        [disabled]="isSurveyClosed || hasSubmittedResponse"
         (click)="completeSurvey()"
       >
         <span class="button--complete-survey-label" aria-hidden="true">Complete survey</span>
