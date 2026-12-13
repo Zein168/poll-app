@@ -24,7 +24,7 @@
     &__hint {
         display: none;
         margin: 0;
-        font-size: 14px;
+        font-size: 16px;
         font-weight: 400;
         color: #35273A;
         padding-left: 18px;
@@ -48,7 +48,7 @@
 .survey-answer {
     display: flex;
     align-items: flex-start;
-    gap: 4px;
+    gap: 0;
     margin-bottom: 8px;
     transition: background-color 0.2s ease;
 
@@ -60,6 +60,10 @@
         background-color: #FEEBD9;
         border-radius: 10px;
         cursor: pointer;
+    }
+
+    &:has(input:disabled) {
+        cursor: not-allowed;
     }
 
     input[type="checkbox"] {
@@ -114,6 +118,8 @@
         align-items: baseline;
         gap: 4px;
         min-width: 0;
+        padding-left: 4px;
+        cursor: pointer;
     }
 
 
@@ -142,6 +148,10 @@
 }
 
 .survey-answer input:disabled {
+    cursor: not-allowed;
+}
+
+.survey-answer input:disabled + label {
     cursor: not-allowed;
 }
 

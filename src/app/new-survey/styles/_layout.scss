@@ -23,7 +23,7 @@
 
       &::placeholder {
         color: #EE9236;
-        font-size: 14px;
+        font-size: 16px;
         opacity: 1;
       }
     }
@@ -91,44 +91,10 @@
   .new-survey__answer-list {
     flex: 1;
     min-width: 0;
-    height: 100px;
-    max-height: 200px;
-    overflow-y: auto;
-    overflow-x: hidden;
-    scrollbar-width: none;
+    height: auto;
+    max-height: none;
+    overflow: visible;
     margin-left: -10px;
-
-    &::-webkit-scrollbar {
-      display: none;
-    }
-
-  }
-
-
-  .new-survey__answer-scroll-track {
-    position: relative;
-    width: 8px;
-    height: 100px;
-    flex-shrink: 0;
-    background: #433349;
-    border-radius: 10px;
-    visibility: hidden;
-
-    &.visible {
-      visibility: visible;
-    }
-  }
-
-  .new-survey__answer-scroll-thumb {
-    position: absolute;
-    top: 0;
-    left: 10px;
-    width: 8px;
-    min-height: 30px;
-    background: #EE9236;
-    border-radius: 10px;
-    cursor: grab;
-    touch-action: none;
   }
 
   .new-survey__answer-row {

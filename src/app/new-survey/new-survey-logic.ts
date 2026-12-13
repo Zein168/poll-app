@@ -91,9 +91,15 @@ export function updateAnswer(
 export function clearOrDeleteAnswer(
   questions: WritableSignal<SurveyQuestion[]>,
   questionId: number,
-  answerId: number
+  answerId: number,
+  allowFirstAnswersToBeDeleted: boolean = false
 ): boolean {
-  const shouldDelete = shouldRemoveAnswer(questions, questionId, answerId);
+  const shouldDelete = shouldRemoveAnswer(
+    questions,
+    questionId,
+    answerId,
+    allowFirstAnswersToBeDeleted
+  );
   questions.update(current => current.map(question =>
     question.id === questionId
       ? updateQuestionAnswers(question, answerId, shouldDelete)
@@ -106,12 +112,13 @@ export function clearOrDeleteAnswer(
 function shouldRemoveAnswer(
   questions: WritableSignal<SurveyQuestion[]>,
   questionId: number,
-  answerId: number
+  answerId: number,
+  allowFirstAnswersToBeDeleted: boolean
 ): boolean {
   return questions().some(question =>
     question.id === questionId && question.answers.some((answer, index) =>
       answer.id === answerId &&
-      index >= FIRST_OPTIONAL_ANSWER_INDEX &&
+      (allowFirstAnswersToBeDeleted || index >= FIRST_OPTIONAL_ANSWER_INDEX) &&
       !answer.text.trim()
     )
   );

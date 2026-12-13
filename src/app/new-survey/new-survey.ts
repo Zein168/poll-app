@@ -1,5 +1,4 @@
 import {
-  AfterViewChecked,
   AfterViewInit,
   Component,
   ElementRef,
@@ -17,12 +16,9 @@ import { Supabase } from '../services/supabase';
 import { SurveyFormState } from './survey-form-state';
 import { SurveySaveError } from './survey-publish';
 import {
-  onAnswerDrag as onAnswerDragUtil,
   onDrag as onDragUtil,
-  startAnswerDragging as startAnswerDraggingUtil,
   startDragging as startDraggingUtil,
   scrollToNewQuestion as scrollToNewQuestionUtil,
-  updateAnswerScrollbar as updateAnswerScrollbarUtil,
   updateScrollbar as updateScrollbarUtil,
 } from './survey-scroll';
 
@@ -43,12 +39,8 @@ const INITIAL_THUMB_HEIGHT = 60;
   templateUrl: './new-survey.html',
   styleUrl: './new-survey.scss',
 })
-export class NewSurvey implements AfterViewChecked, AfterViewInit {
+export class NewSurvey implements AfterViewInit {
   readonly form: SurveyFormState = inject(SurveyFormState);
-
-  private answerDraggingId: number | null = null;
-  private answerStartY: number = INITIAL_SCROLL_POSITION;
-  private answerStartScrollTop: number = INITIAL_SCROLL_POSITION;
 
   showSuccessOverlay: WritableSignal<boolean> = signal<boolean>(false);
   closeOverlay: OutputEmitterRef<void> = output<void>();
@@ -68,19 +60,13 @@ export class NewSurvey implements AfterViewChecked, AfterViewInit {
 
   thumbTop: number = INITIAL_SCROLL_POSITION;
   thumbHeight: number = INITIAL_THUMB_HEIGHT;
+  showScrollbar: boolean = false;
   isDragging: boolean = false;
   startY: number = INITIAL_SCROLL_POSITION;
   startScrollTop: number = INITIAL_SCROLL_POSITION;
 
   @ViewChild('surveyNameInput')
   surveyNameInput?: ElementRef<HTMLInputElement>;
-
-  /** Refreshes answer-list scrollbars after the view updates. */
-  ngAfterViewChecked(): void {
-    this.form.questions().forEach(question => {
-      this.updateAnswerScrollbar(question.id);
-    });
-  }
 
   /** Places initial focus in the survey title field. */
   ngAfterViewInit(): void {
@@ -142,6 +128,9 @@ export class NewSurvey implements AfterViewChecked, AfterViewInit {
   /** Recalculates the question-list scrollbar thumb position. */
   updateScrollbar(): void {
     if (!this.questionsScroll || !this.scrollTrack || !this.scrollThumb) return;
+    this.showScrollbar =
+      this.questionsScroll.nativeElement.scrollHeight >
+      this.questionsScroll.nativeElement.clientHeight;
     this.thumbTop = updateScrollbarUtil(
       this.questionsScroll.nativeElement,
       this.scrollTrack.nativeElement,
@@ -174,38 +163,6 @@ export class NewSurvey implements AfterViewChecked, AfterViewInit {
   /** Scrolls the question list to the newly added question. */
   scrollToNewQuestion(): void {
     scrollToNewQuestionUtil(this.questionsScroll?.nativeElement);
-  }
-
-  /** Recalculates a question's answer-list scrollbar. */
-  updateAnswerScrollbar(questionId: number): void {
-    updateAnswerScrollbarUtil(questionId);
-  }
-
-  /** Starts dragging a question's answer-list scrollbar thumb. */
-  startAnswerDragging(event: PointerEvent, questionId: number): void {
-    const result = startAnswerDraggingUtil(event, questionId);
-    if (!result) return;
-    this.answerDraggingId = result.questionId;
-    this.answerStartY = result.startY;
-    this.answerStartScrollTop = result.startScrollTop;
-  }
-
-  /** Updates the active answer list as its thumb is dragged. */
-  @HostListener('document:pointermove', ['$event'])
-  onAnswerDrag(event: PointerEvent): void {
-    if (this.answerDraggingId === null) return;
-    onAnswerDragUtil(
-      this.answerDraggingId,
-      event,
-      this.answerStartY,
-      this.answerStartScrollTop
-    );
-  }
-
-  /** Clears the active answer-thumb drag state. */
-  @HostListener('document:pointerup')
-  stopAnswerDragging(): void {
-    this.answerDraggingId = null;
   }
 
   /** Stops question-thumb dragging after pointer release, cancel, or blur. */
@@ -275,10 +232,16 @@ export class NewSurvey implements AfterViewChecked, AfterViewInit {
     );
   }
 
-  /** Adds an answer and refreshes that question's scrollbar afterward. */
+  /** Adds an answer and refreshes the question-list scrollbar afterward. */
   addAnswer(questionId: number): void {
     this.form.addAnswer(questionId);
-    requestAnimationFrame(() => this.updateAnswerScrollbar(questionId));
+    requestAnimationFrame(() => this.updateScrollbar());
+  }
+
+  /** Deletes or clears an answer and refreshes the shared question scrollbar. */
+  deleteAnswer(questionId: number, answerId: number, questionIndex: number): void {
+    this.form.clearOrDeleteAnswer(questionId, answerId, questionIndex > 0);
+    requestAnimationFrame(() => this.updateScrollbar());
   }
 
   /** Adds a question and scrolls the list to it. */

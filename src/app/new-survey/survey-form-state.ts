@@ -77,7 +77,7 @@ export class SurveyFormState {
     input.value = formattedValue;
     this.endDateDisplay.set(formattedValue);
     this.endDate.set(formattedValue);
-    this.endDateError.set(false);
+    if (isEndDateValid(formattedValue)) this.endDateError.set(false);
   }
 
   /** Clears the date value, its display string, and any date error. */
@@ -145,7 +145,7 @@ export class SurveyFormState {
 
     input.value = title;
     this.surveyTitle.set(title);
-    this.surveyTitleError.set(false);
+    if (title.trim()) this.surveyTitleError.set(false);
   }
 
   /** Adds an answer to a question and advances the answer ID counter. */
@@ -172,16 +172,27 @@ export class SurveyFormState {
   /** Updates the text of the specified question. */
   updateQuestion(questionId: number, text: string): void {
     updateQuestion(this.questions, questionId, text);
+    const question = this.questions().find(item => item.id === questionId);
+    if (text.trim() && question && question.answers.length >= 2) {
+      this.questionErrors.update(errors => errors.filter(id => id !== questionId));
+    }
   }
 
   /** Updates the text of the specified answer. */
   updateAnswer(questionId: number, answerId: number, text: string): void {
     updateAnswer(this.questions, questionId, answerId, text);
+    if (text.trim()) {
+      this.answerErrors.update(errors => errors.filter(id => id !== answerId));
+    }
   }
 
-  /** Clears answer text or deletes an empty answer after the first two. */
-  clearOrDeleteAnswer(questionId: number, answerId: number): void {
-    if (clearOrDeleteAnswer(this.questions, questionId, answerId)) {
+  /** Clears an answer or deletes it when allowed for that question. */
+  clearOrDeleteAnswer(
+    questionId: number,
+    answerId: number,
+    allowFirstAnswersToBeDeleted: boolean = false
+  ): void {
+    if (clearOrDeleteAnswer(this.questions, questionId, answerId, allowFirstAnswersToBeDeleted)) {
       this.answerErrors.update(errors => errors.filter(id => id !== answerId));
     }
   }
@@ -194,6 +205,13 @@ export class SurveyFormState {
   /** Deletes a question unless it is the required first question. */
   deleteQuestion(questionId: number, index: number): void {
     deleteQuestion(this.questions, questionId, index);
+  }
+
+  /** Clears a question first, then deletes it when its text is already empty. */
+  clearOrDeleteQuestion(questionId: number, index: number): void {
+    const question = this.questions().find(item => item.id === questionId);
+    if (index === 0 || question?.text.trim()) this.clearQuestion(questionId);
+    else this.deleteQuestion(questionId, index);
   }
 
   /** Clears a question's text and all of its answer text. */

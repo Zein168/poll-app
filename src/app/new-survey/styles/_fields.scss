@@ -32,7 +32,7 @@
 
   &::placeholder {
     font-family: "Nerko One", cursive;
-    font-size: 12px;
+    font-size: 16px;
   }
 }
 
@@ -42,7 +42,7 @@
 
   &::placeholder {
     font-family: "Nerko One", cursive;
-    font-size: 12px;
+    font-size: 16px;
   }
 }
 
@@ -59,7 +59,7 @@
       color: #EE9236;
       opacity: 1;
       font-family: "Nerko One", cursive;
-      font-size: 14px;
+      font-size: 16px;
     }
   }
 }
@@ -67,7 +67,7 @@
 .new-survey__input--question::placeholder {
   font-family: 'Nokora', sans-serif;
   font-weight: 400;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .new-survey__input--answer {
@@ -79,7 +79,7 @@
     color: #EE9236;
     opacity: 1;
     font-family: 'Nerko One', cursive;
-    font-size: 14px;
+    font-size: 16px;
   }
 }
 
@@ -152,7 +152,7 @@
   border-radius: 8px;
   padding: 10px;
   text-align: left;
-  font-size: 14px;
+  font-size: 16px;
   cursor: pointer;
   font-family: 'Mulish', sans-serif;
 
@@ -165,7 +165,7 @@
   position: absolute;
   color: #FFB770;
   padding-top: 0;
-  font-size: 14px;
+  font-size: 16px;
   margin-top: -6px;
   padding-left: 20px;
   font-family: 'Mulish', sans-serif
@@ -174,7 +174,7 @@
 .new-survey__category-error {
   color: #EE9236;
   font-family: 'Nerko One', cursive;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .new-survey__date-label {
@@ -199,7 +199,7 @@
   color: #EE9236;
   opacity: 1;
   font-family: "Nerko One", cursive;
-  font-size: 12px;
+  font-size: 16px;
 }
 
 .new-survey__category-arrow {

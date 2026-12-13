@@ -85,15 +85,21 @@
 @media (max-width: 400px) {
     .new-survey__answer-settings {
         flex-wrap: nowrap;
-        gap: 6px;
+        gap: 2px;
     }
 
     .new-survey__checkbox__span {
         white-space: nowrap;
-        font-size: 12px;
+        font-size: 16px;
     }
 
-    .new-survey__delete-icon {
-        translate: -8px 0;
+
+    .new-survey__checkbox input[type="checkbox"] {
+        width: 12px;
+        height: 12px;
+    }
+
+    .new-survey__form label {
+        gap: 0;
     }
 }
