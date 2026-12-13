@@ -1,21 +1,8 @@
 const MIN_SCROLL_VALUE = 0;
-const MIN_THUMB_HEIGHT = 30;
 
 type ScrollStart = {
   startY: number;
   startScrollTop: number;
-};
-
-type AnswerElements = {
-  list: HTMLDivElement;
-  track: HTMLDivElement;
-  thumb: HTMLDivElement;
-};
-
-type AnswerScrollbarMetrics = {
-  thumbHeight: number;
-  thumbTop: number;
-  hasOverflow: boolean;
 };
 
 /** Calculates the question scrollbar thumb position from the list scroll state. */
@@ -95,95 +82,4 @@ export function scrollToNewQuestion(element?: HTMLDivElement): void {
 /** Scrolls an existing question list to its bottom. */
 function scrollElementToBottom(element?: HTMLDivElement): void {
   element?.scrollTo({ top: element.scrollHeight, behavior: 'smooth' });
-}
-
-/** Finds the answer list, track, and thumb for a question in the DOM. */
-export function getAnswerElements(questionId: number): AnswerElements | null {
-  const wrapper = document.querySelector<HTMLElement>(`[data-question-id="${questionId}"]`);
-  return wrapper ? findAnswerElements(wrapper) : null;
-}
-
-/** Finds all answer scrollbar elements inside one question wrapper. */
-function findAnswerElements(wrapper: HTMLElement): AnswerElements | null {
-  const list = queryElement<HTMLDivElement>(wrapper, '.new-survey__answer-list');
-  const track = queryElement<HTMLDivElement>(wrapper, '.new-survey__answer-scroll-track');
-  const thumb = queryElement<HTMLDivElement>(wrapper, '.new-survey__answer-scroll-thumb');
-  return list && track && thumb ? { list, track, thumb } : null;
-}
-
-/** Finds a typed element inside the given DOM container. */
-function queryElement<T extends HTMLElement>(container: ParentNode, selector: string): T | null {
-  return container.querySelector<T>(selector);
-}
-
-/** Updates the answer scrollbar thumb size, position, and visibility. */
-export function updateAnswerScrollbar(questionId: number): void {
-  const elements = getAnswerElements(questionId);
-  if (!elements) return;
-  applyAnswerScrollbarMetrics(elements, getAnswerScrollbarMetrics(elements));
-}
-
-/** Calculates answer scrollbar dimensions and overflow state. */
-function getAnswerScrollbarMetrics({ list, track }: AnswerElements): AnswerScrollbarMetrics {
-  const maxScroll = list.scrollHeight - list.clientHeight;
-  const ratio = list.clientHeight / list.scrollHeight;
-  const thumbHeight = Math.max(MIN_THUMB_HEIGHT, track.clientHeight * ratio);
-  const boundedHeight = Math.min(thumbHeight, track.clientHeight);
-  const maxThumbTop = track.clientHeight - boundedHeight;
-  const thumbTop = getThumbTop(list.scrollTop, maxScroll, maxThumbTop);
-  return { thumbHeight: boundedHeight, thumbTop, hasOverflow: maxScroll > MIN_SCROLL_VALUE };
-}
-
-/** Applies calculated answer scrollbar dimensions and visibility. */
-function applyAnswerScrollbarMetrics(
-  { track, thumb }: AnswerElements,
-  metrics: AnswerScrollbarMetrics
-): void {
-  thumb.style.height = `${metrics.thumbHeight}px`;
-  thumb.style.top = `${metrics.thumbTop}px`;
-  track.style.visibility = metrics.hasOverflow ? 'visible' : 'hidden';
-}
-
-/** Captures the initial pointer and scroll positions for an answer list. */
-export function startAnswerDragging(
-  event: PointerEvent,
-  questionId: number
-): (ScrollStart & { questionId: number }) | null {
-  const elements = getAnswerElements(questionId);
-  if (!elements) return null;
-  event.preventDefault();
-  return { questionId, startY: event.clientY, startScrollTop: elements.list.scrollTop };
-}
-
-/** Moves the answer list and refreshes its scrollbar while dragging. */
-export function onAnswerDrag(
-  questionId: number,
-  event: PointerEvent,
-  startY: number,
-  startScrollTop: number
-): void {
-  const elements = getAnswerElements(questionId);
-  if (!elements || !canScrollAnswers(elements)) return;
-  moveAnswerList(elements, event, startY, startScrollTop);
-  updateAnswerScrollbar(questionId);
-}
-
-/** Checks whether an answer list has enough room to scroll. */
-function canScrollAnswers({ list, track, thumb }: AnswerElements): boolean {
-  const maxScroll = list.scrollHeight - list.clientHeight;
-  const maxThumbTop = track.clientHeight - thumb.offsetHeight;
-  return canDragThumb(maxScroll, maxThumbTop);
-}
-
-/** Applies the pointer movement to the answer list scroll position. */
-function moveAnswerList(
-  { list, track, thumb }: AnswerElements,
-  event: PointerEvent,
-  startY: number,
-  startScrollTop: number
-): void {
-  const maxScroll = list.scrollHeight - list.clientHeight;
-  const maxThumbTop = track.clientHeight - thumb.offsetHeight;
-  const delta = event.clientY - startY;
-  list.scrollTop = startScrollTop + (delta / maxThumbTop) * maxScroll;
 }

@@ -97,9 +97,14 @@
     }
 
     .new-surveys__wrapper {
-        grid-template-columns: minmax(0, 1fr) 0;
-        column-gap: 0;
+        grid-template-columns: minmax(0, 1fr) 8px;
+        column-gap: 8px;
         width: 100%;
+    }
+
+    .new-survey__scroll-track {
+        transform: none;
+        align-self: stretch;
     }
 
     .new-survey__questions-scroll {
@@ -297,9 +302,9 @@
     }
 
     .new-survey__questions-scroll {
-        height: auto;
-        overflow: visible;
-        flex: none;
+        height: 280px;
+        overflow-y: auto;
+        overflow-x: hidden;
     }
 
     .new-survey__form .new-survey__answer-wrapper {
@@ -318,11 +323,6 @@
 
     .new-survey__form .new-survey__answer-list {
         margin-left: 0;
-    }
-
-    .new-survey__scroll-track,
-    .new-survey__answer-scroll-track {
-        display: none;
     }
 
     .new-survey__category-options {

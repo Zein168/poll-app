@@ -273,11 +273,8 @@
                       <span class="new-survey__checkbox__span">Allow multiple answers.</span>
                     </label>
                   </div>
-                  <div class="new-survey__answer-wrapper" [attr.data-question-id]="question.id">
-                    <div
-                      class="new-survey__answer-list"
-                      (scroll)="updateAnswerScrollbar(question.id)"
-                    >
+                  <div class="new-survey__answer-wrapper">
+                    <div class="new-survey__answer-list">
                       @for (answer of question.answers; track answer.id; let j = $index) {
                         @let answerHasError = form.answerErrors().includes(answer.id);
                         <div class="new-survey__answer-row">
@@ -325,20 +322,12 @@
                             type="button"
                             class="new-survey__delete-icon"
                             aria-label="Delete answer"
-                            (click)="form.clearOrDeleteAnswer(question.id, answer.id, i > 0)"
+                            (click)="deleteAnswer(question.id, answer.id, i)"
                           ></button>
                         </div>
                       }
                     </div>
 
-                    @if (question.answers.length >= 3) {
-                      <div class="new-survey__answer-scroll-track">
-                        <div
-                          class="new-survey__answer-scroll-thumb"
-                          (pointerdown)="startAnswerDragging($event, question.id)"
-                        ></div>
-                      </div>
-                    }
                   </div>
                   <div class="new-survey__add-answer-container">
                     <div class="new-survey__add-answer">
@@ -353,23 +342,21 @@
               </section>
             }
           </div>
-          @if (form.questions().length >= 3) {
+          <div
+            #scrollTrack
+            class="new-survey__scroll-track"
+            [class.visible]="showScrollbar"
+          >
             <div
-              #scrollTrack
-              class="new-survey__scroll-track"
-              [class.visible]="form.questions().length >= 3"
-            >
-              <div
-                #scrollThumb
-                class="new-survey__scroll-thumb"
-                [style.top.px]="thumbTop"
-                (pointerdown)="startDragging($event)"
-                (pointermove)="onDrag($event)"
-                (pointerup)="stopDragging()"
-                (pointercancel)="stopDragging()"
-              ></div>
-            </div>
-          }
+              #scrollThumb
+              class="new-survey__scroll-thumb"
+              [style.top.px]="thumbTop"
+              (pointerdown)="startDragging($event)"
+              (pointermove)="onDrag($event)"
+              (pointerup)="stopDragging()"
+              (pointercancel)="stopDragging()"
+            ></div>
+          </div>
         </div>
       </div>
       <!-- Section 3 -->
