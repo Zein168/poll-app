@@ -48,7 +48,7 @@
 .survey-answer {
     display: flex;
     align-items: flex-start;
-    gap: 4px;
+    gap: 0;
     margin-bottom: 8px;
     transition: background-color 0.2s ease;
 
@@ -114,6 +114,8 @@
         align-items: baseline;
         gap: 4px;
         min-width: 0;
+        padding-left: 4px;
+        cursor: pointer;
     }
 
 
@@ -142,6 +144,10 @@
 }
 
 .survey-answer input:disabled {
+    cursor: not-allowed;
+}
+
+.survey-answer input:disabled + label {
     cursor: not-allowed;
 }
 
