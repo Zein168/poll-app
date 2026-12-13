@@ -21,6 +21,7 @@
   cursor: pointer;
   white-space: nowrap;
   font-family: 'Nokora', sans-serif;
+  font-size: 16px;
   color: #35273A;
 
   &:not(&--active):hover {
@@ -103,7 +104,7 @@
   border-radius: 8px;
   padding: 10px;
   text-align: left;
-  font-size: 14px;
+  font-size: 16px;
   cursor: pointer;
 
   &:hover {
