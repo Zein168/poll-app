@@ -62,6 +62,10 @@
         cursor: pointer;
     }
 
+    &:has(input:disabled) {
+        cursor: not-allowed;
+    }
+
     input[type="checkbox"] {
         appearance: none;
         -webkit-appearance: none;
