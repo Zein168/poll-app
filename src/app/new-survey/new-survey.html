@@ -226,11 +226,7 @@
                       type="button"
                       class="new-survey__delete-icon"
                       aria-label="Delete question"
-                      (click)="
-                        i === 0
-                          ? form.clearQuestion(question.id)
-                          : form.deleteQuestion(question.id, i)
-                      "
+                      (click)="form.clearOrDeleteQuestion(question.id, i)"
                     ></button>
                   </div>
 
@@ -329,7 +325,7 @@
                             type="button"
                             class="new-survey__delete-icon"
                             aria-label="Delete answer"
-                            (click)="form.clearOrDeleteAnswer(question.id, answer.id)"
+                            (click)="form.clearOrDeleteAnswer(question.id, answer.id, i > 0)"
                           ></button>
                         </div>
                       }

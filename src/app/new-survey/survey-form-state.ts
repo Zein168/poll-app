@@ -186,9 +186,13 @@ export class SurveyFormState {
     }
   }
 
-  /** Clears answer text or deletes an empty answer after the first two. */
-  clearOrDeleteAnswer(questionId: number, answerId: number): void {
-    if (clearOrDeleteAnswer(this.questions, questionId, answerId)) {
+  /** Clears an answer or deletes it when allowed for that question. */
+  clearOrDeleteAnswer(
+    questionId: number,
+    answerId: number,
+    allowFirstAnswersToBeDeleted: boolean = false
+  ): void {
+    if (clearOrDeleteAnswer(this.questions, questionId, answerId, allowFirstAnswersToBeDeleted)) {
       this.answerErrors.update(errors => errors.filter(id => id !== answerId));
     }
   }
@@ -201,6 +205,13 @@ export class SurveyFormState {
   /** Deletes a question unless it is the required first question. */
   deleteQuestion(questionId: number, index: number): void {
     deleteQuestion(this.questions, questionId, index);
+  }
+
+  /** Clears a question first, then deletes it when its text is already empty. */
+  clearOrDeleteQuestion(questionId: number, index: number): void {
+    const question = this.questions().find(item => item.id === questionId);
+    if (index === 0 || question?.text.trim()) this.clearQuestion(questionId);
+    else this.deleteQuestion(questionId, index);
   }
 
   /** Clears a question's text and all of its answer text. */
