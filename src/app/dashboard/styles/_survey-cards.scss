@@ -15,17 +15,17 @@ h2 {
 }
 
 .dashboard__survey-list {
-  display: flex;
-  width: 916px;
-  max-width: 100%;
-  box-sizing: border-box;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  gap: 28px;
-  padding: 0 10px;
+    display: flex;
+    width: 934px;
+    max-width: 100%;
+    box-sizing: border-box;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    gap: 36px;
+    padding: 0 10px;
 
   &::-webkit-scrollbar {
     display: none;
