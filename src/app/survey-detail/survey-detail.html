@@ -176,7 +176,7 @@
               track answer.id;
               let i = $index
             ) {
-              @let answerPercentage = supabase.getAnswerPercentage(question.id, answer.id);
+              @let answerPercentage = getAnswerPercentage(question.id, answer.id);
               <div class="survey-results__item">
                 <span>{{ ['A', 'B', 'C', 'D', 'E', 'F'][i] }}</span>
 

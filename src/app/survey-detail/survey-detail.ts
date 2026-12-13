@@ -20,6 +20,7 @@ const DATE_PADDING_CHARACTER = '0';
 const FIRST_DATE_PART_INDEX = 0;
 const LOADING_RESET_DELAY_MS = 0;
 const NO_VOTES = 0;
+const PERCENTAGE_TOTAL = 100;
 const MINIMUM_VALID_SURVEY_ID = 1;
 const MINIMUM_SELECTED_ANSWERS = 1;
 const ISO_DATE_TIME_SEPARATOR = 'T';
@@ -167,6 +168,7 @@ export class SurveyDetail implements OnInit, OnDestroy {
     this.selectedAnswers.update(selected =>
       this.getUpdatedAnswers(selected, questionId, answerId, checked, allowMultiple)
     );
+    this.showResults.set(true);
   }
 
   /** Returns the updated answer selections for one question. */
@@ -248,9 +250,27 @@ export class SurveyDetail implements OnInit, OnDestroy {
       .join(' ');
   }
 
-  /** Reports whether any survey statistic contains at least one vote. */
+  /** Reports whether the survey has saved votes or pending answer selections. */
   hasVotes(): boolean {
-    return this.supabase.statistics().some(item => item.votes > NO_VOTES);
+    const hasSavedVotes = this.supabase.statistics().some(item => item.votes > NO_VOTES);
+    const hasPendingAnswers = Object.values(this.selectedAnswers()).some(
+      answers => (answers?.length ?? NO_VOTES) > NO_VOTES
+    );
+    return hasSavedVotes || hasPendingAnswers;
+  }
+
+  /** Returns result percentages including the current unsaved selections. */
+  getAnswerPercentage(questionId: number, answerId: number): number {
+    const pendingAnswers = this.selectedAnswers()[questionId] ?? [];
+    const savedAnswerVotes = this.supabase.statistics().find(
+      item => item.question_id === questionId && item.answer_id === answerId
+    )?.votes ?? NO_VOTES;
+    const totalVotes = this.supabase.getTotalVotes(questionId) + pendingAnswers.length;
+
+    if (totalVotes === NO_VOTES) return NO_VOTES;
+
+    const previewVote = Number(pendingAnswers.includes(answerId));
+    return Math.round(((savedAnswerVotes + previewVote) / totalVotes) * PERCENTAGE_TOTAL);
   }
 
   /** Opens or closes the survey results section. */
