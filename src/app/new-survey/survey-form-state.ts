@@ -77,7 +77,7 @@ export class SurveyFormState {
     input.value = formattedValue;
     this.endDateDisplay.set(formattedValue);
     this.endDate.set(formattedValue);
-    this.endDateError.set(false);
+    if (isEndDateValid(formattedValue)) this.endDateError.set(false);
   }
 
   /** Clears the date value, its display string, and any date error. */
@@ -145,7 +145,7 @@ export class SurveyFormState {
 
     input.value = title;
     this.surveyTitle.set(title);
-    this.surveyTitleError.set(false);
+    if (title.trim()) this.surveyTitleError.set(false);
   }
 
   /** Adds an answer to a question and advances the answer ID counter. */
@@ -172,11 +172,18 @@ export class SurveyFormState {
   /** Updates the text of the specified question. */
   updateQuestion(questionId: number, text: string): void {
     updateQuestion(this.questions, questionId, text);
+    const question = this.questions().find(item => item.id === questionId);
+    if (text.trim() && question && question.answers.length >= 2) {
+      this.questionErrors.update(errors => errors.filter(id => id !== questionId));
+    }
   }
 
   /** Updates the text of the specified answer. */
   updateAnswer(questionId: number, answerId: number, text: string): void {
     updateAnswer(this.questions, questionId, answerId, text);
+    if (text.trim()) {
+      this.answerErrors.update(errors => errors.filter(id => id !== answerId));
+    }
   }
 
   /** Clears answer text or deletes an empty answer after the first two. */
