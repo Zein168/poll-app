@@ -290,15 +290,13 @@
                               {{ ['A.', 'B.', 'C.', 'D.', 'E.', 'F.'][j] }}
                             </label>
 
-                            @if (answerHasError) {
-                              <span class="new-survey__required--answer">
-                                <span aria-hidden="true">*</span>
-                                <span class="visually-hidden" [id]="'answer-error-' + answer.id">
-                                  Please enter an answer.
-                                </span>
-                              </span>
-                            }
                           </div>
+
+                          @if (answerHasError) {
+                            <span class="visually-hidden" [id]="'answer-error-' + answer.id">
+                              Please enter an answer.
+                            </span>
+                          }
 
                           <input
                             class="new-survey__input new-survey__input--answer"
