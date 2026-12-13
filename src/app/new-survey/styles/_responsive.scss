@@ -1,4 +1,8 @@
 @media (max-width: 1250px) {
+    .new-survey__checkbox__span {
+        transform: translateY(2px);
+    }
+
     .new-survey {
         position: relative;
     }
