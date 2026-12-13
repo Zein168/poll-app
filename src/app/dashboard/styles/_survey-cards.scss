@@ -15,11 +15,21 @@ h2 {
 }
 
 .dashboard__survey-list {
-  display: grid;
-  grid-template-columns: repeat(3, 300px);
-  justify-content: center;
-  gap: 8px;
-  row-gap: 20px;
+  display: flex;
+  width: 916px;
+  max-width: 100%;
+  box-sizing: border-box;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  gap: 28px;
+  padding: 0 10px;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 .dashboard__ending-soon-content {
@@ -40,6 +50,8 @@ h2 {
   background-color: #FAF5FE;
   padding: 30px;
   width: 280px;
+  flex: 0 0 280px;
+  scroll-snap-align: start;
   height: 280px;
   min-height: 150px;
   box-sizing: border-box;
