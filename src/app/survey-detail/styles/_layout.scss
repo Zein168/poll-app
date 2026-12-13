@@ -114,6 +114,9 @@
 
     &__description {
         padding: 0 40px 24px;
+        max-width: 100%;
+        box-sizing: border-box;
+        overflow-wrap: anywhere;
         font-size: 18px;
         color: #221227;
         font-family: 'Mulish', sans-serif;
