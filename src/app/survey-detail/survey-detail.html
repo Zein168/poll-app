@@ -155,10 +155,6 @@
       />
     </button>
 
-    <div
-      class="survey-results__content"
-      [class.is-collapsed]="!showResults()"
-    >
     <div class="survey-results__header" [class.has-votes]="hasSurveyVotes">
       <p class="survey-results__title">Survey results <span class="live">LIVE</span></p>
 
@@ -176,7 +172,15 @@
       }
     </div>
 
-    <div class="survey-results">
+    <div
+      class="survey-results-scroll-wrapper"
+      [class.is-collapsed]="!showResults()"
+    >
+    <div
+      class="survey-results"
+      #resultsList
+      (scroll)="updateResultsScrollbar()"
+    >
       @if (hasSurveyVotes) {
         @for (question of supabase.questions(); track question.id; let i = $index) {
           <div class="survey-results__question">
@@ -208,6 +212,13 @@
           </div>
         }
       }
+    </div>
+    <div class="survey-results-track" #resultsTrack aria-hidden="true">
+      <div
+        class="survey-results-thumb"
+        #resultsThumb
+        (pointerdown)="startResultsDragging($event)"
+      ></div>
     </div>
     </div>
   </section>

@@ -73,9 +73,15 @@ export class SurveyDetail implements OnInit, OnDestroy {
   @ViewChild('questionsList') questionsList?: ElementRef<HTMLDivElement>;
   @ViewChild('questionsTrack') questionsTrack?: ElementRef<HTMLDivElement>;
   @ViewChild('questionsThumb') questionsThumb?: ElementRef<HTMLDivElement>;
+  @ViewChild('resultsList') resultsList?: ElementRef<HTMLDivElement>;
+  @ViewChild('resultsTrack') resultsTrack?: ElementRef<HTMLDivElement>;
+  @ViewChild('resultsThumb') resultsThumb?: ElementRef<HTMLDivElement>;
   private isQuestionsDragging: boolean = false;
   private questionsDragStartY: number = MIN_SCROLL_VALUE;
   private questionsDragStartScrollTop: number = MIN_SCROLL_VALUE;
+  private isResultsDragging: boolean = false;
+  private resultsDragStartY: number = MIN_SCROLL_VALUE;
+  private resultsDragStartScrollTop: number = MIN_SCROLL_VALUE;
 
   /** Reports whether the survey is inactive or its end date has passed. */
   get isSurveyClosed(): boolean {
@@ -179,7 +185,10 @@ export class SurveyDetail implements OnInit, OnDestroy {
   private scheduleLoadingReset(): void {
     setTimeout(() => {
       this.isLoading.set(false);
-      requestAnimationFrame(() => this.updateQuestionsScrollbar());
+      requestAnimationFrame(() => {
+        this.updateQuestionsScrollbar();
+        this.updateResultsScrollbar();
+      });
     }, LOADING_RESET_DELAY_MS);
   }
 
@@ -202,6 +211,7 @@ export class SurveyDetail implements OnInit, OnDestroy {
   @HostListener('window:resize')
   onQuestionsViewportResize(): void {
     this.updateQuestionsScrollbar();
+    this.updateResultsScrollbar();
   }
 
   /** Starts dragging the survey-question scrollbar thumb. */
@@ -233,6 +243,49 @@ export class SurveyDetail implements OnInit, OnDestroy {
   @HostListener('document:pointercancel')
   stopQuestionsDragging(): void {
     this.isQuestionsDragging = false;
+    this.isResultsDragging = false;
+  }
+
+  /** Recalculates the custom results scrollbar from its scroll dimensions. */
+  updateResultsScrollbar(): void {
+    const list = this.resultsList?.nativeElement;
+    const track = this.resultsTrack?.nativeElement;
+    const thumb = this.resultsThumb?.nativeElement;
+    if (!list || !track || !thumb) return;
+
+    const maxScroll = list.scrollHeight - list.clientHeight;
+    const maxThumbTop = track.clientHeight - thumb.offsetHeight;
+    thumb.style.top = maxScroll > MIN_SCROLL_VALUE && maxThumbTop > MIN_SCROLL_VALUE
+      ? `${(list.scrollTop / maxScroll) * maxThumbTop}px`
+      : '0px';
+    const isCollapsedOnCompactLayout = window.innerWidth <= 1200 && !this.showResults();
+    track.style.visibility = maxScroll > MIN_SCROLL_VALUE && !isCollapsedOnCompactLayout
+      ? 'visible'
+      : 'hidden';
+  }
+
+  /** Starts dragging the survey-results scrollbar thumb. */
+  startResultsDragging(event: PointerEvent): void {
+    if (!this.resultsList) return;
+    this.isResultsDragging = true;
+    this.resultsDragStartY = event.clientY;
+    this.resultsDragStartScrollTop = this.resultsList.nativeElement.scrollTop;
+    event.preventDefault();
+  }
+
+  /** Moves the results area while its scrollbar thumb is being dragged. */
+  @HostListener('document:pointermove', ['$event'])
+  onResultsThumbDrag(event: PointerEvent): void {
+    if (!this.isResultsDragging) return;
+    const list = this.resultsList?.nativeElement;
+    const track = this.resultsTrack?.nativeElement;
+    const thumb = this.resultsThumb?.nativeElement;
+    if (!list || !track || !thumb) return;
+    const maxScroll = list.scrollHeight - list.clientHeight;
+    const maxThumbTop = track.clientHeight - thumb.offsetHeight;
+    if (maxScroll <= MIN_SCROLL_VALUE || maxThumbTop <= MIN_SCROLL_VALUE) return;
+    list.scrollTop = this.resultsDragStartScrollTop +
+      ((event.clientY - this.resultsDragStartY) / maxThumbTop) * maxScroll;
   }
 
   /** Loads questions, answers, statistics, and the survey record. */
@@ -251,7 +304,11 @@ export class SurveyDetail implements OnInit, OnDestroy {
     this.responseChannel = this.supabase.listenToSurveyResponses(
       surveyId,
       questionIds,
-      () => { void this.supabase.getSurveyStatistics(); }
+      () => {
+        void this.supabase.getSurveyStatistics().then(() => {
+          requestAnimationFrame(() => this.updateResultsScrollbar());
+        });
+      }
     );
   }
 
@@ -322,6 +379,7 @@ export class SurveyDetail implements OnInit, OnDestroy {
     this.hasSubmittedResponse = true;
     this.storeSubmittedAnswers();
     await this.supabase.getSurveyStatistics();
+    requestAnimationFrame(() => this.updateResultsScrollbar());
     this.showCompletedOverlay = true;
   }
 
@@ -412,6 +470,7 @@ export class SurveyDetail implements OnInit, OnDestroy {
   /** Opens or closes the survey results section. */
   toggleResults(): void {
     this.showResults.update(isOpen => !isOpen);
+    requestAnimationFrame(() => this.updateResultsScrollbar());
   }
 
   /** Opens the create-survey overlay. */
