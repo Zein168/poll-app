@@ -2,6 +2,11 @@ import { SurveyQuestion } from './survey.models';
 
 const MINIMUM_ANSWER_COUNT = 2;
 
+/** Requires at least one letter; numbers, whitespace, and punctuation alone are empty. */
+function hasMeaningfulText(value: string): boolean {
+  return /\p{L}/u.test(value);
+}
+
 /** Validates the survey title and question answers, updating their error states. */
 export function validateSurvey(
   surveyTitle: string,
@@ -20,7 +25,7 @@ export function validateSurveyTitle(
   surveyTitle: string,
   surveyTitleError: (value: boolean) => void
 ): boolean {
-  const isValid = !!surveyTitle.trim();
+  const isValid = hasMeaningfulText(surveyTitle);
 
   surveyTitleError(!isValid);
 
@@ -44,7 +49,7 @@ export function validateQuestions(
 function collectInvalidQuestionIds(questions: SurveyQuestion[]): number[] {
   return questions.flatMap(question => {
     const invalidIds: number[] = [];
-    if (!question.text.trim()) invalidIds.push(question.id);
+    if (!hasMeaningfulText(question.text)) invalidIds.push(question.id);
     if (question.answers.length < MINIMUM_ANSWER_COUNT) invalidIds.push(question.id);
     return invalidIds;
   });
@@ -54,7 +59,7 @@ function collectInvalidQuestionIds(questions: SurveyQuestion[]): number[] {
 function collectInvalidAnswerIds(questions: SurveyQuestion[]): number[] {
   return questions.flatMap(question =>
     question.answers
-      .filter(answer => !answer.text.trim())
+      .filter(answer => !hasMeaningfulText(answer.text))
       .map(answer => answer.id)
   );
 }
