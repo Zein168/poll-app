@@ -1,11 +1,47 @@
-
+.survey-questions-wrapper {
+    position: relative;
+    width: 100%;
+}
 
 .survey-questions {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 400px));
     justify-content: center;
     padding: 0 26px;
+    max-height: 400px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
     row-gap: 40px;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+.survey-questions-track {
+    position: absolute;
+    visibility: hidden;
+    right: 12px;
+    top: 0;
+    bottom: 0;
+    width: 6px;
+    background-color: rgb(155 155 155 / 25%);
+    border-radius: 10px;
+}
+
+.survey-questions-thumb {
+    position: absolute;
+    width: 6px;
+    height: 46px;
+    background: #FFB770;
+    border-radius: 10px;
+    cursor: pointer;
+    touch-action: none;
+}
+
+.survey-questions-thumb:active {
+    cursor: grabbing;
 }
 
 .survey-question {
@@ -151,7 +187,7 @@
     cursor: not-allowed;
 }
 
-.survey-answer input:disabled + label {
+.survey-answer input:disabled+label {
     cursor: not-allowed;
 }
 

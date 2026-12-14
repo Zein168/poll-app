@@ -32,6 +32,33 @@ h2 {
   }
 }
 
+.dashboard__survey-list-track {
+  position: relative;
+  width: min(50%, 420px);
+  height: 0;
+  margin: 0 auto;
+  background-color: rgba(255, 255, 255, 0.25);
+  border-radius: 10px;
+  visibility: hidden;
+}
+
+.dashboard__survey-list-track.visible {
+  height: 6px;
+  margin-top: 12px;
+  visibility: visible;
+}
+
+.dashboard__scroll-thumb.dashboard__scroll-thumb--horizontal {
+  top: 0;
+  height: 6px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.dashboard__scroll-thumb.dashboard__scroll-thumb--horizontal:active {
+  cursor: grabbing;
+}
+
 .dashboard__ending-soon-content {
   width: fit-content;
   max-width: 100%;

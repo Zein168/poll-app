@@ -55,7 +55,7 @@
                   class="new-survey__input new-survey__input--name"
                   id="survey-name"
                   type="text"
-                  maxlength="80"
+                  maxlength="40"
                   [value]="form.surveyTitle()"
                   [class.input-error]="form.surveyTitleError()"
                   [placeholder]="form.surveyTitleError() ? 'Please enter a survey name.' : ''"
@@ -178,7 +178,7 @@
                   <textarea
                     class="new-survey__input new-survey__input--description"
                     id="description"
-                    maxlength="500"
+                    maxlength="250"
                     [value]="form.description()"
                     (input)="onDescriptionInput($event)"
                   ></textarea>
@@ -243,7 +243,7 @@
                     "
                     [id]="'question-' + question.id"
                     type="text"
-                    maxlength="100"
+                    maxlength="60"
                     [placeholder]="
                       questionHasError
                         ? 'Please enter a question.'
@@ -306,7 +306,7 @@
                             "
                             [id]="'answer-' + answer.id"
                             type="text"
-                            maxlength="80"
+                            maxlength="40"
                             [value]="answer.text"
                             [placeholder]="
                               answerHasError

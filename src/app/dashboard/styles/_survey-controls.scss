@@ -7,6 +7,7 @@
   max-width: 100%;
   box-sizing: border-box;
   margin: 0 auto;
+  padding-bottom: 20px;
 }
 
 .dashboard__survey-tab {
@@ -68,6 +69,7 @@
   padding: 8px;
   min-height: 40px;
   font-family: 'Mulish', sans-serif;
+  white-space: nowrap;
 
   &:hover {
     background-color: #493C4D;
@@ -116,10 +118,9 @@
   position: absolute;
   visibility: hidden;
   right: -12px;
-  top: 30px;
-  bottom: 20px;
+  top: 48px;
+  bottom: 32px;
   width: 4px;
-  height: 360px;
 }
 
 .dashboard__scroll-thumb {

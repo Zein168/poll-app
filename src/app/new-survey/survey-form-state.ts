@@ -89,6 +89,7 @@ export class SurveyFormState {
 
   /** Validates required survey fields and the optional end date before publishing. */
   validateForPublish(): boolean {
+    this.clearMeaninglessRequiredText();
     const isSurveyValid = this.validateSurveyFields();
     const isCategoryValid = !!this.category().trim();
     const isDateValid = isEndDateValid(this.endDate());
@@ -96,6 +97,20 @@ export class SurveyFormState {
     this.endDateError.set(!isDateValid);
 
     return isSurveyValid && isCategoryValid && isDateValid;
+  }
+
+  /** Clears required fields containing only whitespace or punctuation before showing errors. */
+  private clearMeaninglessRequiredText(): void {
+    const hasMeaningfulText = (value: string): boolean => /\p{L}/u.test(value);
+    if (!hasMeaningfulText(this.surveyTitle())) this.surveyTitle.set('');
+    this.questions.update(questions => questions.map(question => ({
+      ...question,
+      text: hasMeaningfulText(question.text) ? question.text : '',
+      answers: question.answers.map(answer => ({
+        ...answer,
+        text: hasMeaningfulText(answer.text) ? answer.text : '',
+      })),
+    })));
   }
 
   /** Validates title, question, and answer fields and updates their errors. */

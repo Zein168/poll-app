@@ -21,6 +21,12 @@ type ScrollElements = {
   thumb: HTMLDivElement;
 };
 
+type EndingSoonScrollElements = {
+  list: HTMLDivElement;
+  track: HTMLDivElement;
+  thumb: HTMLDivElement;
+};
+
 type DashboardSurvey = ReturnType<Supabase['surveys']>[number];
 
 type ScrollbarMetrics = {
@@ -28,9 +34,14 @@ type ScrollbarMetrics = {
   hasOverflow: boolean;
 };
 
-const MOBILE_SCROLLBAR_BREAKPOINT = 680;
-const DESKTOP_SCROLLBAR_OFFSET = 60;
+type EndingSoonScrollbarMetrics = {
+  thumbWidth: number;
+  thumbLeft: number;
+  hasOverflow: boolean;
+};
+
 const MIN_SCROLL_VALUE = 0;
+const HORIZONTAL_THUMB_LENGTH = 46;
 const MILLISECONDS_PER_SECOND = 1000;
 const SECONDS_PER_MINUTE = 60;
 const MINUTES_PER_HOUR = 60;
@@ -199,10 +210,19 @@ export class Dashboard implements OnInit, OnDestroy {
   @ViewChild('surveyList') surveyList?: ElementRef<HTMLDivElement>;
   @ViewChild('scrollTrack') scrollTrack?: ElementRef<HTMLDivElement>;
   @ViewChild('scrollThumb') scrollThumb?: ElementRef<HTMLDivElement>;
+  @ViewChild('endingSoonList') endingSoonList?: ElementRef<HTMLDivElement>;
+  @ViewChild('endingSoonTrack') endingSoonTrack?: ElementRef<HTMLDivElement>;
+  @ViewChild('endingSoonThumb') endingSoonThumb?: ElementRef<HTMLDivElement>;
 
   isDragging: boolean = false;
+  isEndingSoonDragging: boolean = false;
   startY: number = MIN_SCROLL_VALUE;
   startScrollTop: number = MIN_SCROLL_VALUE;
+  endingSoonStartX: number = MIN_SCROLL_VALUE;
+  endingSoonStartScrollLeft: number = MIN_SCROLL_VALUE;
+  endingSoonThumbWidth: number = MIN_SCROLL_VALUE;
+  endingSoonThumbLeft: number = MIN_SCROLL_VALUE;
+  endingSoonHasOverflow: boolean = false;
 
   /** Updates scrollbar position and visibility from the list dimensions. */
   updateScrollbar(): void {
@@ -212,22 +232,61 @@ export class Dashboard implements OnInit, OnDestroy {
     this.applyScrollbarMetrics(elements, metrics);
   }
 
+  /** Updates the horizontal indicator from the ending-soon list dimensions. */
+  updateEndingSoonScrollbar(): void {
+    const elements = this.getEndingSoonScrollElements();
+    if (!elements) return;
+    const metrics = this.getEndingSoonScrollbarMetrics(elements);
+    this.endingSoonHasOverflow = metrics.hasOverflow;
+    this.endingSoonThumbWidth = metrics.thumbWidth;
+    this.endingSoonThumbLeft = metrics.thumbLeft;
+  }
+
+  /** Returns the ending-soon list and its horizontal indicator elements. */
+  private getEndingSoonScrollElements(): EndingSoonScrollElements | null {
+    if (!this.endingSoonList || !this.endingSoonTrack || !this.endingSoonThumb) return null;
+    return {
+      list: this.endingSoonList.nativeElement,
+      track: this.endingSoonTrack.nativeElement,
+      thumb: this.endingSoonThumb.nativeElement,
+    };
+  }
+
+  /** Calculates the horizontal thumb size, position, and overflow state. */
+  private getEndingSoonScrollbarMetrics(
+    { list, track }: EndingSoonScrollElements
+  ): EndingSoonScrollbarMetrics {
+    const maxScroll = list.scrollWidth - list.clientWidth;
+    const thumbWidth = this.getEndingSoonThumbWidth(track);
+    const thumbLeft = this.getEndingSoonThumbLeft(list, track, thumbWidth, maxScroll);
+    return { thumbWidth, thumbLeft, hasOverflow: maxScroll > MIN_SCROLL_VALUE };
+  }
+
+  /** Matches the horizontal thumb length to the vertical thumb height. */
+  private getEndingSoonThumbWidth(track: HTMLElement): number {
+    return Math.min(track.clientWidth, HORIZONTAL_THUMB_LENGTH);
+  }
+
+  /** Calculates the horizontal thumb offset from the current scroll position. */
+  private getEndingSoonThumbLeft(
+    list: HTMLElement,
+    track: HTMLElement,
+    thumbWidth: number,
+    maxScroll: number
+  ): number {
+    if (maxScroll <= MIN_SCROLL_VALUE) return MIN_SCROLL_VALUE;
+    const maxThumbLeft = track.clientWidth - thumbWidth;
+    return (list.scrollLeft / maxScroll) * maxThumbLeft;
+  }
+
   /** Calculates the thumb position and overflow state from the list dimensions. */
   private getScrollbarMetrics({ list, track, thumb }: ScrollElements): ScrollbarMetrics {
     const maxScroll = list.scrollHeight - list.clientHeight;
     const maxThumbTop = track.clientHeight - thumb.offsetHeight;
-    const topOffset = this.getScrollbarTopOffset();
     const thumbTop = maxScroll > MIN_SCROLL_VALUE
-      ? (list.scrollTop / maxScroll) * maxThumbTop + topOffset
-      : topOffset;
+      ? (list.scrollTop / maxScroll) * maxThumbTop
+      : MIN_SCROLL_VALUE;
     return { thumbTop, hasOverflow: maxScroll > MIN_SCROLL_VALUE };
-  }
-
-  /** Returns the top offset used by the custom scrollbar at this viewport width. */
-  private getScrollbarTopOffset(): number {
-    return window.innerWidth <= MOBILE_SCROLLBAR_BREAKPOINT
-      ? MIN_SCROLL_VALUE
-      : DESKTOP_SCROLLBAR_OFFSET;
   }
 
   /** Applies calculated scrollbar metrics to the custom scrollbar elements. */
@@ -240,6 +299,7 @@ export class Dashboard implements OnInit, OnDestroy {
   @HostListener('window:resize')
   onWindowResize(): void {
     this.updateScrollbar();
+    this.updateEndingSoonScrollbar();
   }
 
   /** Starts dragging the scrollbar thumb and stores the initial pointer state. */
@@ -253,13 +313,32 @@ export class Dashboard implements OnInit, OnDestroy {
     event.preventDefault();
   }
 
+  /** Starts dragging the horizontal ending-soon indicator. */
+  startEndingSoonDragging(event: PointerEvent): void {
+    if (!this.endingSoonList) return;
+    this.isEndingSoonDragging = true;
+    this.endingSoonStartX = event.clientX;
+    this.endingSoonStartScrollLeft = this.endingSoonList.nativeElement.scrollLeft;
+    event.preventDefault();
+  }
+
   /** Scrolls the survey list as the pointer moves. */
   @HostListener('document:pointermove', ['$event'])
   onDrag(event: PointerEvent): void {
-    if (!this.isDragging) return;
+    if (this.isDragging) this.dragAllSurveysThumb(event);
+    if (this.isEndingSoonDragging) this.dragEndingSoonThumb(event);
+  }
+
+  /** Drags the vertical all-surveys thumb. */
+  private dragAllSurveysThumb(event: PointerEvent): void {
     const elements = this.getScrollElements();
-    if (!elements) return;
-    this.updateScrollFromDrag(event, elements);
+    if (elements) this.updateScrollFromDrag(event, elements);
+  }
+
+  /** Drags the horizontal ending-soon thumb. */
+  private dragEndingSoonThumb(event: PointerEvent): void {
+    const elements = this.getEndingSoonScrollElements();
+    if (elements) this.updateEndingSoonScrollFromDrag(event, elements);
   }
 
   /** Returns the scrollbar elements when all view references are available. */
@@ -284,10 +363,23 @@ export class Dashboard implements OnInit, OnDestroy {
     list.scrollTop = this.startScrollTop + (delta / maxThumbTop) * maxScroll;
   }
 
+  /** Converts pointer movement into horizontal list scrolling. */
+  private updateEndingSoonScrollFromDrag(
+    event: PointerEvent,
+    { list, track, thumb }: EndingSoonScrollElements
+  ): void {
+    const maxScroll = list.scrollWidth - list.clientWidth;
+    const maxThumbLeft = track.clientWidth - thumb.offsetWidth;
+    if (maxThumbLeft <= MIN_SCROLL_VALUE || maxScroll <= MIN_SCROLL_VALUE) return;
+    const delta = event.clientX - this.endingSoonStartX;
+    list.scrollLeft = this.endingSoonStartScrollLeft + (delta / maxThumbLeft) * maxScroll;
+  }
+
   /** Clears the active dragging state. */
   @HostListener('document:pointerup')
   stopDragging(): void {
     this.isDragging = false;
+    this.isEndingSoonDragging = false;
   }
 
   showSurveyOverlay: boolean = false;
@@ -312,7 +404,10 @@ export class Dashboard implements OnInit, OnDestroy {
   /** Schedules scrollbar measurement after Angular renders the updated view. */
   private updateScrollbarAfterRender(): void {
     afterNextRender(
-      () => this.updateScrollbar(),
+      () => {
+        this.updateScrollbar();
+        this.updateEndingSoonScrollbar();
+      },
       { injector: this.injector }
     );
   }

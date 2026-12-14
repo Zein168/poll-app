@@ -13,6 +13,48 @@
     box-sizing: border-box;
 }
 
+.survey-results-scroll-wrapper {
+    position: relative;
+}
+
+.survey-results {
+    max-height: 800px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+.survey-results-track {
+    position: absolute;
+    visibility: hidden;
+    right: -40px;
+    top: 106px;
+    bottom: 0;
+    width: 6px;
+    height: 260px;
+    background-color: rgb(155 155 155 / 25%);
+    border-radius: 10px;
+}
+
+.survey-results-thumb {
+    position: absolute;
+    right: 0;
+    width: 6px;
+    height: 46px;
+    background: #FFB770;
+    border-radius: 10px;
+    cursor: pointer;
+    touch-action: none;
+}
+
+.survey-results-thumb:active {
+    cursor: grabbing;
+}
+
 .survey-results__toggle {
     display: none;
     align-items: center;
