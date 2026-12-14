@@ -74,14 +74,18 @@
 @media (max-width: 938px) {
     .dashboard__survey-controls {
         width: min(100%, 460px);
-        margin-bottom: 24px;
+        margin-bottom: 20px;
     }
 
     .dashboard__all-surveys-list {
         display: flex;
         flex-direction: column;
         align-items: center;
-        padding: 140px 0 20px;
+        padding: 0 0 20px;
+        max-height: 685px;
+
+
+
     }
 
     .dashboard__all-survey-card {
@@ -89,15 +93,12 @@
         flex: 0 0 120px;
     }
 
- 
+    .dashboard__survey-tabs {
+        padding-right: 26px;
+    }
+
 }
 
-@media (max-width: 974px) {
-    .dashboard__all-surveys-list {
-        max-height: 280px;
-        box-sizing: border-box;
-    }
-}
 
 @media (max-width: 980px) {
     h1 {
@@ -189,6 +190,7 @@
         flex-direction: column;
         align-items: flex-start;
         gap: 20px;
+        padding-bottom: 0;
     }
 }
 
@@ -204,11 +206,24 @@
 
 }
 
-@media (max-width: 420px) {
+@media (max-width: 480px) {
+    .dashboard__all-surveys-wrapper,
+    .dashboard__all-surveys-list {
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+    .dashboard__all-survey-card {
+        width: 100%;
+    }
+
     .dashboard__check-icon {
         width: min(100%, 300px);
         height: auto;
     }
+
+    
 }
 
 
