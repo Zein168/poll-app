@@ -46,7 +46,12 @@
     <section class="dashboard__ending-soon">
       <div class="dashboard__ending-soon-content">
         <h3 class="dashboard__ending-soon-title">Ending soon surveys</h3>
-        <div class="dashboard__survey-list" (wheel)="scrollSurveyCards($event)">
+        <div
+          class="dashboard__survey-list"
+          #endingSoonList
+          (scroll)="updateEndingSoonScrollbar()"
+          (wheel)="scrollSurveyCards($event)"
+        >
           @for (survey of endingSoonSurveys; track survey.id) {
             <a class="dashboard__survey-card" [routerLink]="['/survey', survey.id]">
               <p class="dashboard__survey-card__categories">{{ formatCategory(survey.categories) }}</p>
@@ -58,6 +63,20 @@
               }
             </a>
           }
+        </div>
+        <div
+          class="dashboard__survey-list-track"
+          [class.visible]="endingSoonHasOverflow"
+          #endingSoonTrack
+          aria-hidden="true"
+        >
+          <div
+            class="dashboard__scroll-thumb dashboard__scroll-thumb--horizontal"
+            #endingSoonThumb
+            [style.width.px]="endingSoonThumbWidth"
+            [style.left.px]="endingSoonThumbLeft"
+            (pointerdown)="startEndingSoonDragging($event)"
+          ></div>
         </div>
       </div>
     </section>
