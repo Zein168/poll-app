@@ -110,6 +110,18 @@
         position: absolute;
         right: 40px;
         bottom: 26px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 8px;
+    }
+
+    &__submitted-message {
+        margin: 0;
+        color: #FFB770;
+        font-family: 'Mulish', sans-serif;
+        font-size: 14px;
+        text-align: right;
     }
 
     &__description {

@@ -124,6 +124,11 @@
       </div>
     </div>
     <div class="survey-detail__actions">
+      @if (hasSubmittedResponse) {
+        <p class="survey-detail__submitted-message" role="status">
+          Your answers have been submitted.
+        </p>
+      }
       <button
         class="button--complete-survey"
         type="button"
