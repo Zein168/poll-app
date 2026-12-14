@@ -32,6 +32,7 @@ const DISPLAY_DATE_SEPARATOR = '.';
 const CATEGORY_SEPARATOR_PATTERN = /[-&]/;
 const SUBMITTED_SURVEY_STORAGE_PREFIX = 'poll-app:submitted-survey:';
 const MIN_SCROLL_VALUE = 0;
+const COMPLETED_OVERLAY_DURATION_MS = 4 * 1000;
 
 type SurveyRecord = {
   id: number;
@@ -67,10 +68,11 @@ export class SurveyDetail implements OnInit, OnDestroy {
   showResults: WritableSignal<boolean> = signal<boolean>(false);
   selectedAnswers: WritableSignal<SelectedAnswers> = signal<SelectedAnswers>({});
   hasSubmittedResponse: boolean = false;
-  showCompletedOverlay: boolean = false;
+  showCompletedOverlay: WritableSignal<boolean> = signal<boolean>(false);
   showIncompleteAnswersOverlay: boolean = false;
   showSurveyOverlay: boolean = false;
   private responseChannel: RealtimeChannel | null = null;
+  private completedOverlayTimer: ReturnType<typeof setTimeout> | null = null;
   @ViewChild('questionsList') questionsList?: ElementRef<HTMLDivElement>;
   @ViewChild('questionsTrack') questionsTrack?: ElementRef<HTMLDivElement>;
   @ViewChild('questionsThumb') questionsThumb?: ElementRef<HTMLDivElement>;
@@ -315,6 +317,7 @@ export class SurveyDetail implements OnInit, OnDestroy {
 
   /** Removes the realtime subscription when the detail view is closed. */
   ngOnDestroy(): void {
+    this.clearCompletedOverlayTimer();
     if (this.responseChannel) {
       void this.supabase.supabase.removeChannel(this.responseChannel);
     }
@@ -379,15 +382,27 @@ export class SurveyDetail implements OnInit, OnDestroy {
     if (this.hasSubmittedResponse || !this.canSubmitResponses() || !await this.insertResponses()) return;
     this.hasSubmittedResponse = true;
     this.storeSubmittedAnswers();
+    this.showCompletedOverlay.set(true);
+    this.completedOverlayTimer = setTimeout(() => {
+      this.completedOverlayTimer = null;
+      this.closeCompletedOverlay();
+    }, COMPLETED_OVERLAY_DURATION_MS);
     await this.supabase.getSurveyStatistics();
     requestAnimationFrame(() => this.updateResultsScrollbar());
-    this.showCompletedOverlay = true;
   }
 
   /** Closes the completion confirmation from its close button or backdrop. */
   closeCompletedOverlay(): void {
-    this.showCompletedOverlay = false;
+    this.clearCompletedOverlayTimer();
+    this.showCompletedOverlay.set(false);
     this.showIncompleteAnswersOverlay = false;
+  }
+
+  /** Cancels the automatic dismissal timer for the completion overlay. */
+  private clearCompletedOverlayTimer(): void {
+    if (this.completedOverlayTimer === null) return;
+    clearTimeout(this.completedOverlayTimer);
+    this.completedOverlayTimer = null;
   }
 
   /** Closes the completion confirmation with Escape. */
