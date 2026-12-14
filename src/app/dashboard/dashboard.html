@@ -66,15 +66,12 @@
         </div>
         <div
           class="dashboard__survey-list-track"
-          [class.visible]="endingSoonHasOverflow"
           #endingSoonTrack
           aria-hidden="true"
         >
           <div
             class="dashboard__scroll-thumb dashboard__scroll-thumb--horizontal"
             #endingSoonThumb
-            [style.width.px]="endingSoonThumbWidth"
-            [style.left.px]="endingSoonThumbLeft"
             (pointerdown)="startEndingSoonDragging($event)"
           ></div>
         </div>

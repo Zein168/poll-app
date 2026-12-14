@@ -220,10 +220,6 @@ export class Dashboard implements OnInit, OnDestroy {
   startScrollTop: number = MIN_SCROLL_VALUE;
   endingSoonStartX: number = MIN_SCROLL_VALUE;
   endingSoonStartScrollLeft: number = MIN_SCROLL_VALUE;
-  endingSoonThumbWidth: number = MIN_SCROLL_VALUE;
-  endingSoonThumbLeft: number = MIN_SCROLL_VALUE;
-  endingSoonHasOverflow: boolean = false;
-
   /** Updates scrollbar position and visibility from the list dimensions. */
   updateScrollbar(): void {
     const elements = this.getScrollElements();
@@ -237,9 +233,9 @@ export class Dashboard implements OnInit, OnDestroy {
     const elements = this.getEndingSoonScrollElements();
     if (!elements) return;
     const metrics = this.getEndingSoonScrollbarMetrics(elements);
-    this.endingSoonHasOverflow = metrics.hasOverflow;
-    this.endingSoonThumbWidth = metrics.thumbWidth;
-    this.endingSoonThumbLeft = metrics.thumbLeft;
+    elements.thumb.style.width = `${metrics.thumbWidth}px`;
+    elements.thumb.style.left = `${metrics.thumbLeft}px`;
+    elements.track.classList.toggle('visible', metrics.hasOverflow);
   }
 
   /** Returns the ending-soon list and its horizontal indicator elements. */
