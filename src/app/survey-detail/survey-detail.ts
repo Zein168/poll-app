@@ -68,6 +68,7 @@ export class SurveyDetail implements OnInit, OnDestroy {
   selectedAnswers: WritableSignal<SelectedAnswers> = signal<SelectedAnswers>({});
   hasSubmittedResponse: boolean = false;
   showCompletedOverlay: boolean = false;
+  showIncompleteAnswersOverlay: boolean = false;
   showSurveyOverlay: boolean = false;
   private responseChannel: RealtimeChannel | null = null;
   @ViewChild('questionsList') questionsList?: ElementRef<HTMLDivElement>;
@@ -386,6 +387,7 @@ export class SurveyDetail implements OnInit, OnDestroy {
   /** Closes the completion confirmation from its close button or backdrop. */
   closeCompletedOverlay(): void {
     this.showCompletedOverlay = false;
+    this.showIncompleteAnswersOverlay = false;
   }
 
   /** Closes the completion confirmation with Escape. */
@@ -400,7 +402,9 @@ export class SurveyDetail implements OnInit, OnDestroy {
       alert('This survey has already ended.');
       return false;
     }
-    return this.areAllQuestionsAnswered();
+    const allQuestionsAnswered = this.areAllQuestionsAnswered();
+    if (!allQuestionsAnswered) this.showIncompleteAnswersOverlay = true;
+    return allQuestionsAnswered;
   }
 
   /** Inserts the selected responses and reports whether the insert succeeded. */
