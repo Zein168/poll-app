@@ -64,51 +64,64 @@
         <p>Umfrage wird geladen oder wurde nicht gefunden.</p>
       }
     </div>
-    <div class="survey-questions">
-      @for (question of supabase.questions(); track question.id; let i = $index) {
-        <article class="survey-question">
-          <p class="survey-question__text">{{ i + 1 }}. {{ question.question_text }}</p>
+    <div class="survey-questions-wrapper">
+      <div
+        class="survey-questions"
+        #questionsList
+        (scroll)="updateQuestionsScrollbar()"
+      >
+        @for (question of supabase.questions(); track question.id; let i = $index) {
+          <article class="survey-question">
+            <p class="survey-question__text">{{ i + 1 }}. {{ question.question_text }}</p>
 
-          <p class="survey-question__hint" [class.visible]="question.allow_multiple_answers">
-            More than one answers are possible.
-          </p>
+            <p class="survey-question__hint" [class.visible]="question.allow_multiple_answers">
+              More than one answers are possible.
+            </p>
 
-          <div class="survey-question__answers">
-            @for (
-              answer of supabase.answers().filter((a) => a.question_id === question.id);
-              track answer.id;
-              let i = $index
-            ) {
-              <article class="survey-answer">
-                <input
-                  type="checkbox"
-                  [id]="'answer-' + answer.id"
-                  [name]="'question-' + question.id"
-                  [value]="answer.id"
-                  [disabled]="isSurveyClosed || hasSubmittedResponse"
-                  [checked]="(selectedAnswers()[question.id] ?? []).includes(answer.id)"
-                  (change)="
-                    updateSelectedAnswer(
-                      question.id,
-                      answer.id,
-                      $event,
-                      question.allow_multiple_answers
-                    )
-                  "
-                />
-                <label [for]="'answer-' + answer.id">
-                  <span class="survey-answer__letter">
-                    {{ ['A.', 'B.', 'C.', 'D.'][i] }}
-                  </span>
-                  <span class="survey-answer__text">
-                    {{ answer.answer_text }}
-                  </span>
-                </label>
-              </article>
-            }
-          </div>
-        </article>
-      }
+            <div class="survey-question__answers">
+              @for (
+                answer of supabase.answers().filter((a) => a.question_id === question.id);
+                track answer.id;
+                let i = $index
+              ) {
+                <article class="survey-answer">
+                  <input
+                    type="checkbox"
+                    [id]="'answer-' + answer.id"
+                    [name]="'question-' + question.id"
+                    [value]="answer.id"
+                    [disabled]="isSurveyClosed || hasSubmittedResponse"
+                    [checked]="(selectedAnswers()[question.id] ?? []).includes(answer.id)"
+                    (change)="
+                      updateSelectedAnswer(
+                        question.id,
+                        answer.id,
+                        $event,
+                        question.allow_multiple_answers
+                      )
+                    "
+                  />
+                  <label [for]="'answer-' + answer.id">
+                    <span class="survey-answer__letter">
+                      {{ ['A.', 'B.', 'C.', 'D.'][i] }}
+                    </span>
+                    <span class="survey-answer__text">
+                      {{ answer.answer_text }}
+                    </span>
+                  </label>
+                </article>
+              }
+            </div>
+          </article>
+        }
+      </div>
+      <div class="survey-questions-track" #questionsTrack aria-hidden="true">
+        <div
+          class="survey-questions-thumb"
+          #questionsThumb
+          (pointerdown)="startQuestionsDragging($event)"
+        ></div>
+      </div>
     </div>
     <div class="survey-detail__actions">
       <button

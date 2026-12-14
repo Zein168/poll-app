@@ -1,10 +1,12 @@
 import {
   Component,
+  ElementRef,
   HostListener,
   inject,
   OnDestroy,
   OnInit,
   signal,
+  ViewChild,
   WritableSignal,
 } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -29,6 +31,7 @@ const DATABASE_DATE_SEPARATOR = '-';
 const DISPLAY_DATE_SEPARATOR = '.';
 const CATEGORY_SEPARATOR_PATTERN = /[-&]/;
 const SUBMITTED_SURVEY_STORAGE_PREFIX = 'poll-app:submitted-survey:';
+const MIN_SCROLL_VALUE = 0;
 
 type SurveyRecord = {
   id: number;
@@ -67,6 +70,12 @@ export class SurveyDetail implements OnInit, OnDestroy {
   showCompletedOverlay: boolean = false;
   showSurveyOverlay: boolean = false;
   private responseChannel: RealtimeChannel | null = null;
+  @ViewChild('questionsList') questionsList?: ElementRef<HTMLDivElement>;
+  @ViewChild('questionsTrack') questionsTrack?: ElementRef<HTMLDivElement>;
+  @ViewChild('questionsThumb') questionsThumb?: ElementRef<HTMLDivElement>;
+  private isQuestionsDragging: boolean = false;
+  private questionsDragStartY: number = MIN_SCROLL_VALUE;
+  private questionsDragStartScrollTop: number = MIN_SCROLL_VALUE;
 
   /** Reports whether the survey is inactive or its end date has passed. */
   get isSurveyClosed(): boolean {
@@ -168,7 +177,62 @@ export class SurveyDetail implements OnInit, OnDestroy {
 
   /** Clears the loading state after the current view update. */
   private scheduleLoadingReset(): void {
-    setTimeout(() => this.isLoading.set(false), LOADING_RESET_DELAY_MS);
+    setTimeout(() => {
+      this.isLoading.set(false);
+      requestAnimationFrame(() => this.updateQuestionsScrollbar());
+    }, LOADING_RESET_DELAY_MS);
+  }
+
+  /** Recalculates the custom question-list scrollbar from its scroll dimensions. */
+  updateQuestionsScrollbar(): void {
+    const list = this.questionsList?.nativeElement;
+    const track = this.questionsTrack?.nativeElement;
+    const thumb = this.questionsThumb?.nativeElement;
+    if (!list || !track || !thumb) return;
+
+    const maxScroll = list.scrollHeight - list.clientHeight;
+    const maxThumbTop = track.clientHeight - thumb.offsetHeight;
+    thumb.style.top = maxScroll > MIN_SCROLL_VALUE && maxThumbTop > MIN_SCROLL_VALUE
+      ? `${(list.scrollTop / maxScroll) * maxThumbTop}px`
+      : '0px';
+    track.style.visibility = maxScroll > MIN_SCROLL_VALUE ? 'visible' : 'hidden';
+  }
+
+  /** Recalculates the question scrollbar after the viewport changes size. */
+  @HostListener('window:resize')
+  onQuestionsViewportResize(): void {
+    this.updateQuestionsScrollbar();
+  }
+
+  /** Starts dragging the survey-question scrollbar thumb. */
+  startQuestionsDragging(event: PointerEvent): void {
+    if (!this.questionsList) return;
+    this.isQuestionsDragging = true;
+    this.questionsDragStartY = event.clientY;
+    this.questionsDragStartScrollTop = this.questionsList.nativeElement.scrollTop;
+    event.preventDefault();
+  }
+
+  /** Moves the question list while its scrollbar thumb is being dragged. */
+  @HostListener('document:pointermove', ['$event'])
+  onQuestionsThumbDrag(event: PointerEvent): void {
+    if (!this.isQuestionsDragging) return;
+    const list = this.questionsList?.nativeElement;
+    const track = this.questionsTrack?.nativeElement;
+    const thumb = this.questionsThumb?.nativeElement;
+    if (!list || !track || !thumb) return;
+    const maxScroll = list.scrollHeight - list.clientHeight;
+    const maxThumbTop = track.clientHeight - thumb.offsetHeight;
+    if (maxScroll <= MIN_SCROLL_VALUE || maxThumbTop <= MIN_SCROLL_VALUE) return;
+    list.scrollTop = this.questionsDragStartScrollTop +
+      ((event.clientY - this.questionsDragStartY) / maxThumbTop) * maxScroll;
+  }
+
+  /** Stops dragging the question scrollbar after pointer release or cancellation. */
+  @HostListener('document:pointerup')
+  @HostListener('document:pointercancel')
+  stopQuestionsDragging(): void {
+    this.isQuestionsDragging = false;
   }
 
   /** Loads questions, answers, statistics, and the survey record. */
