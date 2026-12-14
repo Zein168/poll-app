@@ -4,6 +4,7 @@ import {
   ElementRef,
   HostListener,
   inject,
+  OnDestroy,
   output,
   OutputEmitterRef,
   signal,
@@ -30,6 +31,7 @@ const LAST_INDEX_OFFSET = 1;
 const MIN_VISIBLE_RECT_COUNT = 0;
 const INITIAL_SCROLL_POSITION = 0;
 const INITIAL_THUMB_HEIGHT = 60;
+const SUCCESS_OVERLAY_DURATION_MS = 4 * 1000;
 
 @Component({
   selector: 'app-new-survey',
@@ -39,7 +41,7 @@ const INITIAL_THUMB_HEIGHT = 60;
   templateUrl: './new-survey.html',
   styleUrl: './new-survey.scss',
 })
-export class NewSurvey implements AfterViewInit {
+export class NewSurvey implements AfterViewInit, OnDestroy {
   readonly form: SurveyFormState = inject(SurveyFormState);
 
   showSuccessOverlay: WritableSignal<boolean> = signal<boolean>(false);
@@ -48,6 +50,7 @@ export class NewSurvey implements AfterViewInit {
   supabase: Supabase = inject(Supabase);
   router: Router = inject(Router);
   createdSurveyId: number | null = null;
+  private successOverlayTimer: ReturnType<typeof setTimeout> | null = null;
 
   @ViewChild('questionsScroll')
   questionsScroll?: ElementRef<HTMLDivElement>;
@@ -82,13 +85,20 @@ export class NewSurvey implements AfterViewInit {
   /** Navigates to the newly created survey when it has an ID. */
   goToSurveyDetails(): void {
     if (this.createdSurveyId === null) return;
+    this.clearSuccessOverlayTimer();
     this.router.navigate(['/survey', this.createdSurveyId]);
   }
 
   /** Closes the overlay and navigates to the dashboard. */
   goToDashboard(): void {
+    this.clearSuccessOverlayTimer();
     this.closeOverlay.emit();
     this.router.navigate(['/']);
+  }
+
+  /** Clears the success timer when this dialog is destroyed. */
+  ngOnDestroy(): void {
+    this.clearSuccessOverlayTimer();
   }
 
   /** Keeps keyboard focus inside the survey dialog while tabbing. */
@@ -192,6 +202,18 @@ export class NewSurvey implements AfterViewInit {
     this.createdSurveyId = surveyId;
     this.showSuccessOverlay.set(true);
     this.surveySaved.emit();
+    this.clearSuccessOverlayTimer();
+    this.successOverlayTimer = setTimeout(() => {
+      this.successOverlayTimer = null;
+      this.goToSurveyDetails();
+    }, SUCCESS_OVERLAY_DURATION_MS);
+  }
+
+  /** Cancels the pending automatic dismissal of the success overlay. */
+  private clearSuccessOverlayTimer(): void {
+    if (this.successOverlayTimer === null) return;
+    clearTimeout(this.successOverlayTimer);
+    this.successOverlayTimer = null;
   }
 
   /** Reports a survey save error using its user-facing message. */
