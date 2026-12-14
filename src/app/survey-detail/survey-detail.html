@@ -201,6 +201,31 @@
 </main>
 }
 </div>
+@if (showCompletedOverlay) {
+  <div
+    class="new-survey__success-overlay"
+    role="presentation"
+    (click)="closeCompletedOverlay()"
+  >
+    <section
+      class="new-survey__success-card survey-detail__completed-card"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="completed-survey-message"
+      (click)="$event.stopPropagation()"
+    >
+      <button
+        type="button"
+        class="new-survey__success-close"
+        aria-label="Close"
+        (click)="closeCompletedOverlay()"
+      >
+        <img src="assets/survey_success_close_icon.svg" alt="" />
+      </button>
+      <p id="completed-survey-message">Your survey is <br />completed</p>
+    </section>
+  </div>
+}
 @if (showSurveyOverlay) {
   <div class="survey-overlay" (click)="closeSurveyOverlay()">
     <div class="survey-overlay__content">

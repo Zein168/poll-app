@@ -1,5 +1,6 @@
 import {
   Component,
+  HostListener,
   inject,
   OnDestroy,
   OnInit,
@@ -63,6 +64,7 @@ export class SurveyDetail implements OnInit, OnDestroy {
   showResults: WritableSignal<boolean> = signal<boolean>(false);
   selectedAnswers: WritableSignal<SelectedAnswers> = signal<SelectedAnswers>({});
   hasSubmittedResponse: boolean = false;
+  showCompletedOverlay: boolean = false;
   showSurveyOverlay: boolean = false;
   private responseChannel: RealtimeChannel | null = null;
 
@@ -256,6 +258,18 @@ export class SurveyDetail implements OnInit, OnDestroy {
     this.hasSubmittedResponse = true;
     this.storeSubmittedAnswers();
     await this.supabase.getSurveyStatistics();
+    this.showCompletedOverlay = true;
+  }
+
+  /** Closes the completion confirmation from its close button or backdrop. */
+  closeCompletedOverlay(): void {
+    this.showCompletedOverlay = false;
+  }
+
+  /** Closes the completion confirmation with Escape. */
+  @HostListener('document:keydown.escape')
+  closeCompletedOverlayOnEscape(): void {
+    this.closeCompletedOverlay();
   }
 
   /** Checks that the survey is open and every question has an answer. */
