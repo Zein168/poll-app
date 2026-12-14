@@ -71,19 +71,17 @@
 
 }
 
-@media (max-width: 936px) {
+@media (max-width: 938px) {
     .dashboard__survey-controls {
         width: min(100%, 460px);
-    }
-
-    .dashboard__all-survey-card {
-        width: 100%;
+        margin-bottom: 24px;
     }
 
     .dashboard__all-surveys-list {
     display: flex;
     flex-direction: column;
     align-items: center;
+    padding: 140px 0 20px;
   }
 
   .dashboard__all-survey-card {
@@ -188,7 +186,7 @@
     .dashboard__survey-controls {
         flex-direction: column;
         align-items: flex-start;
-        gap: 40px;
+        gap: 20px;
     }
 }
 
