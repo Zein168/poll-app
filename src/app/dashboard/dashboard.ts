@@ -40,8 +40,6 @@ type EndingSoonScrollbarMetrics = {
   hasOverflow: boolean;
 };
 
-const MOBILE_SCROLLBAR_BREAKPOINT = 680;
-const DESKTOP_SCROLLBAR_OFFSET = 60;
 const MIN_SCROLL_VALUE = 0;
 const HORIZONTAL_THUMB_LENGTH = 46;
 const MILLISECONDS_PER_SECOND = 1000;
@@ -285,18 +283,10 @@ export class Dashboard implements OnInit, OnDestroy {
   private getScrollbarMetrics({ list, track, thumb }: ScrollElements): ScrollbarMetrics {
     const maxScroll = list.scrollHeight - list.clientHeight;
     const maxThumbTop = track.clientHeight - thumb.offsetHeight;
-    const topOffset = this.getScrollbarTopOffset();
     const thumbTop = maxScroll > MIN_SCROLL_VALUE
-      ? (list.scrollTop / maxScroll) * maxThumbTop + topOffset
-      : topOffset;
+      ? (list.scrollTop / maxScroll) * maxThumbTop
+      : MIN_SCROLL_VALUE;
     return { thumbTop, hasOverflow: maxScroll > MIN_SCROLL_VALUE };
-  }
-
-  /** Returns the top offset used by the custom scrollbar at this viewport width. */
-  private getScrollbarTopOffset(): number {
-    return window.innerWidth <= MOBILE_SCROLLBAR_BREAKPOINT
-      ? MIN_SCROLL_VALUE
-      : DESKTOP_SCROLLBAR_OFFSET;
   }
 
   /** Applies calculated scrollbar metrics to the custom scrollbar elements. */
