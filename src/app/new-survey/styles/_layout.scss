@@ -4,15 +4,20 @@
   z-index: 9999;
   display: flex;
   justify-content: center;
-  align-items: center;
+  align-items: flex-start;
   padding: 20px;
   box-sizing: border-box;
+  overflow-y: auto;
 }
 
 .new-survey {
   width: 100%;
   max-width: 1200px;
-  height: 840px;
+  height: auto;
+  min-height: 840px;
+  max-height: none;
+
+  overflow: visible;
   margin: 0 auto;
   background-color: #35273A;
   box-sizing: border-box;
@@ -62,7 +67,9 @@
   align-items: start;
   border-radius: 5px 100px 5px 5px;
   padding: 35px;
-  height: 500px;
+  height: auto;
+  min-height: 500px;
+  overflow: visible;
 
   label {
     color: white;
@@ -229,12 +236,6 @@
   transform: translate(-542px, 370px);
 
 }
-
-.new-survey:has(.new-survey__question-card:nth-child(2)) {
-  height: 880px;
-}
-
-
 
 .new-survey__date-category-fields {
   display: flex;

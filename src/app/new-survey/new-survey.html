@@ -342,21 +342,6 @@
               </section>
             }
           </div>
-          <div
-            #scrollTrack
-            class="new-survey__scroll-track"
-            [class.visible]="showScrollbar"
-          >
-            <div
-              #scrollThumb
-              class="new-survey__scroll-thumb"
-              [style.top.px]="thumbTop"
-              (pointerdown)="startDragging($event)"
-              (pointermove)="onDrag($event)"
-              (pointerup)="stopDragging()"
-              (pointercancel)="stopDragging()"
-            ></div>
-          </div>
         </div>
       </div>
       <!-- Section 3 -->
