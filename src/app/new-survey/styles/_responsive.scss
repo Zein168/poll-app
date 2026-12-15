@@ -113,10 +113,12 @@
         justify-items: center;
         row-gap: 24px;
         padding-bottom: 24px;
+        padding-right: 0;
     }
 
     .new-survey__question-card {
         width: min(100%, 440px);
+        transform: translateX(8px);
     }
 
     .new-survey__form .new-survey__answer-row {
