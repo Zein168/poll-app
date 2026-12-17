@@ -108,9 +108,9 @@
     }
 
     .new-survey__questions-scroll {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        justify-content: start;
-        justify-items: start;
+        grid-template-columns: minmax(0, 1fr);
+        justify-content: center;
+        justify-items: center;
         row-gap: 24px;
         padding-bottom: 24px;
         padding-right: 0;
@@ -118,7 +118,7 @@
 
     .new-survey__question-card {
         width: min(100%, 440px);
-        transform: none;
+        transform: translateX(8px);
     }
 
     .new-survey__form .new-survey__answer-row {
@@ -143,14 +143,13 @@
 
     .new-survey__form .new-survey__answer-row .new-survey__input--answer {
         grid-area: input;
-        width: 100%;
+        width: calc(100% - 20px);
         min-width: 0;
     }
 
-    .new-survey__form {
-        position: relative;
-        height: auto;
-        padding-bottom: 180px;
+    .new-survey__input--question {
+        width: 420px;
+        max-width: calc(100% - 20px);
     }
 
     :host {
@@ -169,38 +168,36 @@
         max-width: 1200px;
         height: auto;
         min-height: 0;
-        margin: 120px 0 20px 0;
-    }
-
-    .new-survey__date-category-fields {
-        flex-direction: column-reverse;
     }
 
     .new-survey__name-date>.new-survey__field:first-child {
         display: flex;
-        flex-direction: row;
-        flex-wrap: wrap;
-        align-items: center;
+        flex-direction: column;
+        align-items: stretch;
         width: 440px;
     }
 
     .new-survey__name-date>.new-survey__field:first-child>.new-survey__label {
-        order: 0;
+        order: initial;
     }
 
     .new-survey__input-row-survey-name {
-        display: contents;
+        display: flex;
+        align-items: center;
+        width: 100%;
     }
 
     .new-survey__input--name {
-        order: 2;
-        flex: 0 0 440px;
+        order: initial;
+        flex: 1 1 auto;
+        width: auto;
+        min-width: 0;
     }
 
     .new-survey__input-row-survey-name .new-survey__delete-icon {
-        order: 1;
-        margin-left: auto;
-        transform: translateY(-4px);
+        order: initial;
+        margin-left: 0;
+        transform: none;
     }
 
     .new-survey__date-field-content {
@@ -208,56 +205,53 @@
         flex-wrap: wrap;
         align-items: center;
         column-gap: 248px;
-        width: 440px;
     }
 
     .new-survey__description .new-survey__field--right {
         display: flex;
-        flex-direction: row;
-        flex-wrap: wrap;
-        align-items: center;
+        flex-direction: column;
+        align-items: stretch;
         width: 440px;
         margin-inline: auto;
     }
 
     .new-survey__description .new-survey__field--right>label {
-        order: 0;
+        order: initial;
     }
 
     .new-survey__description .new-survey__input-row {
-        display: contents;
+        display: flex;
+        align-items: flex-start;
+        width: 100%;
     }
 
     .new-survey__description .new-survey__input--description {
-        order: 2;
-        flex: 0 0 440px;
+        order: initial;
+        flex: 1 1 auto;
+        width: auto;
+        min-width: 0;
         margin-bottom: 16px;
     }
 
     .new-survey__description .new-survey__input-row .new-survey__delete-icon {
-        order: 1;
-        margin-left: auto;
-        transform: translateY(-4px);
+        order: initial;
+        margin-left: 0;
+        transform: none;
     }
 
     .new-survey__date-label {
-        order: 0;
+        order: initial;
         margin-bottom: 0;
     }
 
     .new-survey__date-field-content .new-survey__input-row-date {
-        display: contents;
-    }
-
-    .new-survey__input--date {
-        order: 2;
-        width: 440px;
-        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
     }
 
     .new-survey__input-row-date .new-survey__delete-icon {
-        order: 1;
-        transform: translateY(2px);
+        order: initial;
+        transform: none;
     }
 
     .new-survey__category-button {
@@ -292,13 +286,6 @@
     .new-survey__form .new-survey__add-answer-container {
         padding-top: 20px;
         margin-left: 0;
-    }
-
-    .new-survey,
-    .new-survey:has(.new-survey__question-card:nth-child(2)),
-    .new-survey__form,
-    .new-survey__form:has(.new-survey__question-card:nth-child(2)) {
-        height: auto;
     }
 
     .new-survey__questions-scroll {
@@ -347,8 +334,3 @@
     }
 }
 
-@media (max-width: 700px) {
-    .new-survey__questions-scroll {
-        grid-template-columns: minmax(0, 1fr);
-    }
-}
