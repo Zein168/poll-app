@@ -1,4 +1,9 @@
-@media (max-width: 1220px) {
+@media (max-width: 1240px) {
+    .new-survey__name-date {
+        flex: 1 1 20px;
+        min-width: 0;
+    }
+
     .new-survey {
         position: relative;
     }
@@ -40,12 +45,7 @@
     }
 
     .new-survey__form:has(.new-survey__question-card:nth-child(2)) .new-survey__actions .new-survey__add-question {
-        transform: translateY(40px);
-    }
-
-    .new-survey__form:has(.new-survey__question-card:nth-child(2)) .new-survey__actions .new-survey__add-question {
         transform: none;
-
     }
 
     .new-surveys__wrapper {
@@ -117,6 +117,7 @@
 
     .new-survey__questions-scroll {
         padding-right: 0;
+        column-gap: 160px;
     }
 
     .new-survey__category-options {
@@ -153,10 +154,6 @@
         font-size: 16px;
     }
 
-    .new-survey__questions-scroll {
-        column-gap: 160px;
-    }
-
     .new-survey__question-card {
         margin-left: 0;
     }
@@ -180,8 +177,7 @@
 }
 
 @media(max-width: 1200px) {
-
-    .new-survey__category-button{
+    .new-survey__category-button {
         padding-left: 20px;
     }
 
@@ -228,11 +224,6 @@
         gap: 24px;
     }
 
-    .new-survey__name-date {
-        flex: 1 1 20px;
-        min-width: 0;
-    }
-
     .new-survey__details>.description_container {
         flex: 1 1 20px;
         min-width: 0;
@@ -253,8 +244,9 @@
 
     .new-survey__date-category-fields {
         flex-direction: column-reverse;
+        align-items: flex-start;
+        justify-content: center;
     }
-
 
     .new-survey__form {
         display: flex;
@@ -274,12 +266,6 @@
         width: 100%;
     }
 
-    .new-survey__date-category-fields {
-        align-items: flex-start;
-        ;
-        justify-content: center;
-    }
-
     .new-survey__secondary-fields {
         justify-content: center;
         transform: none;
@@ -289,10 +275,6 @@
     .description_container,
     .new-survey__description {
         margin-inline: auto;
-    }
-
-    .new-survey__questions-scroll {
-        justify-items: center;
     }
 
     .new-survey__actions {
