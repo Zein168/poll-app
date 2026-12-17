@@ -4,6 +4,7 @@ const DATE_MONTH_INDEX_OFFSET = 1;
 const DATE_COMPONENT_LENGTH = 2;
 const DATE_PADDING_CHARACTER = '0';
 const FIRST_DATE_PART_INDEX = 0;
+const ACTIVE_SURVEY_STATUS = 'active';
 const NO_VOTES = 0;
 const PERCENTAGE_TOTAL = 100;
 const ISO_DATE_TIME_SEPARATOR = 'T';
@@ -29,6 +30,16 @@ export type ResponseInsert = {
 
 export type QuestionReference = Pick<SurveyQuestion, 'id'>;
 export type SelectedAnswers = Partial<Record<number, number[]>>;
+
+/**
+ * Reports whether a survey is inactive or its end date has passed.
+ * @param {SurveyRecord | null} survey - Survey record to check, or null when none is loaded.
+ * @returns {boolean} Whether the survey is closed.
+ */
+export function isSurveyClosed(survey: SurveyRecord | null): boolean {
+  if (!survey) return false;
+  return survey.status !== ACTIVE_SURVEY_STATUS || hasPastEndDate(survey.end_date);
+}
 
 /**
  * Checks whether a survey end date is earlier than the supplied current date.
