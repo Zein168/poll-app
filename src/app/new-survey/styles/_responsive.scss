@@ -462,18 +462,7 @@
     .new-survey__field-box {
         padding-top: 0;
     }
-}
 
-@media (max-width: 700px) {
-    .new-survey__form .new-survey__input {
-        width: clamp(0px, calc(100vw - 150px), 400px);
-        max-width: 100%;
-        min-width: 0;
-        flex: 0 1 auto;
-    }
-}
-
-@media (max-width: 1000px) {
     .new-survey__form {
         --survey-input-width: clamp(240px, 44vw, 440px);
     }
@@ -521,3 +510,10 @@
         box-sizing: border-box;
     }
 }
+
+@media (max-width: 700px) {
+    .new-survey__body {
+        padding: 35px 16px;
+    }
+}
+
