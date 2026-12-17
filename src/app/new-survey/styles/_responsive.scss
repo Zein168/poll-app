@@ -173,7 +173,7 @@
     }
 
     .new-survey__questions-scroll {
-        column-gap: 90px;
+        column-gap: 160px;
     }
 
     .new-survey__question-card {
@@ -185,7 +185,7 @@
     }
 
     .new-survey__form .new-survey__actions .new-survey__add-question {
-        margin-left: 50px;
+        margin-left: 40px;
     }
 
     .new-survey__input--question {
@@ -206,7 +206,11 @@
 
 }
 
-@media(max-width: 1200px) {}
+@media(max-width: 1200px) {
+    .new-survey__questions-scroll {
+        column-gap: 140px;
+    }
+}
 
 
 @media(max-width: 1170px) {
