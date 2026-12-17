@@ -204,11 +204,41 @@
         gap: 0;
     }
 
+    .new-survey__field-box {
+        width: 426px;
+    }
+
 }
 
 @media(max-width: 1200px) {
     .new-survey__questions-scroll {
         column-gap: 140px;
+    }
+
+    .new-surveys__wrapper .new-survey__input--question {
+        width: 400px;
+        max-width: 100%;
+    }
+
+    .new-surveys__wrapper .new-survey__field-box {
+        width: min(100%, 400px);
+        gap: 12px;
+    }
+
+    .new-surveys__wrapper .new-survey__answer-settings {
+        width: 90%;
+        box-sizing: border-box;
+        gap: 12px;
+        justify-content: space-between;
+    }
+
+    .new-surveys__wrapper .new-survey__answer-row {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .new-surveys__wrapper .new-survey__input--answer {
+        width: 75%;
     }
 }
 
