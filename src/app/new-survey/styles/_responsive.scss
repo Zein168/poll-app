@@ -177,10 +177,6 @@
 }
 
 @media(max-width: 1200px) {
-    .new-survey__category-button {
-        padding-left: 20px;
-    }
-
     .new-survey__questions-scroll {
         column-gap: 140px;
     }
@@ -233,6 +229,22 @@
 
 
 @media (max-width: 1000px) {
+
+    .new-surveys__wrapper .new-survey__input--question {
+        width: 440px;
+        max-width: 100%;
+    }
+
+    .new-survey__selected-category {
+        margin-top: -14px;
+        padding-left: 0;
+    }
+
+    .new-survey__input--date {
+        width: 440px;
+        box-sizing: border-box;
+    }
+
     :host {
         margin-top: -20px;
     }
@@ -264,6 +276,7 @@
         align-items: center;
         justify-content: center;
         width: 100%;
+        gap: 0;
     }
 
     .new-survey__secondary-fields {
@@ -298,6 +311,33 @@
         width: min(100%, 440px);
     }
 
+    .new-surveys__wrapper .new-survey__input--answer {
+        width: 400px;
+        max-width: 100%;
+    }
+
+    .new-surveys__wrapper .new-survey__answer-row {
+        display: grid;
+        grid-template-columns: 28px minmax(0, 1fr) 76px;
+        grid-template-areas:
+            "label spacer delete"
+            "input input input";
+        align-items: center;
+        row-gap: 4px;
+    }
+
+    .new-surveys__wrapper .new-survey__answer-row .new-survey__delete-icon {
+        grid-area: delete;
+    }
+
+    .new-surveys__wrapper .new-survey__answer-row .new-survey__label--answer {
+        grid-area: label;
+    }
+
+    .new-surveys__wrapper .new-survey__answer-row .new-survey__input--answer {
+        grid-area: input;
+    }
+
     .new-survey__form .new-survey__actions .new-survey__add-question {
         transform: none;
         margin-left: 0;
@@ -305,6 +345,19 @@
 
     .new-survey__form .new-survey__description {
         padding-left: 0;
+    }
+
+    .new-survey__category-button {
+        padding-left: 0;
+        width: 88%;
+    }
+
+    .new-survey__category-options {
+        margin-left: 0;
+    }
+
+    .new-survey__field-box {
+        width: 440px;
     }
 }
 
