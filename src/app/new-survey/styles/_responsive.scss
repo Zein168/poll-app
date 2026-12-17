@@ -11,11 +11,6 @@
         display: none;
     }
 
-    .new-survey__body {
-        position: relative;
-        padding: 35px 20px;
-    }
-
     .new-survey__header-actions {
         position: absolute;
         top: 35px;
@@ -54,19 +49,9 @@
         gap: 0;
     }
 
-
-    .new-survey__form .new-survey__description {
-        padding-left: 0;
-        position: static;
-    }
-
     .new-survey__left-container {
         align-items: normal;
         width: 100%;
-    }
-
-    .new-survey__details {
-        justify-content: center;
     }
 
     .new-survey__form:has(.new-survey__question-card:nth-child(2)) .new-survey__actions .new-survey__add-question {
@@ -80,6 +65,7 @@
 
     .new-survey__form:has(.new-survey__question-card:nth-child(2)) .new-survey__actions .new-survey__add-question {
         transform: none;
+
     }
 
     .new-surveys__wrapper {
@@ -136,17 +122,6 @@
         min-height: 0;
     }
 
-    .new-survey__name-date>.new-survey__field:first-child {
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        width: 440px;
-    }
-
-    .new-survey__name-date>.new-survey__field:first-child>.new-survey__label {
-        order: initial;
-    }
-
     .new-survey__input-row-survey-name {
         display: flex;
         align-items: center;
@@ -173,30 +148,10 @@
         column-gap: 248px;
     }
 
-    .new-survey__description .new-survey__field--right {
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        width: 440px;
-        margin-inline: auto;
-    }
-
-    .new-survey__description .new-survey__field--right>label {
-        order: initial;
-    }
-
     .new-survey__description .new-survey__input-row {
         display: flex;
         align-items: flex-start;
         width: 100%;
-    }
-
-    .new-survey__description .new-survey__input--description {
-        order: initial;
-        flex: 1 1 auto;
-        width: auto;
-        min-width: 0;
-        margin-bottom: 16px;
     }
 
     .new-survey__description .new-survey__input-row .new-survey__delete-icon {
@@ -218,11 +173,6 @@
     .new-survey__input-row-date .new-survey__delete-icon {
         order: initial;
         transform: none;
-    }
-
-    .new-survey__category-button {
-        padding: 0;
-        width: 90%;
     }
 
     .new-survey__questions-scroll {
@@ -284,6 +234,10 @@
 
 }
 
+@media(max-width: 1140px) {
+
+}
+
 @media (min-width: 1001px) and (max-width: 1250px) {
     .new-survey__form {
         display: grid;
@@ -307,4 +261,3 @@
         flex-direction: column;
     }
 }
-

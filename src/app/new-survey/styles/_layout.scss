@@ -97,6 +97,8 @@
   .new-survey__details {
     display: flex;
     flex-direction: row;
+    justify-content: center;
+    gap: 40px;
   }
 
   .new-survey__field {
@@ -161,12 +163,11 @@
       gap: 10px;
       cursor: pointer;
       font-family: 'Nokora', sans-serif;
-      margin-left: -10px;
+      margin-left: 20px;
 
       &:hover {
         background-color: #AE7E5A;
       }
-
 
       img {
         width: 24px;
