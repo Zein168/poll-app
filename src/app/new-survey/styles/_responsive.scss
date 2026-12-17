@@ -405,6 +405,7 @@
 
     .new-survey__question-card {
         width: min(100%, 440px);
+        transform: translateX(8px);
     }
 
     .new-surveys__wrapper .new-survey__input--answer {
@@ -429,6 +430,7 @@
 
     .new-surveys__wrapper .new-survey__answer-row .new-survey__label--answer {
         grid-area: label;
+        justify-content: flex-end;
     }
 
     .new-surveys__wrapper .new-survey__answer-row .new-survey__input--answer {
@@ -509,6 +511,10 @@
         min-width: 0;
         box-sizing: border-box;
     }
+
+    .new-surveys__wrapper .new-survey__answer-settings {
+        width: 100%;
+    }
 }
 
 @media (max-width: 700px) {
@@ -516,4 +522,3 @@
         padding: 35px 16px;
     }
 }
-
