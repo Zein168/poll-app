@@ -61,7 +61,19 @@ export class Supabase {
     created_at: string;
   }[]>([]);
 
-  async getAnswersForSurvey(surveyId: number) {
+  async getAnswersForSurvey(surveyId: number): Promise<void> {
+    const questionIds = await this.getQuestionIdsForSurvey(surveyId);
+    if (questionIds === null) return;
+
+    if (questionIds.length === 0) {
+      this.answers.set([]);
+      return;
+    }
+
+    await this.loadAnswersForQuestions(questionIds);
+  }
+
+  private async getQuestionIdsForSurvey(surveyId: number): Promise<number[] | null> {
     const { data: questions, error: questionsError } = await this.supabase
       .from('questions')
       .select('id')
@@ -69,16 +81,13 @@ export class Supabase {
 
     if (questionsError) {
       console.error('Fehler beim Laden der Fragen-IDs:', questionsError);
-      return;
+      return null;
     }
 
-    const questionIds = (questions ?? []).map(question => question.id);
+    return (questions ?? []).map(question => question.id);
+  }
 
-    if (questionIds.length === 0) {
-      this.answers.set([]);
-      return;
-    }
-
+  private async loadAnswersForQuestions(questionIds: number[]): Promise<void> {
     const { data, error } = await this.supabase
       .from('answers')
       .select('*')
