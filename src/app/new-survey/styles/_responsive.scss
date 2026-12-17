@@ -338,6 +338,38 @@
         width: 100%;
     }
 
+    .new-survey__description .new-survey__field--right {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        width: min(100%, 420px);
+        margin-inline: auto;
+    }
+
+    .new-survey__description .new-survey__field--right>label {
+        order: 0;
+        flex: 1 1 auto;
+    }
+
+    .new-survey__description .new-survey__input-row {
+        display: contents;
+    }
+
+    .new-survey__description .new-survey__input-row .new-survey__delete-icon {
+        order: 1;
+        margin-left: auto;
+        transform: none;
+    }
+
+    .new-survey__description .new-survey__input--description {
+        order: 2;
+        flex: 0 0 100%;
+        width: 100%;
+        max-width: 100%;
+        margin-bottom: 16px;
+    }
+
     .new-survey__name-date,
     .description_container,
     .new-survey__description {
@@ -401,6 +433,7 @@
 
     .new-survey__form .new-survey__description {
         padding-left: 0;
+        padding-top: 8px;
     }
 
     .new-survey__category-button {
@@ -425,4 +458,3 @@
         flex: 0 1 auto;
     }
 }
-
