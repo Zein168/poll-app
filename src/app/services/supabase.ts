@@ -17,6 +17,28 @@ export class Supabase {
     categories: string | null;
   }[]>([]);
 
+  questions = signal<{
+    id: number;
+    survey_id: number;
+    question_text: string;
+    question_type: string;
+    position: number;
+    allow_multiple_answers: boolean;
+  }[]>([]);
+
+  answers = signal<{
+    id: number;
+    question_id: number;
+    answer_text: string;
+    created_at: string;
+  }[]>([]);
+
+  statistics = signal<{
+    question_id: number;
+    answer_id: number;
+    votes: number;
+  }[]>([]);
+
   async getSurveys() {
     const { data, error } = await this.supabase
       .from('surveys')
@@ -29,15 +51,6 @@ export class Supabase {
 
     this.surveys.set(data ?? []);
   }
-
-  questions = signal<{
-    id: number;
-    survey_id: number;
-    question_text: string;
-    question_type: string;
-    position: number;
-    allow_multiple_answers: boolean;
-  }[]>([]);
 
   async getQuestions(surveyId: number) {
     const { data, error } = await this.supabase
@@ -54,14 +67,19 @@ export class Supabase {
     this.questions.set(data ?? []);
   }
 
-  answers = signal<{
-    id: number;
-    question_id: number;
-    answer_text: string;
-    created_at: string;
-  }[]>([]);
+  async getAnswersForSurvey(surveyId: number): Promise<void> {
+    const questionIds = await this.getQuestionIdsForSurvey(surveyId);
+    if (questionIds === null) return;
 
-  async getAnswersForSurvey(surveyId: number) {
+    if (questionIds.length === 0) {
+      this.answers.set([]);
+      return;
+    }
+
+    await this.loadAnswersForQuestions(questionIds);
+  }
+
+  private async getQuestionIdsForSurvey(surveyId: number): Promise<number[] | null> {
     const { data: questions, error: questionsError } = await this.supabase
       .from('questions')
       .select('id')
@@ -69,16 +87,13 @@ export class Supabase {
 
     if (questionsError) {
       console.error('Fehler beim Laden der Fragen-IDs:', questionsError);
-      return;
+      return null;
     }
 
-    const questionIds = (questions ?? []).map(question => question.id);
+    return (questions ?? []).map(question => question.id);
+  }
 
-    if (questionIds.length === 0) {
-      this.answers.set([]);
-      return;
-    }
-
+  private async loadAnswersForQuestions(questionIds: number[]): Promise<void> {
     const { data, error } = await this.supabase
       .from('answers')
       .select('*')
@@ -92,12 +107,6 @@ export class Supabase {
 
     this.answers.set(data ?? []);
   }
-
-  statistics = signal<{
-    question_id: number;
-    answer_id: number;
-    votes: number;
-  }[]>([]);
 
   async getSurveyStatistics() {
     const questionIds = this.questions().map(question => question.id);

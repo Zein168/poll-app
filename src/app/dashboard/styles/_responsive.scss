@@ -159,6 +159,30 @@
         width: min(100%, 300px);
     }
 
+    .dashboard__icon--message {
+        width: 72px;
+        top: 26%;
+        left: 14%;
+    }
+
+    .dashboard__icon--questionmark {
+        width: 56px;
+        top: 7%;
+        right: 14%;
+    }
+
+    .dashboard__icon--star {
+        width: 56px;
+        bottom: 22%;
+        left: 16%;
+    }
+
+    .dashboard__icon--arrow {
+        width: 56px;
+        bottom: 23%;
+        right: 2%;
+    }
+
     .dashboard__check-icon {
         width: 100%;
         height: auto;

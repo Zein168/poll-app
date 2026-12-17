@@ -191,13 +191,6 @@
                   ></button>
                 </div>
               </div>
-
-              <div class="new-survey__actions">
-                <button type="button" class="new-survey__add-question" (click)="addQuestion()">
-                  Add next question
-                  <img src="assets/add_circle.svg" alt="" />
-                </button>
-              </div>
             </section>
           </div>
         </section>
@@ -342,23 +335,14 @@
               </section>
             }
           </div>
-          <div
-            #scrollTrack
-            class="new-survey__scroll-track"
-            [class.visible]="showScrollbar"
-          >
-            <div
-              #scrollThumb
-              class="new-survey__scroll-thumb"
-              [style.top.px]="thumbTop"
-              (pointerdown)="startDragging($event)"
-              (pointermove)="onDrag($event)"
-              (pointerup)="stopDragging()"
-              (pointercancel)="stopDragging()"
-            ></div>
-          </div>
         </div>
       </div>
+            <div class="new-survey__actions">
+                <button type="button" class="new-survey__add-question" (click)="addQuestion()">
+                  Add next question
+                  <img src="assets/add_circle.svg" alt="" />
+                </button>
+              </div>
       <!-- Section 3 -->
     </section>
     <button type="button" class="new-survey__publish-button" (click)="publishSurvey()">

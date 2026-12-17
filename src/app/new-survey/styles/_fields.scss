@@ -5,6 +5,7 @@
   width: 440px;
   box-sizing: border-box;
   padding-bottom: 6px;
+  padding-top: 50px;
 }
 
 .new-survey__label {
@@ -219,10 +220,10 @@
 
 }
 
-.new-survey__description .new-survey__input-row {
-  gap: 12px;
-}
-
 .new-survey__date-label {
   padding-top: 10px;
+}
+
+.new-survey__question-card:nth-child(n + 3) .new-survey__field-box {
+  padding-top: 0;
 }

@@ -1,8 +1,3 @@
-.new-survey__form:has(.new-survey__question-card:nth-child(2)) {
-  height: 550px;
-}
-
-
 .new-survey__form:has(.new-survey__question-card + .new-survey__question-card) .new-survey__actions {
   grid-column: 1;
   grid-row: 2;
@@ -16,17 +11,15 @@
 .new-survey__questions-scroll {
   flex: 1;
   min-width: 0;
-  height: 280px;
-  overflow-y: auto;
-  overflow-x: hidden;
-
+  height: auto;
+  max-height: none;
+  overflow: visible;
   scrollbar-width: none;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 99px;
+  column-gap: 155px;
   row-gap: 40px;
   align-content: start;
-  padding-right: 12px;
   box-sizing: border-box;
 }
 
