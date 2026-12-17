@@ -1,4 +1,4 @@
-import { SurveyQuestion } from './survey.models';
+import { SurveyQuestion } from '../models/survey.models';
 
 const MINIMUM_ANSWER_COUNT = 2;
 

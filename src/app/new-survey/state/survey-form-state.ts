@@ -1,6 +1,6 @@
 import { Injectable, signal, WritableSignal } from '@angular/core';
 
-import { Supabase } from '../services/supabase';
+import { Supabase } from '../../services/supabase';
 
 import {
   addAnswer,
@@ -12,11 +12,11 @@ import {
   updateAnswer,
   updateMultipleAnswers,
   updateQuestion,
-} from './new-survey-logic';
-import { SurveyQuestion } from './survey.models';
-import { formatDateInput, isEndDateValid } from './survey-date';
-import { saveSurvey } from './survey-publish';
-import { validateSurvey as validateSurveyData } from './survey-validation';
+} from '../logic/new-survey-logic';
+import { SurveyQuestion } from '../models/survey.models';
+import { formatDateInput, isEndDateValid } from '../utils/survey-date';
+import { saveSurvey } from '../logic/survey-publish';
+import { validateSurvey as validateSurveyData } from '../logic/survey-validation';
 
 const FIRST_QUESTION_ID = 1;
 const NEXT_QUESTION_ID = 2;

@@ -1,6 +1,6 @@
 import { WritableSignal } from '@angular/core';
 
-import { SurveyAnswer, SurveyQuestion } from './survey.models';
+import { SurveyAnswer, SurveyQuestion } from '../models/survey.models';
 
 type IdCounter = { value: number };
 

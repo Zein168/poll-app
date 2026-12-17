@@ -14,14 +14,14 @@ import {
 import { Router } from '@angular/router';
 
 import { Supabase } from '../services/supabase';
-import { SurveyFormState } from './survey-form-state';
-import { SurveySaveError } from './survey-publish';
+import { SurveySaveError } from './logic/survey-publish';
+import { SurveyFormState } from './state/survey-form-state';
 import {
   onDrag as onDragUtil,
   startDragging as startDraggingUtil,
   scrollToNewQuestion as scrollToNewQuestionUtil,
   updateScrollbar as updateScrollbarUtil,
-} from './survey-scroll';
+} from './utils/survey-scroll';
 
 const DIALOG_FOCUSABLE_SELECTOR =
   '.new-survey button:not([disabled]), .new-survey input:not([disabled]), .new-survey textarea:not([disabled]), .new-survey [tabindex]:not([tabindex="-1"])';

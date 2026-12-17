@@ -1,6 +1,6 @@
-import { Supabase } from '../services/supabase';
+import { Supabase } from '../../services/supabase';
 
-import { SurveyAnswer, SurveyQuestion } from './survey.models';
+import { SurveyAnswer, SurveyQuestion } from '../models/survey.models';
 
 const FIRST_QUESTION_INDEX = 0;
 const FIRST_QUESTION_POSITION = 1;
