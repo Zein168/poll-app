@@ -31,7 +31,11 @@ type AnswerRecord = {
 
 /** Represents a survey save failure together with a user-facing message. */
 export class SurveySaveError extends Error {
-  /** Creates a save error and retains the underlying cause. */
+  /**
+   * Creates a save error and retains the underlying cause.
+   * @param {string} userMessage - Message intended for the user interface.
+   * @param {unknown} cause - Original error raised while saving the survey.
+   */
   constructor(
     readonly userMessage: string,
     cause: unknown
@@ -41,7 +45,16 @@ export class SurveySaveError extends Error {
   }
 }
 
-/** Saves the survey, its questions, and their answers, then returns its ID. */
+/**
+ * Saves the survey, its questions, and their answers, then returns its ID.
+ * @param {Supabase} supabase - Supabase service used to write the records.
+ * @param {string} title - Survey title.
+ * @param {string} description - Survey description.
+ * @param {string} endDate - Survey end date in DD/MM/YYYY format, or an empty string.
+ * @param {string} category - Selected category value.
+ * @param {SurveyQuestion[]} questions - Questions and answer options to save.
+ * @returns {Promise<number>} Promise resolving to the created survey ID.
+ */
 export async function saveSurvey(
   supabase: Supabase,
   title: string,
@@ -55,7 +68,13 @@ export async function saveSurvey(
   return surveyId;
 }
 
-/** Inserts the survey's questions and answers in their display order. */
+/**
+ * Inserts the survey's questions and answers in their display order.
+ * @param {Supabase} supabase - Supabase service used to write the records.
+ * @param {number} surveyId - ID of the survey that owns the questions.
+ * @param {SurveyQuestion[]} questions - Questions and answer options to insert.
+ * @returns {Promise<void>} Promise that resolves after all questions and answers are inserted.
+ */
 async function insertQuestions(
   supabase: Supabase,
   surveyId: number,
@@ -71,7 +90,14 @@ async function insertQuestions(
   }
 }
 
-/** Saves one question and then saves the answers that belong to it. */
+/**
+ * Saves one question and then saves the answers that belong to it.
+ * @param {Supabase} supabase - Supabase service used to write the records.
+ * @param {number} surveyId - ID of the survey that owns the question.
+ * @param {SurveyQuestion} question - Question and answers to insert.
+ * @param {number} position - One-based position of the question in the survey.
+ * @returns {Promise<void>} Promise that resolves after the question and its answers are inserted.
+ */
 async function insertQuestionWithAnswers(
   supabase: Supabase,
   surveyId: number,
@@ -82,7 +108,15 @@ async function insertQuestionWithAnswers(
   await insertAnswers(supabase, questionId, question.answers);
 }
 
-/** Inserts the survey record and returns its generated ID. */
+/**
+ * Inserts the survey record and returns its generated ID.
+ * @param {Supabase} supabase - Supabase service used to write the record.
+ * @param {string} title - Survey title.
+ * @param {string} description - Survey description.
+ * @param {string} endDate - Survey end date in DD/MM/YYYY format, or an empty string.
+ * @param {string} category - Selected category value.
+ * @returns {Promise<number>} Promise resolving to the generated survey ID.
+ */
 async function insertSurvey(
   supabase: Supabase,
   title: string,
@@ -99,7 +133,14 @@ async function insertSurvey(
   return survey.id;
 }
 
-/** Maps survey form values to the database survey columns. */
+/**
+ * Maps survey form values to the database survey columns.
+ * @param {string} title - Survey title to trim.
+ * @param {string} description - Survey description to trim.
+ * @param {string} endDate - Survey end date in DD/MM/YYYY format, or an empty string.
+ * @param {string} category - Selected category value.
+ * @returns {SurveyRecord} Survey values shaped for the database.
+ */
 function buildSurveyRecord(
   title: string,
   description: string,
@@ -115,14 +156,25 @@ function buildSurveyRecord(
   };
 }
 
-/** Converts the displayed date to the database date format. */
+/**
+ * Converts the displayed date to the database date format.
+ * @param {string} endDate - Displayed end date in DD/MM/YYYY format, or an empty string.
+ * @returns {string | null} Date in YYYY-MM-DD format, or null when the input is empty.
+ */
 function toDatabaseDate(endDate: string): string | null {
   return endDate
     ? endDate.split(DISPLAY_DATE_SEPARATOR).reverse().join(DATABASE_DATE_SEPARATOR)
     : null;
 }
 
-/** Inserts one question and returns its generated ID. */
+/**
+ * Inserts one question and returns its generated ID.
+ * @param {Supabase} supabase - Supabase service used to write the record.
+ * @param {number} surveyId - ID of the survey that owns the question.
+ * @param {SurveyQuestion} question - Question values to insert.
+ * @param {number} position - One-based position of the question in the survey.
+ * @returns {Promise<number>} Promise resolving to the generated question ID.
+ */
 async function insertQuestion(
   supabase: Supabase,
   surveyId: number,
@@ -138,7 +190,13 @@ async function insertQuestion(
   return savedQuestion.id;
 }
 
-/** Maps a question and its survey position to database columns. */
+/**
+ * Maps a question and its survey position to database columns.
+ * @param {number} surveyId - ID of the survey that owns the question.
+ * @param {SurveyQuestion} question - Question values to map.
+ * @param {number} position - One-based position of the question in the survey.
+ * @returns {QuestionRecord} Question values shaped for the database.
+ */
 function buildQuestionRecord(
   surveyId: number,
   question: SurveyQuestion,
@@ -153,7 +211,13 @@ function buildQuestionRecord(
   };
 }
 
-/** Inserts all answers belonging to one question. */
+/**
+ * Inserts all answers belonging to one question.
+ * @param {Supabase} supabase - Supabase service used to write the records.
+ * @param {number} questionId - ID of the question that owns the answers.
+ * @param {SurveyAnswer[]} answers - Answer options to insert.
+ * @returns {Promise<void>} Promise that resolves after the answers are inserted.
+ */
 async function insertAnswers(
   supabase: Supabase,
   questionId: number,
@@ -165,7 +229,12 @@ async function insertAnswers(
   if (error) throw new SurveySaveError('Error saving answers.', error);
 }
 
-/** Maps answer values to database columns for their question. */
+/**
+ * Maps answer values to database columns for their question.
+ * @param {number} questionId - ID of the question that owns the answers.
+ * @param {SurveyAnswer[]} answers - Answer options to map.
+ * @returns {AnswerRecord[]} Answer rows shaped for the database.
+ */
 function buildAnswerRecords(questionId: number, answers: SurveyAnswer[]): AnswerRecord[] {
   return answers.map(answer => ({
     question_id: questionId,
