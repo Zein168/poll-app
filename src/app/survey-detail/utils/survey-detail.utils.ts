@@ -1,4 +1,4 @@
-import { type SurveyQuestion } from '../new-survey/models/survey.models';
+import { type SurveyQuestion } from '../../new-survey/models/survey.models';
 
 const DATE_MONTH_INDEX_OFFSET = 1;
 const DATE_COMPONENT_LENGTH = 2;

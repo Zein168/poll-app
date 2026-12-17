@@ -23,7 +23,7 @@ import {
   type SelectedAnswers,
   type SurveyRecord,
   updateSelectedAnswers,
-} from './survey-detail.utils';
+} from './utils/survey-detail.utils';
 
 const ACTIVE_SURVEY_STATUS = 'active';
 const LOADING_RESET_DELAY_MS = 0;
