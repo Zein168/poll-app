@@ -13,45 +13,27 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { type RealtimeChannel } from '@supabase/supabase-js';
 
 import { NewSurvey } from '../new-survey/new-survey';
-import { SurveyQuestion } from '../new-survey/survey.models';
 import { Supabase } from '../services/supabase';
+import {
+  createResponseData,
+  formatSurveyCategory,
+  formatSurveyDate,
+  hasPastEndDate,
+  isSelectedAnswers,
+  type SelectedAnswers,
+  type SurveyRecord,
+  updateSelectedAnswers,
+} from './survey-detail.utils';
 
 const ACTIVE_SURVEY_STATUS = 'active';
-const DATE_MONTH_INDEX_OFFSET = 1;
-const DATE_COMPONENT_LENGTH = 2;
-const DATE_PADDING_CHARACTER = '0';
-const FIRST_DATE_PART_INDEX = 0;
 const LOADING_RESET_DELAY_MS = 0;
 const NO_VOTES = 0;
 const PERCENTAGE_TOTAL = 100;
 const MINIMUM_VALID_SURVEY_ID = 1;
 const MINIMUM_SELECTED_ANSWERS = 1;
-const ISO_DATE_TIME_SEPARATOR = 'T';
-const DATABASE_DATE_SEPARATOR = '-';
-const DISPLAY_DATE_SEPARATOR = '.';
-const CATEGORY_SEPARATOR_PATTERN = /[-&]/;
 const SUBMITTED_SURVEY_STORAGE_PREFIX = 'poll-app:submitted-survey:';
 const MIN_SCROLL_VALUE = 0;
 const COMPLETED_OVERLAY_DURATION_MS = 4 * 1000;
-
-type SurveyRecord = {
-  id: number;
-  title: string;
-  description: string | null;
-  end_date: string | null;
-  status: string;
-  created_at: string;
-  categories: string | null;
-};
-
-type ResponseInsert = {
-  question_id: number;
-  answer_id: number;
-  participant_id: null;
-};
-
-type QuestionReference = Pick<SurveyQuestion, 'id'>;
-type SelectedAnswers = Partial<Record<number, number[]>>;
 
 @Component({
   selector: 'app-survey-detail',
@@ -86,29 +68,17 @@ export class SurveyDetail implements OnInit, OnDestroy {
   private resultsDragStartY: number = MIN_SCROLL_VALUE;
   private resultsDragStartScrollTop: number = MIN_SCROLL_VALUE;
 
-  /** Reports whether the survey is inactive or its end date has passed. */
+  /**
+   * Reports whether the survey is inactive or its end date has passed.
+   * @returns {boolean} Whether the current survey is closed.
+   */
   get isSurveyClosed(): boolean {
     const currentSurvey = this.survey();
     if (!currentSurvey) return false;
     return currentSurvey.status !== ACTIVE_SURVEY_STATUS ||
-      this.hasPastEndDate(currentSurvey.end_date);
+      hasPastEndDate(currentSurvey.end_date);
   }
 
-  /** Checks whether the survey end date is earlier than today. */
-  private hasPastEndDate(endDate: string | null): boolean {
-    return endDate !== null && endDate.slice(0, 10) < this.getTodayString();
-  }
-
-  /** Returns today's date in YYYY-MM-DD format. */
-  private getTodayString(): string {
-    const today = new Date();
-    const year = today.getFullYear();
-    const month = String(today.getMonth() + DATE_MONTH_INDEX_OFFSET)
-      .padStart(DATE_COMPONENT_LENGTH, DATE_PADDING_CHARACTER);
-    const day = String(today.getDate())
-      .padStart(DATE_COMPONENT_LENGTH, DATE_PADDING_CHARACTER);
-    return `${year}-${month}-${day}`;
-  }
   /** Loads survey data when the route contains a valid survey ID. */
   async ngOnInit(): Promise<void> {
     const surveyId = this.getSurveyId();
@@ -147,24 +117,10 @@ export class SurveyDetail implements OnInit, OnDestroy {
     try {
       const saved = window.localStorage.getItem(this.getStorageKey(surveyId));
       const parsed: unknown = saved ? JSON.parse(saved) : null;
-      return this.isSelectedAnswers(parsed) ? parsed : null;
+      return isSelectedAnswers(parsed) ? parsed : null;
     } catch {
       return null;
     }
-  }
-
-  /** Checks the stored JSON shape without using an unsafe type cast. */
-  private isSelectedAnswers(value: unknown): value is SelectedAnswers {
-    if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
-    const storedAnswers = Object.values(value as Record<string, unknown>);
-    return storedAnswers.length > NO_VOTES && storedAnswers.every(
-      answers => this.isAnswerIdList(answers)
-    );
-  }
-
-  /** Checks whether a stored value is a list of numeric answer IDs. */
-  private isAnswerIdList(value: unknown): value is number[] {
-    return Array.isArray(value) && value.every((id: unknown) => typeof id === 'number');
   }
 
   /** Builds the per-survey local-storage key. */
@@ -347,34 +303,14 @@ export class SurveyDetail implements OnInit, OnDestroy {
   ): void {
     if (this.hasSubmittedResponse || !(event.target instanceof HTMLInputElement)) return;
     const checked = event.target.checked;
-    this.selectedAnswers.update(selected =>
-      this.getUpdatedAnswers(selected, questionId, answerId, checked, allowMultiple)
-    );
+    this.selectedAnswers.update(selected => updateSelectedAnswers(
+      selected,
+      questionId,
+      answerId,
+      checked,
+      allowMultiple
+    ));
     this.showResults.set(true);
-  }
-
-  /** Returns the updated answer selections for one question. */
-  private getUpdatedAnswers(
-    selected: SelectedAnswers,
-    questionId: number,
-    answerId: number,
-    checked: boolean,
-    allowMultiple: boolean
-  ): SelectedAnswers {
-    const currentAnswers = selected[questionId] ?? [];
-    const nextAnswers = this.getNextSelectedAnswers(currentAnswers, answerId, checked, allowMultiple);
-    return { ...selected, [questionId]: nextAnswers };
-  }
-
-  /** Calculates the next answer IDs for single- or multiple-answer questions. */
-  private getNextSelectedAnswers(
-    current: number[],
-    answerId: number,
-    checked: boolean,
-    allowMultiple: boolean
-  ): number[] {
-    if (!allowMultiple) return checked ? [answerId] : [];
-    return checked ? [...current, answerId] : current.filter(id => id !== answerId);
   }
 
   /** Saves valid responses while keeping the submitted selections visible. */
@@ -424,7 +360,7 @@ export class SurveyDetail implements OnInit, OnDestroy {
 
   /** Inserts the selected responses and reports whether the insert succeeded. */
   private async insertResponses(): Promise<boolean> {
-    const responseData = this.createResponseData(
+    const responseData = createResponseData(
       this.supabase.questions(),
       this.selectedAnswers()
     );
@@ -443,22 +379,12 @@ export class SurveyDetail implements OnInit, OnDestroy {
 
   /** Formats a stored date as DD.MM.YYYY, or returns an empty string. */
   formatDate(date: string | null): string {
-    if (!date) return '';
-
-    const [year, month, day] = date
-      .split(ISO_DATE_TIME_SEPARATOR)[FIRST_DATE_PART_INDEX]
-      .split(DATABASE_DATE_SEPARATOR);
-    return `${day}${DISPLAY_DATE_SEPARATOR}${month}${DISPLAY_DATE_SEPARATOR}${year}`;
+    return formatSurveyDate(date);
   }
 
   /** Converts a category slug into a display label. */
   formatCategory(category: string | null): string {
-    if (!category) return '';
-
-    return category
-      .split(CATEGORY_SEPARATOR_PATTERN)
-      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(' ');
+    return formatSurveyCategory(category);
   }
 
   /** Reports whether the survey has saved votes or pending answer selections. */
@@ -500,20 +426,6 @@ export class SurveyDetail implements OnInit, OnDestroy {
   /** Closes the create-survey overlay. */
   closeSurveyOverlay(): void {
     this.showSurveyOverlay = false;
-  }
-
-  /** Builds database response rows from the selected answers. */
-  createResponseData(
-    questions: QuestionReference[],
-    selected: SelectedAnswers
-  ): ResponseInsert[] {
-    return questions.flatMap(question =>
-      (selected[Number(question.id)] ?? []).map(answerId => ({
-        question_id: question.id,
-        answer_id: answerId,
-        participant_id: null,
-      }))
-    );
   }
 
   /** Checks that every survey question has at least one selected answer. */
