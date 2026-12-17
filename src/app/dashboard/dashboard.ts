@@ -14,34 +14,21 @@ import { RouterLink } from '@angular/router';
 
 import { NewSurvey } from '../new-survey/new-survey';
 import { Supabase } from '../services/supabase';
-
-type ScrollElements = {
-  list: HTMLDivElement;
-  track: HTMLDivElement;
-  thumb: HTMLDivElement;
-};
-
-type EndingSoonScrollElements = {
-  list: HTMLDivElement;
-  track: HTMLDivElement;
-  thumb: HTMLDivElement;
-};
+import {
+  getDraggedScrollLeft,
+  getDraggedScrollTop,
+  getEndingSoonScrollbarMetrics,
+  getScrollbarMetrics,
+  getSurveyCardScrollTarget,
+  getWheelDelta,
+  MIN_SCROLL_VALUE,
+  type EndingSoonScrollElements,
+  type ScrollElements,
+  type ScrollbarMetrics,
+} from './utils/dashboard-scroll';
 
 type DashboardSurvey = ReturnType<Supabase['surveys']>[number];
 
-type ScrollbarMetrics = {
-  thumbTop: number;
-  hasOverflow: boolean;
-};
-
-type EndingSoonScrollbarMetrics = {
-  thumbWidth: number;
-  thumbLeft: number;
-  hasOverflow: boolean;
-};
-
-const MIN_SCROLL_VALUE = 0;
-const HORIZONTAL_THUMB_LENGTH = 46;
 const MILLISECONDS_PER_SECOND = 1000;
 const SECONDS_PER_MINUTE = 60;
 const MINUTES_PER_HOUR = 60;
@@ -49,7 +36,6 @@ const HOURS_PER_DAY = 24;
 const MILLISECONDS_PER_DAY =
   MILLISECONDS_PER_SECOND * SECONDS_PER_MINUTE * MINUTES_PER_HOUR * HOURS_PER_DAY;
 const ENDING_SOON_DAYS = 7;
-const SURVEY_CARD_GAP = 8;
 const MIDNIGHT = 0;
 const NEXT_RENDER_DELAY_MS = 0;
 const CURRENT_OR_FUTURE_DAY = 0;
@@ -152,40 +138,11 @@ export class Dashboard implements OnInit, OnDestroy {
    */
   scrollSurveyCards(event: WheelEvent): void {
     const list = event.currentTarget as HTMLElement;
-    const delta = this.getWheelDelta(event);
-    const target = this.getSurveyCardScrollTarget(list, delta);
+    const delta = getWheelDelta(event);
+    const target = getSurveyCardScrollTarget(list, delta);
     if (target === null) return;
     event.preventDefault();
     list.scrollTo({ left: target, behavior: 'smooth' });
-  }
-
-  /**
-   * Chooses the dominant horizontal or vertical wheel movement.
-   * @param {WheelEvent} event - Wheel event whose deltas are compared.
-   * @returns {number} The dominant wheel delta.
-   */
-  private getWheelDelta(event: WheelEvent): number {
-    return Math.abs(event.deltaX) > Math.abs(event.deltaY)
-      ? event.deltaX
-      : event.deltaY;
-  }
-
-  /**
-   * Calculates the next horizontal position for the ending-soon cards.
-   * @param {HTMLElement} list - Scrollable ending-soon card list.
-   * @param {number} delta - Wheel movement used to choose a scroll direction.
-   * @returns {number | null} The next scroll position, or null when scrolling is unavailable.
-   */
-  private getSurveyCardScrollTarget(list: HTMLElement, delta: number): number | null {
-    const card = list.querySelector<HTMLElement>('.dashboard__survey-card');
-    if (!delta || !card || list.scrollWidth <= list.clientWidth) return null;
-    const distance = card.offsetWidth + SURVEY_CARD_GAP;
-    const maxScroll = list.scrollWidth - list.clientWidth;
-    const target = Math.max(
-      MIN_SCROLL_VALUE,
-      Math.min(maxScroll, list.scrollLeft + Math.sign(delta) * distance)
-    );
-    return target === list.scrollLeft ? null : target;
   }
 
   /**
@@ -270,7 +227,7 @@ export class Dashboard implements OnInit, OnDestroy {
   updateScrollbar(): void {
     const elements = this.getScrollElements();
     if (!elements) return;
-    const metrics = this.getScrollbarMetrics(elements);
+    const metrics = getScrollbarMetrics(elements);
     this.applyScrollbarMetrics(elements, metrics);
   }
 
@@ -281,7 +238,7 @@ export class Dashboard implements OnInit, OnDestroy {
   updateEndingSoonScrollbar(): void {
     const elements = this.getEndingSoonScrollElements();
     if (!elements) return;
-    const metrics = this.getEndingSoonScrollbarMetrics(elements);
+    const metrics = getEndingSoonScrollbarMetrics(elements);
     elements.thumb.style.width = `${metrics.thumbWidth}px`;
     elements.thumb.style.left = `${metrics.thumbLeft}px`;
     elements.track.classList.toggle('visible', metrics.hasOverflow);
@@ -298,62 +255,6 @@ export class Dashboard implements OnInit, OnDestroy {
       track: this.endingSoonTrack.nativeElement,
       thumb: this.endingSoonThumb.nativeElement,
     };
-  }
-
-  /**
-   * Calculates the horizontal thumb size, position, and overflow state.
-   * @param {EndingSoonScrollElements} elements - Ending-soon list, track, and thumb elements.
-   * @returns {EndingSoonScrollbarMetrics} Calculated thumb dimensions and overflow state.
-   */
-  private getEndingSoonScrollbarMetrics(
-    { list, track }: EndingSoonScrollElements
-  ): EndingSoonScrollbarMetrics {
-    const maxScroll = list.scrollWidth - list.clientWidth;
-    const thumbWidth = this.getEndingSoonThumbWidth(track);
-    const thumbLeft = this.getEndingSoonThumbLeft(list, track, thumbWidth, maxScroll);
-    return { thumbWidth, thumbLeft, hasOverflow: maxScroll > MIN_SCROLL_VALUE };
-  }
-
-  /**
-   * Returns the horizontal thumb width, capped by the available track width and configured maximum.
-   * @param {HTMLElement} track - Track that contains the horizontal thumb.
-   * @returns {number} Horizontal thumb width in pixels.
-   */
-  private getEndingSoonThumbWidth(track: HTMLElement): number {
-    return Math.min(track.clientWidth, HORIZONTAL_THUMB_LENGTH);
-  }
-
-  /**
-   * Calculates the horizontal thumb offset from the current scroll position.
-   * @param {HTMLElement} list - Horizontally scrollable list.
-   * @param {HTMLElement} track - Track that contains the thumb.
-   * @param {number} thumbWidth - Current thumb width in pixels.
-   * @param {number} maxScroll - Maximum horizontal list scroll distance.
-   * @returns {number} Thumb offset from the left edge of the track in pixels.
-   */
-  private getEndingSoonThumbLeft(
-    list: HTMLElement,
-    track: HTMLElement,
-    thumbWidth: number,
-    maxScroll: number
-  ): number {
-    if (maxScroll <= MIN_SCROLL_VALUE) return MIN_SCROLL_VALUE;
-    const maxThumbLeft = track.clientWidth - thumbWidth;
-    return (list.scrollLeft / maxScroll) * maxThumbLeft;
-  }
-
-  /**
-   * Calculates the thumb position and overflow state from the list dimensions.
-   * @param {ScrollElements} elements - List, track, and thumb elements.
-   * @returns {ScrollbarMetrics} Calculated thumb position and overflow state.
-   */
-  private getScrollbarMetrics({ list, track, thumb }: ScrollElements): ScrollbarMetrics {
-    const maxScroll = list.scrollHeight - list.clientHeight;
-    const maxThumbTop = track.clientHeight - thumb.offsetHeight;
-    const thumbTop = maxScroll > MIN_SCROLL_VALUE
-      ? (list.scrollTop / maxScroll) * maxThumbTop
-      : MIN_SCROLL_VALUE;
-    return { thumbTop, hasOverflow: maxScroll > MIN_SCROLL_VALUE };
   }
 
   /**
@@ -457,13 +358,10 @@ export class Dashboard implements OnInit, OnDestroy {
    */
   private updateScrollFromDrag(
     event: PointerEvent,
-    { list, track, thumb }: ScrollElements
+    elements: ScrollElements
   ): void {
-    const maxScroll = list.scrollHeight - list.clientHeight;
-    const maxThumbTop = track.clientHeight - thumb.offsetHeight;
-    if (maxThumbTop <= MIN_SCROLL_VALUE || maxScroll <= MIN_SCROLL_VALUE) return;
-    const delta = event.clientY - this.startY;
-    list.scrollTop = this.startScrollTop + (delta / maxThumbTop) * maxScroll;
+    const scrollTop = getDraggedScrollTop(event, elements, this.startY, this.startScrollTop);
+    if (scrollTop !== null) elements.list.scrollTop = scrollTop;
   }
 
   /**
@@ -474,13 +372,15 @@ export class Dashboard implements OnInit, OnDestroy {
    */
   private updateEndingSoonScrollFromDrag(
     event: PointerEvent,
-    { list, track, thumb }: EndingSoonScrollElements
+    elements: EndingSoonScrollElements
   ): void {
-    const maxScroll = list.scrollWidth - list.clientWidth;
-    const maxThumbLeft = track.clientWidth - thumb.offsetWidth;
-    if (maxThumbLeft <= MIN_SCROLL_VALUE || maxScroll <= MIN_SCROLL_VALUE) return;
-    const delta = event.clientX - this.endingSoonStartX;
-    list.scrollLeft = this.endingSoonStartScrollLeft + (delta / maxThumbLeft) * maxScroll;
+    const scrollLeft = getDraggedScrollLeft(
+      event,
+      elements,
+      this.endingSoonStartX,
+      this.endingSoonStartScrollLeft
+    );
+    if (scrollLeft !== null) elements.list.scrollLeft = scrollLeft;
   }
 
   /**
