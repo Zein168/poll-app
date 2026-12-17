@@ -149,10 +149,6 @@
         min-width: 0;
     }
 
-    .new-survey__category-options {
-        margin-left: -10px;
-    }
-
     .new-survey__input--question::placeholder {
         font-size: 16px;
     }
@@ -184,6 +180,11 @@
 }
 
 @media(max-width: 1200px) {
+
+    .new-survey__category-button{
+        padding-left: 20px;
+    }
+
     .new-survey__questions-scroll {
         column-gap: 140px;
     }
@@ -240,7 +241,7 @@
 
 
 
-@media (max-width: 940px) {
+@media (max-width: 1000px) {
     :host {
         margin-top: -20px;
     }
