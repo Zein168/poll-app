@@ -254,7 +254,7 @@
         flex-direction: row;
         flex-wrap: wrap;
         align-items: center;
-        width: min(100%, 420px);
+        width: min(100%, 440px);
     }
 
     .new-survey__date-label {
@@ -281,7 +281,7 @@
 
     .new-survey__date-category-fields {
         flex-direction: column-reverse;
-        align-items: flex-start;
+        align-items: center;
         justify-content: center;
     }
 
@@ -309,6 +309,15 @@
         transform: none;
     }
 
+    .new-survey__input--name,
+    .new-survey__input--date,
+    .new-survey__input--description {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
     .new-survey__input-row-survey-name {
         display: contents;
     }
@@ -318,7 +327,8 @@
         flex-direction: row;
         flex-wrap: wrap;
         align-items: center;
-        width: min(100%, 420px);
+        width: min(100%, 440px);
+        margin-inline: auto;
     }
 
     .new-survey__name-date>.new-survey__field:first-child>.new-survey__label {
@@ -343,7 +353,7 @@
         flex-direction: row;
         flex-wrap: wrap;
         align-items: center;
-        width: min(100%, 420px);
+        width: min(100%, 440px);
         margin-inline: auto;
     }
 
@@ -398,7 +408,7 @@
     }
 
     .new-surveys__wrapper .new-survey__input--answer {
-        width: 400px;
+        width: 440px;
         max-width: 100%;
     }
 
@@ -456,5 +466,29 @@
         max-width: 100%;
         min-width: 0;
         flex: 0 1 auto;
+    }
+}
+
+@media (max-width: 1000px) {
+    .new-survey__form {
+        --survey-input-width: clamp(240px, 44vw, 440px);
+    }
+
+    .new-survey__form .new-survey__name-date > .new-survey__field:first-child,
+    .new-survey__form .new-survey__date-field-content,
+    .new-survey__form .new-survey__description .new-survey__field--right,
+    .new-surveys__wrapper .new-survey__question-card,
+    .new-surveys__wrapper .new-survey__field-box,
+    .new-surveys__wrapper .new-survey__answer-row {
+        width: var(--survey-input-width);
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    .new-survey__form .new-survey__input {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
     }
 }
