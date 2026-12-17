@@ -87,15 +87,23 @@ export class SurveyDetail implements OnInit, OnDestroy {
     }
     try {
       await this.loadSurveyData(surveyId);
-      const savedAnswers = readSubmittedAnswers(surveyId);
-      if (savedAnswers) {
-        this.selectedAnswers.set(savedAnswers);
-        this.hasSubmittedResponse = true;
-        this.showResults.set(true);
-      }
+      this.restoreSubmittedResponse(surveyId);
     } finally {
       this.scheduleLoadingReset();
     }
+  }
+
+  /**
+   * Restores saved answers and submitted state for the current survey.
+   * @param {number} surveyId - ID of the survey whose answers should be restored.
+   * @returns {void} No value.
+   */
+  private restoreSubmittedResponse(surveyId: number): void {
+    const savedAnswers = readSubmittedAnswers(surveyId);
+    if (!savedAnswers) return;
+    this.selectedAnswers.set(savedAnswers);
+    this.hasSubmittedResponse = true;
+    this.showResults.set(true);
   }
 
   /**
@@ -266,15 +274,30 @@ export class SurveyDetail implements OnInit, OnDestroy {
    * @returns {Promise<void>} Promise that resolves after the response submission flow finishes.
    */
   async completeSurvey(): Promise<void> {
-    if (
-      this.hasSubmittedResponse ||
-      !canSubmitResponses(
-        () => this.isSurveyClosed,
-        () => this.areAllQuestionsAnswered(),
-        () => this.showIncompleteAnswersOverlay = true
-      ) ||
-      !await insertResponses(this.supabase, this.supabase.questions(), this.selectedAnswers())
-    ) return;
+    if (!await this.submitSurveyResponses()) return;
+    this.showSubmissionCompleteState();
+    await this.refreshSurveyStatistics();
+  }
+
+  /**
+   * Validates and inserts the current answer selections.
+   * @returns {Promise<boolean>} Whether the response was successfully submitted.
+   */
+  private async submitSurveyResponses(): Promise<boolean> {
+    if (this.hasSubmittedResponse) return false;
+    if (!canSubmitResponses(
+      () => this.isSurveyClosed,
+      () => this.areAllQuestionsAnswered(),
+      () => this.showIncompleteAnswersOverlay = true
+    )) return false;
+    return insertResponses(this.supabase, this.supabase.questions(), this.selectedAnswers());
+  }
+
+  /**
+   * Updates the submitted state and displays its confirmation overlay.
+   * @returns {void} No value.
+   */
+  private showSubmissionCompleteState(): void {
     this.hasSubmittedResponse = true;
     storeSubmittedAnswers(this.survey()?.id, this.selectedAnswers());
     this.showCompletedOverlay.set(true);
@@ -282,6 +305,13 @@ export class SurveyDetail implements OnInit, OnDestroy {
       this.completedOverlayTimer = null;
       this.closeCompletedOverlay();
     }, COMPLETED_OVERLAY_DURATION_MS);
+  }
+
+  /**
+   * Reloads survey statistics and refreshes the results scrollbar.
+   * @returns {Promise<void>} Promise that resolves after statistics have loaded.
+   */
+  private async refreshSurveyStatistics(): Promise<void> {
     await this.supabase.getSurveyStatistics();
     requestAnimationFrame(() => this.updateResultsScrollbar());
   }
