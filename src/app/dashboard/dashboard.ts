@@ -66,6 +66,40 @@ export class Dashboard implements OnInit, OnDestroy {
   private readonly supabase: Supabase = inject(Supabase);
   private readonly injector: Injector = inject(Injector);
   readonly isLoading = signal<boolean>(true);
+  activeTab: 'active' | 'past' = 'active';
+  categoryDropdownOpen: boolean = false;
+  selectedCategory: string = '';
+  readonly categories: string[] = [
+    'All Surveys',
+    'Team Activities',
+    'Health & Wellness',
+    'Gaming & Entertainment',
+    'Education & Learning',
+    'Lifestyle & Preferences',
+    'Technology & Innovation',
+  ];
+  private readonly categoryValues: Record<string, string> = {
+    'Team Activities': 'team-activities',
+    'Health & Wellness': 'health-wellness',
+    'Gaming & Entertainment': 'gaming-entertainment',
+    'Education & Learning': 'education-learning',
+    'Lifestyle & Preferences': 'lifestyle-preferences',
+    'Technology & Innovation': 'technology-innovation',
+  };
+  categoryDropdownHovered: boolean = false;
+  @ViewChild('surveyList') surveyList?: ElementRef<HTMLDivElement>;
+  @ViewChild('scrollTrack') scrollTrack?: ElementRef<HTMLDivElement>;
+  @ViewChild('scrollThumb') scrollThumb?: ElementRef<HTMLDivElement>;
+  @ViewChild('endingSoonList') endingSoonList?: ElementRef<HTMLDivElement>;
+  @ViewChild('endingSoonTrack') endingSoonTrack?: ElementRef<HTMLDivElement>;
+  @ViewChild('endingSoonThumb') endingSoonThumb?: ElementRef<HTMLDivElement>;
+  isDragging: boolean = false;
+  isEndingSoonDragging: boolean = false;
+  startY: number = MIN_SCROLL_VALUE;
+  startScrollTop: number = MIN_SCROLL_VALUE;
+  endingSoonStartX: number = MIN_SCROLL_VALUE;
+  endingSoonStartScrollLeft: number = MIN_SCROLL_VALUE;
+  showSurveyOverlay: boolean = false;
 
   /** Loads surveys, then schedules the first scrollbar measurement. */
   async ngOnInit(): Promise<void> {
@@ -91,8 +125,6 @@ export class Dashboard implements OnInit, OnDestroy {
       (end.getTime() - today.getTime()) / MILLISECONDS_PER_DAY
     );
   }
-
-  activeTab: 'active' | 'past' = 'active';
 
   /** Returns surveys matching the selected status tab and category. */
   get filteredSurveys(): DashboardSurvey[] {
@@ -148,29 +180,6 @@ export class Dashboard implements OnInit, OnDestroy {
     return category === this.categoryValues[this.selectedCategory];
   }
 
-  categoryDropdownOpen: boolean = false;
-
-  selectedCategory: string = '';
-
-  readonly categories: string[] = [
-    'All Surveys',
-    'Team Activities',
-    'Health & Wellness',
-    'Gaming & Entertainment',
-    'Education & Learning',
-    'Lifestyle & Preferences',
-    'Technology & Innovation',
-  ];
-
-  private readonly categoryValues: Record<string, string> = {
-    'Team Activities': 'team-activities',
-    'Health & Wellness': 'health-wellness',
-    'Gaming & Entertainment': 'gaming-entertainment',
-    'Education & Learning': 'education-learning',
-    'Lifestyle & Preferences': 'lifestyle-preferences',
-    'Technology & Innovation': 'technology-innovation',
-  };
-
   /** Opens or closes the category dropdown. */
   toggleCategoryDropdown(): void {
     this.categoryDropdownOpen = !this.categoryDropdownOpen;
@@ -189,8 +198,6 @@ export class Dashboard implements OnInit, OnDestroy {
     this.updateScrollbarAfterRender();
   }
 
-  categoryDropdownHovered: boolean = false;
-
   /** Returns surveys whose end dates fall within the next seven days. */
   get endingSoonSurveys(): DashboardSurvey[] {
     return this.supabase.surveys()
@@ -207,19 +214,6 @@ export class Dashboard implements OnInit, OnDestroy {
     return days >= CURRENT_OR_FUTURE_DAY && days <= ENDING_SOON_DAYS;
   }
 
-  @ViewChild('surveyList') surveyList?: ElementRef<HTMLDivElement>;
-  @ViewChild('scrollTrack') scrollTrack?: ElementRef<HTMLDivElement>;
-  @ViewChild('scrollThumb') scrollThumb?: ElementRef<HTMLDivElement>;
-  @ViewChild('endingSoonList') endingSoonList?: ElementRef<HTMLDivElement>;
-  @ViewChild('endingSoonTrack') endingSoonTrack?: ElementRef<HTMLDivElement>;
-  @ViewChild('endingSoonThumb') endingSoonThumb?: ElementRef<HTMLDivElement>;
-
-  isDragging: boolean = false;
-  isEndingSoonDragging: boolean = false;
-  startY: number = MIN_SCROLL_VALUE;
-  startScrollTop: number = MIN_SCROLL_VALUE;
-  endingSoonStartX: number = MIN_SCROLL_VALUE;
-  endingSoonStartScrollLeft: number = MIN_SCROLL_VALUE;
   /** Updates scrollbar position and visibility from the list dimensions. */
   updateScrollbar(): void {
     const elements = this.getScrollElements();
@@ -377,8 +371,6 @@ export class Dashboard implements OnInit, OnDestroy {
     this.isDragging = false;
     this.isEndingSoonDragging = false;
   }
-
-  showSurveyOverlay: boolean = false;
 
   /** Opens the new-survey dialog. */
   openSurveyOverlay(): void {
