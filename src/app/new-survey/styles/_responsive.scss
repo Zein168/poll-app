@@ -1,4 +1,4 @@
-@media (max-width: 1250px) {
+@media (max-width: 1220px) {
     .new-survey {
         position: relative;
     }
@@ -32,11 +32,6 @@
 
     .new-survey__category-button span {
         white-space: nowrap;
-    }
-
-    .new-survey__secondary-fields {
-        gap: 0;
-        transform: translateX(-55px);
     }
 
     .new-survey__left-container {
@@ -85,10 +80,6 @@
         width: 100%;
     }
 
-    .new-survey__input--name {
-        width: 420px;
-    }
-
     .new-survey__input-row-survey-name .new-survey__delete-icon {
         order: initial;
         margin-left: 0;
@@ -99,7 +90,7 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        column-gap: 248px;
+
     }
 
     .new-survey__description .new-survey__input-row {
@@ -166,22 +157,12 @@
         font-size: 16px;
     }
 
-
-    .new-survey__selected-category {
-        padding-left: 0;
-        margin-top: -12px;
-    }
-
     .new-survey__questions-scroll {
         column-gap: 160px;
     }
 
     .new-survey__question-card {
         margin-left: 0;
-    }
-
-    .new-survey__input--description {
-        width: 420px;
     }
 
     .new-survey__form .new-survey__actions .new-survey__add-question {
@@ -194,15 +175,6 @@
 
     .new-survey__input--answer {
         width: 80%;
-    }
-
-    .new-survey__category-button {
-        padding-left: 0;
-        width: 82%;
-    }
-
-    .new-survey__form .new-survey__details {
-        gap: 0;
     }
 
     .new-survey__field-box {
@@ -241,6 +213,7 @@
     .new-surveys__wrapper .new-survey__input--answer {
         width: 75%;
     }
+
 }
 
 
@@ -265,25 +238,9 @@
     }
 }
 
-@media (max-width: 800px) and (max-width: 1250px) {
-    .new-survey__form {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        align-items: start;
-    }
 
-    .new-survey__actions {
-        grid-column: 2;
-        grid-row: 2;
-        align-self: start;
-    }
 
-    .new-survey__actions .new-survey__add-question {
-        transform: none;
-    }
-}
-
-@media (max-width: 900px) {
+@media (max-width: 940px) {
     :host {
         margin-top: -20px;
     }
