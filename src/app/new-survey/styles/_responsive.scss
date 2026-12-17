@@ -284,6 +284,35 @@
         transform: none;
     }
 
+    .new-survey__input-row-survey-name {
+        display: contents;
+    }
+
+    .new-survey__name-date>.new-survey__field:first-child {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        width: min(100%, 420px);
+    }
+
+    .new-survey__name-date>.new-survey__field:first-child>.new-survey__label {
+        order: 0;
+        flex: 1 1 auto;
+    }
+
+    .new-survey__input-row-survey-name .new-survey__delete-icon {
+        order: 1;
+        margin-left: auto;
+        transform: none;
+    }
+
+    .new-survey__input--name {
+        order: 2;
+        flex: 0 0 100%;
+        width: 100%;
+    }
+
     .new-survey__name-date,
     .description_container,
     .new-survey__description {
@@ -320,7 +349,8 @@
         display: grid;
         grid-template-columns: 28px minmax(0, 1fr) 76px;
         grid-template-areas:
-            "label spacer delete"
+            "spacer spacer delete"
+            "label label label"
             "input input input";
         align-items: center;
         row-gap: 4px;
@@ -328,6 +358,7 @@
 
     .new-surveys__wrapper .new-survey__answer-row .new-survey__delete-icon {
         grid-area: delete;
+        justify-self: end;
     }
 
     .new-surveys__wrapper .new-survey__answer-row .new-survey__label--answer {
@@ -361,7 +392,7 @@
     }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 700px) {
     .new-survey__form .new-survey__input {
         width: clamp(0px, calc(100vw - 150px), 400px);
         max-width: 100%;
