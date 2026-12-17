@@ -129,7 +129,7 @@
     }
 
     .new-survey__category-options {
-        width: 90%;
+        width: 82%;
     }
 
     .new-survey__publish-button {
@@ -159,7 +159,7 @@
     }
 
     .new-survey__category-options {
-        margin-left: 0;
+        margin-left: -10px;
     }
 
     .new-survey__input--question::placeholder {
@@ -198,6 +198,7 @@
 
     .new-survey__category-button {
         padding-left: 0;
+        width: 82%;
     }
 
     .new-survey__form .new-survey__details {
@@ -283,8 +284,13 @@
 }
 
 @media (max-width: 900px) {
+    :host {
+        margin-top: -20px;
+    }
+
     .new-survey__date-field-content {
         flex-direction: column;
+        align-items: flex-start;
     }
 
     .new-survey__date-category-fields {
@@ -311,7 +317,8 @@
     }
 
     .new-survey__date-category-fields {
-        align-items: center;
+        align-items: flex-start;
+        ;
         justify-content: center;
     }
 
@@ -354,5 +361,18 @@
     .new-survey__form .new-survey__actions .new-survey__add-question {
         transform: none;
         margin-left: 0;
+    }
+
+    .new-survey__form .new-survey__description {
+        padding-left: 0;
+    }
+}
+
+@media (max-width: 900px) {
+    .new-survey__form .new-survey__input {
+        width: clamp(0px, calc(100vw - 150px), 400px);
+        max-width: 100%;
+        min-width: 0;
+        flex: 0 1 auto;
     }
 }
