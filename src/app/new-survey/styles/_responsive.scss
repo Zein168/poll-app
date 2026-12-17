@@ -250,8 +250,33 @@
     }
 
     .new-survey__date-field-content {
-        flex-direction: column;
-        align-items: flex-start;
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        width: min(100%, 420px);
+    }
+
+    .new-survey__date-label {
+        order: 0;
+        flex: 1 1 auto;
+    }
+
+    .new-survey__date-field-content .new-survey__input-row-date {
+        display: contents;
+    }
+
+    .new-survey__input-row-date .new-survey__delete-icon {
+        order: 1;
+        margin-left: auto;
+        transform: none;
+    }
+
+    .new-survey__form .new-survey__date-field-content .new-survey__input--date {
+        order: 2;
+        flex: 0 0 100%;
+        width: 100%;
+        max-width: 100%;
     }
 
     .new-survey__date-category-fields {
@@ -400,3 +425,4 @@
         flex: 0 1 auto;
     }
 }
+
